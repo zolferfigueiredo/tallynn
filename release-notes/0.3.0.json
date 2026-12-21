@@ -1,0 +1,16 @@
+{
+  "version": "0.3.0",
+  "date": "2026-10-19",
+  "de": ["Tallynn kann jetzt nach Updates suchen und sie für dich installieren."],
+  "en": ["Tallynn can now check for updates and install them for you."],
+  "es": ["Tallynn ahora puede buscar actualizaciones e instalarlas por ti."],
+  "fr": ["Tallynn peut désormais chercher des mises à jour et les installer pour vous."],
+  "it": ["Tallynn ora può cercare aggiornamenti e installarli per te."],
+  "ja": ["Tallynn が更新を確認し、そのままインストールできるようになりました。"],
+  "ko": ["이제 Tallynn이 업데이트를 확인하고 대신 설치해 줍니다."],
+  "pl": ["Tallynn potrafi teraz sprawdzać aktualizacje i instalować je za ciebie."],
+  "pt": ["O Tallynn agora pode procurar atualizações e instalá-las para você."],
+  "ru": ["Tallynn теперь умеет проверять обновления и устанавливать их за вас."],
+  "uk": ["Tallynn тепер уміє перевіряти оновлення та встановлювати їх за вас."],
+  "zh": ["Tallynn 现在可以检查更新并为你安装。"]
+}

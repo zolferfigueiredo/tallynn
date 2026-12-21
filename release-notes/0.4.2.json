@@ -1,0 +1,52 @@
+{
+  "version": "0.4.2",
+  "date": "2026-10-21",
+  "de": [
+    "Der Info-Tab hat jetzt die Update-Suche und einen Link zur Website.",
+    "Die Gesamtzahl lässt sich jetzt überall ausblenden."
+  ],
+  "en": [
+    "About now has Check for updates and a link to the website.",
+    "The total can now be hidden everywhere."
+  ],
+  "es": [
+    "Acerca de ahora incluye la búsqueda de actualizaciones y un enlace al sitio web.",
+    "El total ahora se puede ocultar en todas partes."
+  ],
+  "fr": [
+    "À propos propose désormais la recherche de mises à jour et un lien vers le site web.",
+    "Le total peut désormais être masqué partout."
+  ],
+  "it": [
+    "Informazioni ora include la ricerca di aggiornamenti e un link al sito web.",
+    "Il totale ora può essere nascosto ovunque."
+  ],
+  "ja": [
+    "「情報」に、アップデートの確認とウェブサイトへのリンクが加わりました。",
+    "合計をどこにも表示しないよう設定できるようになりました。"
+  ],
+  "ko": [
+    "정보에 업데이트 확인과 웹사이트 링크가 추가되었습니다.",
+    "이제 합계를 어디에서도 표시하지 않도록 설정할 수 있습니다."
+  ],
+  "pl": [
+    "Karta O programie ma teraz sprawdzanie aktualizacji i link do strony internetowej.",
+    "Sumę można teraz ukryć wszędzie."
+  ],
+  "pt": [
+    "Sobre agora tem a busca por atualizações e um link para o site.",
+    "O total agora pode ser ocultado em todos os lugares."
+  ],
+  "ru": [
+    "В разделе «О программе» появились проверка обновлений и ссылка на сайт.",
+    "Общую сумму теперь можно скрыть везде."
+  ],
+  "uk": [
+    "У розділі «Про застосунок» з’явилися перевірка оновлень і посилання на сайт.",
+    "Загальну суму тепер можна приховати всюди."
+  ],
+  "zh": [
+    "“关于”页面现在有检查更新和网站链接。",
+    "总数现在可以在所有位置隐藏。"
+  ]
+}

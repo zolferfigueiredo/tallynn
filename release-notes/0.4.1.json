@@ -1,0 +1,16 @@
+{
+  "version": "0.4.1",
+  "date": "2026-10-19",
+  "de": ["Die Sprache steht jetzt ganz oben auf dem Tab Allgemein, mit einer Flagge für jede Sprache."],
+  "en": ["Language now comes first on the General tab, with a flag for each language."],
+  "es": ["Idioma ahora aparece primero en la pestaña General, con una bandera para cada idioma."],
+  "fr": ["La langue figure désormais en premier dans l’onglet Général, avec un drapeau pour chaque langue."],
+  "it": ["Lingua ora è la prima voce della scheda Generale, con una bandiera per ogni lingua."],
+  "ja": ["「一般」タブの先頭に言語が表示されるようになり、各言語に国旗が付きました。"],
+  "ko": ["이제 일반 탭의 맨 위에 언어가 나오고, 각 언어에 국기가 표시됩니다."],
+  "pl": ["Język jest teraz pierwszy na karcie Ogólne i ma flagę przy każdej wersji językowej."],
+  "pt": ["Idioma agora aparece primeiro na aba Geral, com uma bandeira para cada idioma."],
+  "ru": ["Язык теперь стоит первым на вкладке «Основные», и у каждого языка есть флаг."],
+  "uk": ["Мова тепер стоїть першою на вкладці «Загальні», і в кожної мови є прапор."],
+  "zh": ["“语言”现在位于“通用”标签页的最上方，每种语言都配有国旗。"]
+}
