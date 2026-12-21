@@ -165,7 +165,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             defaults.set(try? JSONEncoder().encode(releases), forKey: "releases")
             defaults.set(Date.now, forKey: "lastRefresh")
             if token != nil { problem = nil }  // signed out, the menu keeps offering to sign in
-            if !found.isEmpty { notify(found) }
+            if !found.isEmpty {
+                notify(found)
+                record(found, counted: Set(releases.keys))
+            }
             log.notice("counts: \(fresh.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "), privacy: .public), total \(total(releases)), changes \(found.count)")
         case .failure(.signedOut):
             log.notice("GitHub no longer accepts the GitHub CLI's token")
