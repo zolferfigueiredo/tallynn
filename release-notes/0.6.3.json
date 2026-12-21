@@ -1,0 +1,52 @@
+{
+  "version": "0.6.3",
+  "date": "2026-11-20",
+  "de": [
+    "Im Installationsfenster steht jeder Name jetzt auf einem hellen Feld und bleibt so auch im Dunkelmodus lesbar.",
+    "Beta-Versionen suchen jetzt auch nach neueren Betas, und unter Info lässt sich das ausschalten."
+  ],
+  "en": [
+    "In the installer window, each name now sits on a light box, so it stays readable in Dark Mode.",
+    "Beta versions now look for newer betas too, and About has a switch to turn that off."
+  ],
+  "es": [
+    "En la ventana de instalación, cada nombre ahora está sobre un recuadro claro, así que se lee bien en modo oscuro.",
+    "Las versiones beta ahora también buscan betas más recientes, y en Acerca de hay un interruptor para desactivarlo."
+  ],
+  "fr": [
+    "Dans la fenêtre d’installation, chaque nom repose désormais sur un cadre clair et reste lisible en mode sombre.",
+    "Les versions bêta cherchent désormais aussi des bêtas plus récentes, et À propos permet de le désactiver."
+  ],
+  "it": [
+    "Nella finestra di installazione, ogni nome ora sta su un riquadro chiaro, così resta leggibile in modalità scura.",
+    "Le versioni beta ora cercano anche beta più recenti, e in Informazioni c’è un interruttore per disattivarlo."
+  ],
+  "ja": [
+    "インストールウィンドウで各名前が明るい枠の上に表示され、ダークモードでも読みやすくなりました。",
+    "ベータ版が新しいベータ版も探すようになり、「情報」でそれをオフにできます。"
+  ],
+  "ko": [
+    "설치 창에서 각 이름이 밝은 상자 위에 표시되어 다크 모드에서도 읽기 쉽습니다.",
+    "이제 베타 버전도 더 새로운 베타를 찾으며, 정보에서 이 기능을 끌 수 있습니다."
+  ],
+  "pl": [
+    "W oknie instalatora każda nazwa leży teraz na jasnym polu, więc jest czytelna także w trybie ciemnym.",
+    "Wersje beta szukają teraz także nowszych bet, a w O programie można to wyłączyć."
+  ],
+  "pt": [
+    "Na janela de instalação, cada nome agora fica sobre uma caixa clara e continua legível no modo escuro.",
+    "As versões beta agora também procuram betas mais recentes, e em Sobre há um botão para desativar isso."
+  ],
+  "ru": [
+    "В окне установки каждое название теперь лежит на светлой плашке, поэтому читается и в тёмной теме.",
+    "Бета-версии теперь ищут и более новые беты, а в разделе «О программе» это можно отключить."
+  ],
+  "uk": [
+    "У вікні встановлення кожна назва тепер лежить на світлій плашці, тому читається і в темній темі.",
+    "Бета-версії тепер шукають і новіші бета-версії, а в розділі «Про застосунок» це можна вимкнути."
+  ],
+  "zh": [
+    "安装窗口中，每个名称现在都放在浅色底框上，在深色模式下也清晰可读。",
+    "测试版现在也会查找更新的测试版，并可在“关于”中关闭这一功能。"
+  ]
+}

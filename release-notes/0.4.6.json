@@ -1,0 +1,16 @@
+{
+  "version": "0.4.6",
+  "date": "2026-10-28",
+  "de": ["⌘W und ⌘Q schließen jetzt das vorderste Fenster, sodass sich die Einstellungen per Tastatur schließen lassen und die Zahl in der Menüleiste bleibt."],
+  "en": ["⌘W and ⌘Q now close the window in front, so Settings closes from the keyboard and the count stays in the menu bar."],
+  "es": ["⌘W y ⌘Q ahora cierran la ventana de delante, así que los Ajustes se cierran con el teclado y el recuento sigue en la barra de menús."],
+  "fr": ["⌘W et ⌘Q ferment désormais la fenêtre au premier plan : les réglages se ferment au clavier et le total reste dans la barre des menus."],
+  "it": ["⌘W e ⌘Q ora chiudono la finestra in primo piano, così le Impostazioni si chiudono dalla tastiera e il conteggio resta nella barra dei menu."],
+  "ja": ["⌘W と ⌘Q で最前面のウィンドウを閉じられるようになり、設定をキーボードで閉じても、メニューバーのカウントは残ります。"],
+  "ko": ["이제 ⌘W와 ⌘Q로 맨 앞의 창을 닫을 수 있어, 설정을 키보드로 닫아도 메뉴 막대의 숫자는 그대로 남습니다."],
+  "pl": ["⌘W i ⌘Q zamykają teraz okno na wierzchu, więc Ustawienia zamkniesz z klawiatury, a liczba w pasku menu zostaje."],
+  "pt": ["⌘W e ⌘Q agora fecham a janela da frente, então os Ajustes fecham pelo teclado e a contagem fica na barra de menus."],
+  "ru": ["⌘W и ⌘Q теперь закрывают окно на переднем плане: настройки закрываются с клавиатуры, а число остаётся в строке меню."],
+  "uk": ["⌘W і ⌘Q тепер закривають вікно на передньому плані: налаштування закриваються з клавіатури, а число залишається в рядку меню."],
+  "zh": ["⌘W 和 ⌘Q 现在会关闭最前面的窗口，因此可以用键盘关闭设置，菜单栏中的数字则保持显示。"]
+}
