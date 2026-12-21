@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 # Finder finds the volume by name, so every mounted Tallynn volume ("Tallynn 1"...) is ejected first.
 mount | { grep -i " on /Volumes/Tallynn" || true; } | sed 's|^.* on \(/Volumes/[^(]*\) (.*|\1|' |
     while IFS= read -r volume; do hdiutil detach -quiet -force "$volume"; done
-WORK=$(mktemp -d /tmp/tallynn-layout.XXXXXX)
+mkdir -p .cache
+WORK=$(mktemp -d "$PWD/.cache/layout.XXXXXX")
 MNT=/Volumes/Tallynn
 trap 'hdiutil detach -quiet -force "$MNT" 2>/dev/null || true; rm -rf "$WORK"' EXIT
 ln -sfn /Applications dist/dmg/Applications
