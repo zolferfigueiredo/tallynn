@@ -10,7 +10,7 @@ cask "tallynn" do
   homepage "https://tallynn.zolfer.com/"
 
   auto_updates true
-  depends_on macos: :tahoe
+  depends_on macos: :sonoma
 
   app "Tallynn.app"
 

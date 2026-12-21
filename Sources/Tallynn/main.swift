@@ -11,15 +11,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var busy = false
     var again = false  // repositories were ticked during a refresh: one more once it ends
     var timer: Timer?
+    var failures = 0  // refreshes failed in a row, for the retry delay
     var checking = false  // an update check or install is running
     /// The GitHub CLI's token, read again on each refresh and kept only in memory. Never logged.
     var token: String?
+    /// The GitHub CLI has no login, or isn't there. Not the same as no `token`: at launch, and offline at login,
+    /// GitHub hasn't checked the CLI's login yet, and the last counts still show.
+    var signedOut = false
 
     /// The counts of the last successful refresh, nil until the first one (no baseline yet). While signed out, only
     /// the added public repositories', so the user's own, maybe private, never show.
     var counts: Counts? {
         let counts = defaults.dictionary(forKey: "counts") as? Counts
-        return token == nil ? counts?.filter { isAdded($0.key) } : counts
+        return signedOut ? counts?.filter { isAdded($0.key) } : counts
     }
     var lastRefresh: Date? { defaults.object(forKey: "lastRefresh") as? Date }
     /// Each repository's releases from the last successful refresh, for the per-version submenus.
@@ -110,7 +114,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Task {
             await connect()
             let token = token, limit = releaseLimit
-            if counting {
+            // Until GitHub has checked the CLI's login, a refresh would count the added repositories only, and the
+            // user's own would drop out of the last counts.
+            if counting, token != nil || signedOut {
                 let result = await fetchReleases(token: token, shown: shownRepos, limit: limit)
                 // Signed in or out, another account signed in, or another number of releases picked while it asked:
                 // the answer is stale.
@@ -118,11 +124,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             busy = false
             render()
+            retryIfFailed()
             if again {
                 again = false
                 tick()
             }
         }
+    }
+
+    /// A failed refresh is tried again after 30 seconds, then 1, 2, 4… minutes, up to the refresh rate. At login or on
+    /// waking the network is often not up yet, and the next try would otherwise wait a whole interval.
+    func retryIfFailed() {
+        guard problem == .failed else { return failures = 0 }
+        timer?.fireDate = .now + retryDelay(failures, interval: TimeInterval(defaults.integer(forKey: "interval") * 60))
+        failures += 1
     }
 
     /// Follows the GitHub CLI's login, which can also change in Terminal (`gh auth login`, `gh auth switch`).
@@ -133,7 +148,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         do {
             adopt(current, login: try await fetchLogin(token: current))
         } catch {
-            problem = error == .signedOut ? .signedOut : .failed
+            if error == .signedOut { return disconnect(.signedOut) }
+            problem = .failed
         }
     }
 
@@ -171,6 +187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         defaults.set(merged.shown.sorted(), forKey: "shownRepos")
         defaults.set(login, forKey: "login")
         self.token = token
+        signedOut = false
         problem = nil
         log.notice("signed in as \(login, privacy: .public)")
         (settingsWindow?.delegate as? SettingsModel)?.signedIn(login)
@@ -180,6 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func disconnect(_ reason: Problem) {
         if token != nil { clearCounts() }
         token = nil
+        signedOut = true
         problem = reason
         (settingsWindow?.delegate as? SettingsModel)?.start()
     }
@@ -211,6 +229,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         button.title = title ?? ""
         button.imagePosition = title == nil ? .imageOnly : .imageLeading
     }
+}
+
+nonisolated func retryDelay(_ failures: Int, interval: TimeInterval) -> TimeInterval {
+    min(30 * Double(1 << min(failures, 7)), interval)
 }
 
 /// A menu bar app has no menu bar of its own, so text fields get ⌘X, ⌘C, ⌘V, ⌘A and ⌘Z from this hidden Edit menu,

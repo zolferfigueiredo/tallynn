@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://github.com/zolferfigueiredo/tallynn/releases/latest"><img src="https://img.shields.io/github/v/release/zolferfigueiredo/tallynn" alt="Latest release"></a>
   <a href="https://www.swift.org"><img src="https://img.shields.io/badge/Swift-6.2-orange" alt="Swift 6.2"></a>
-  <img src="https://img.shields.io/badge/Platform-macOS%2026%2B-blue" alt="macOS 26 or later">
+  <img src="https://img.shields.io/badge/Platform-macOS%2014%2B-blue" alt="macOS 14 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow" alt="MIT license"></a>
   <a href="https://github.com/zolferfigueiredo/tallynn/actions/workflows/ci.yml"><img src="https://github.com/zolferfigueiredo/tallynn/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
 </p>
@@ -41,7 +41,7 @@ brew install --cask tallynn
 
 You need:
 
-- macOS 26 or later, on Apple silicon or Intel
+- macOS 14 Sonoma or later, on Apple silicon or Intel
 - The [GitHub CLI](https://cli.github.com) (`brew install gh`), which Tallynn signs in through, to count your own repositories
 - Tallynn in Applications, for launch at login
 
@@ -66,7 +66,7 @@ Every 5, 10, 30 or 60 minutes, and when you choose **Refresh**, Tallynn asks Git
 
 - It asks the GitHub CLI for its token (`gh auth token`) on each refresh, so signing in, out or switching accounts in Terminal is followed straight away. **Sign in with GitHub** runs the CLI's own browser sign-in, and **Sign out** signs the CLI out on this Mac, after asking.
 - It calls GitHub's REST API: `GET /user`, `GET /user/repos` (your own repositories, forks left out), `GET /repos/{owner}/{repo}` when you add one, and each ticked repository's newest releases, in one request. Nothing is cached on disk. An added repository that's deleted or made private just isn't listed any more. Signed out, it asks about the added public repositories without a login, which GitHub allows 60 times an hour from your Mac: one request per repository each refresh, so with many of them pick a slower refresh rate.
-- It keeps only the last counts and releases, to compare with the next refresh. A refresh that fails keeps them as they were, so a repository that couldn't be read never looks like a drop, and the menu says **Couldn't refresh**.
+- It keeps only the last counts and releases, to compare with the next refresh. A refresh that fails keeps them as they were, so a repository that couldn't be read never looks like a drop, and the menu says **Couldn't refresh**, which tries again when clicked. A failed refresh is tried again after 30 seconds, then 1, 2, 4 minutes and so on, up to the refresh rate, so one at login or on waking, before the network is up, doesn't leave the menu empty. Until then the menu bar and the menu show the last counts.
 - **Check for updates…** reads the newest release's `latest.json` from GitHub, with no sign-in, and downloads the DMG from that release. An update installs only if the app inside is signed by the same developer, has Tallynn's identifier and the expected version, and only into the copy in Applications. A window shows each step, and **Reopen** starts the new version. Before you choose, the question lists what's new in each version since yours, in the app's language.
 - Only one copy runs at a time: opening another one, say from the DMG, quits the copy already running.
 
@@ -76,7 +76,7 @@ Every 5, 10, 30 or 60 minutes, and when you choose **Refresh**, Tallynn asks Git
 - **Settings…** (⌘,), first in the menu, above the repositories:
   - **General**: **App** first, with the language, the **Refresh rate** (5, 10 (default) or 30 minutes, or 1 hour), the **Newest releases counted** (10, 25, 50 (default) or 100) and **Notifications** (on), then the **Total** (**Menu bar** on, **List** off), your GitHub account, and the repositories to count (yours, and any public ones you add).
   - **About**: the version with Check for updates, and links to the author, the website and Buy me a coffee.
-- **Refresh** (⌘R), shown once there's a repository to count.
+- **Refresh** (⌘R), shown once there's a repository to count, or when a refresh failed.
 - **Launch at login** (from the Applications folder) and **Keep in Dock**, which asks first because macOS restarts the Dock to change it.
 - **About Tallynn** opens Settings on About.
 - **Check for updates…**, which reads **Update available!** once a check finds a new version, and **Check automatically** daily, weekly (default) or never.
