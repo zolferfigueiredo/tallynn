@@ -32,20 +32,21 @@ jobs:
       # Any compiler warning fails the run.
       - run: swift test -Xswiftc -warnings-as-errors
       - run: swift build -c release -Xswiftc -warnings-as-errors
-      - name: A change to the app raises its version
+      # The same version is allowed: release.sh skips a version already released, so the change waits on main for the
+      # next bump (Tallynn bumps when it cuts an RC). Only a smaller one fails.
+      - name: The version never goes down
         if: github.event_name == 'pull_request'
         run: |
           base=origin/${{ github.base_ref }}
-          if git diff --quiet "$base"...HEAD -- Sources Package.swift Info.plist Icon; then echo "The app is unchanged."; exit 0; fi
           version() { git show "$1:Info.plist" | sed -n '/CFBundleShortVersionString/{n;s/.*<string>\(.*\)<\/string>.*/\1/p;}'; }
           old=$(version "$base") new=$(version HEAD)
           # A beta's "-" sorts as "~", which sort -V puts before the release: 0.7.0-widgets-beta.2 < 0.7.0.
           top=$(printf '%s\n%s\n' "$old" "$new" | sed 's/-/~/' | sort -V | tail -n 1 | sed 's/~/-/')
-          if [ "$new" = "$old" ] || [ "$top" != "$new" ]; then
-            echo "::error file=Info.plist::The app changed, so CFBundleShortVersionString has to go above $old (it is $new)."
+          if [ "$top" != "$new" ]; then
+            echo "::error file=Info.plist::CFBundleShortVersionString can't go below $old (it is $new)."
             exit 1
           fi
-          echo "$old -> $new"
+          [ "$new" = "$old" ] && echo "Still $old: merging releases nothing." || echo "$old -> $new"
       # A beta (a version with a "-") leaves the cask on the last release, so brew never installs a beta.
       - name: The cask installs this version
         run: |
