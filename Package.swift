@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Tallynn",
-    platforms: [.macOS(.v26)],
+    platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(name: "Tallynn", swiftSettings: [.defaultIsolation(MainActor.self)]),
         .testTarget(name: "TallynnTests", dependencies: ["Tallynn"]),

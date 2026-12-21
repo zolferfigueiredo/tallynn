@@ -58,7 +58,7 @@ extension Strings {
         "paste_code": "GitHub si è aperto nel browser. Incolla lì questo codice, poi approva:",
         "private": "Privato",
         "quit": "Esci da Tallynn",
-        "refresh": "Aggiorna",
+        "refresh": "Aggiorna ora",
         "refresh_failed": "Aggiornamento non riuscito",
         "releases_counted": "Versioni più recenti contate",
         "reload": "Ricarica l’elenco",

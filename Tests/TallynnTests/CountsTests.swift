@@ -162,3 +162,11 @@ import Testing
     #expect(merged.added == ["cli/cli"])
     #expect(merged.shown == ["cli/cli", "theej", "claudiostat"])
 }
+
+@Test func aFailedRefreshIsRetriedSoonerThenBacksOff() {
+    #expect(retryDelay(0, interval: 3600) == 30)
+    #expect(retryDelay(1, interval: 3600) == 60)
+    #expect(retryDelay(3, interval: 3600) == 240)
+    #expect(retryDelay(50, interval: 3600) == 3600)  // never later than the refresh rate
+    #expect(retryDelay(4, interval: 300) == 300)
+}

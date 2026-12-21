@@ -30,7 +30,7 @@ extension AppDelegate {
             let line = switch problem {
             case .notFound: add(tr("no_gh"), #selector(showSettings))
             case .signedOut: add(tr("signed_out"), #selector(showSettings))
-            case .failed, .missing: add(tr("refresh_failed"))
+            case .failed, .missing: add(tr("refresh_failed"), #selector(refreshNow))
             }
             line.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
             menu.addItem(.separator())
@@ -56,13 +56,15 @@ extension AppDelegate {
             }
             menu.addItem(.separator())
         }
-        if counting {
+        // A failed sign-in check leaves nothing to count yet, and Refresh is how to try again without reopening.
+        if counting || problem == .failed {
             if let lastRefresh {
                 add(tr("updated", ["time": lastRefresh.formatted(date: .omitted, time: .shortened)]), enabled: false)
             } else if problem == nil {
                 add(tr("counting"), enabled: false)
             }
-            add(tr("refresh"), #selector(refreshNow), enabled: !busy, key: "r")
+            // While one is underway, another follows it.
+            add(tr("refresh"), #selector(refreshNow), key: "r")
             menu.addItem(.separator())
         }
 

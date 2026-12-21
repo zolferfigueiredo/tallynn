@@ -58,7 +58,7 @@ extension Strings {
         "paste_code": "GitHub 已在浏览器中打开。请在那里粘贴此代码，然后批准：",
         "private": "私有",
         "quit": "退出 Tallynn",
-        "refresh": "刷新",
+        "refresh": "立即刷新",
         "refresh_failed": "无法刷新",
         "releases_counted": "统计的最新版本数",
         "reload": "重新载入列表",

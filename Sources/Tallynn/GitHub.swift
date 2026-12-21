@@ -145,9 +145,13 @@ nonisolated func ghPath() -> String? {
     process.standardOutput = output
     process.standardError = FileHandle.nullDevice
     do { try process.run() } catch { return nil }
+    // A gh that never exits, say waiting on the keychain, would leave every later refresh waiting behind it.
+    let stop = DispatchWorkItem { process.terminate() }
+    DispatchQueue.global().asyncAfter(deadline: .now() + 20, execute: stop)
     // Read before waiting: a full pipe would block gh from exiting.
     let data = output.fileHandleForReading.readDataToEndOfFile()
     process.waitUntilExit()
+    stop.cancel()
     return process.terminationStatus == 0 ? String(decoding: data, as: UTF8.self) : nil
 }
 
