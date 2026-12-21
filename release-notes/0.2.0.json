@@ -1,0 +1,88 @@
+{
+  "version": "0.2.0",
+  "date": "2026-10-19",
+  "de": [
+    "Erste Version: ein Zähler in der Menüleiste dafür, wie oft deine GitHub-Releases heruntergeladen wurden.",
+    "Melde dich über die GitHub CLI an und wähle dann die Repositories aus, die gezählt werden.",
+    "Lege fest, wo die Gesamtzahl angezeigt wird.",
+    "Das Menü listet deine Repositories von A bis Z, jedes mit einem Untermenü seiner Versionen und den Download-Zahlen als Badges.",
+    "Tallynn wird als notarisierte App in einem gestalteten Installationsfenster geliefert."
+  ],
+  "en": [
+    "First version: a menu bar counter for how many times your GitHub releases were downloaded.",
+    "Sign in through the GitHub CLI, then choose which repositories to count.",
+    "Choose where the total shows.",
+    "The menu lists your repositories from A to Z, each with a submenu of its versions and the download counts as badges.",
+    "Tallynn comes as a notarized app in a styled installer window."
+  ],
+  "es": [
+    "Primera versión: un contador en la barra de menús de cuántas veces se descargaron tus versiones de GitHub.",
+    "Inicia sesión con la CLI de GitHub y elige qué repositorios contar.",
+    "Elige dónde se muestra el total.",
+    "El menú lista tus repositorios de la A a la Z, cada uno con un submenú de sus versiones y las descargas como insignias.",
+    "Tallynn llega como una app notarizada en una ventana de instalación con estilo."
+  ],
+  "fr": [
+    "Première version : un compteur dans la barre des menus du nombre de téléchargements de vos versions GitHub.",
+    "Connectez-vous avec la CLI GitHub, puis choisissez les dépôts à compter.",
+    "Choisissez où le total s’affiche.",
+    "Le menu liste vos dépôts de A à Z, chacun avec un sous-menu de ses versions et les téléchargements sous forme de pastilles.",
+    "Tallynn est livré comme une app notarisée dans une fenêtre d’installation soignée."
+  ],
+  "it": [
+    "Prima versione: un contatore nella barra dei menu di quante volte sono state scaricate le tue release di GitHub.",
+    "Accedi con la CLI di GitHub e scegli quali repository contare.",
+    "Scegli dove mostrare il totale.",
+    "Il menu elenca i tuoi repository dalla A alla Z, ciascuno con un sottomenu delle sue versioni e i download come badge.",
+    "Tallynn arriva come app notarizzata in una finestra di installazione curata."
+  ],
+  "ja": [
+    "最初のバージョンです。GitHub のリリースがダウンロードされた回数を、メニューバーに表示します。",
+    "GitHub CLI でサインインし、数えるリポジトリを選べます。",
+    "合計を表示する場所を選べます。",
+    "メニューにはリポジトリが A から Z の順に並び、それぞれのサブメニューにバージョンごとのダウンロード数がバッジで表示されます。",
+    "Tallynn は公証済みのアプリとして、見やすいインストールウィンドウで配布されます。"
+  ],
+  "ko": [
+    "첫 번째 버전입니다. GitHub 릴리스가 다운로드된 횟수를 메뉴 막대에 보여 줍니다.",
+    "GitHub CLI로 로그인하고 집계할 저장소를 고를 수 있습니다.",
+    "합계를 표시할 위치를 고를 수 있습니다.",
+    "메뉴에 저장소가 A부터 Z까지 정렬되어 나타나고, 각 저장소의 하위 메뉴에서 버전별 다운로드 수를 배지로 볼 수 있습니다.",
+    "Tallynn은 공증된 앱으로, 보기 좋게 꾸민 설치 창에 담겨 제공됩니다."
+  ],
+  "pl": [
+    "Pierwsza wersja: licznik w pasku menu pokazujący, ile razy pobrano twoje wydania z GitHuba.",
+    "Zaloguj się przez GitHub CLI i wybierz repozytoria do zliczania.",
+    "Wybierz, gdzie pokazywać sumę.",
+    "Menu wymienia twoje repozytoria od A do Z, każde z podmenu swoich wersji i liczbą pobrań w postaci plakietek.",
+    "Tallynn jest dostarczany jako poświadczona notarialnie aplikacja w stylowym oknie instalatora."
+  ],
+  "pt": [
+    "Primeira versão: um contador na barra de menus de quantas vezes seus lançamentos do GitHub foram baixados.",
+    "Entre pela CLI do GitHub e escolha quais repositórios contar.",
+    "Escolha onde o total aparece.",
+    "O menu lista seus repositórios de A a Z, cada um com um submenu de suas versões e os downloads como selos.",
+    "O Tallynn vem como um app notarizado em uma janela de instalação estilizada."
+  ],
+  "ru": [
+    "Первая версия: счётчик в строке меню, который показывает, сколько раз скачали ваши релизы на GitHub.",
+    "Войдите через GitHub CLI и выберите, какие репозитории считать.",
+    "Выберите, где показывать общую сумму.",
+    "В меню репозитории идут от A до Z, у каждого есть подменю с версиями, а число загрузок показано значками.",
+    "Tallynn распространяется как нотаризованное приложение в оформленном окне установки."
+  ],
+  "uk": [
+    "Перша версія: лічильник у рядку меню, який показує, скільки разів завантажили ваші релізи на GitHub.",
+    "Увійдіть через GitHub CLI і виберіть, які репозиторії рахувати.",
+    "Виберіть, де показувати загальну суму.",
+    "У меню репозиторії йдуть від A до Z, у кожного є підменю з версіями, а кількість завантажень показана значками.",
+    "Tallynn поширюється як нотаризований застосунок в оформленому вікні встановлення."
+  ],
+  "zh": [
+    "第一个版本：在菜单栏显示你的 GitHub 发布版被下载了多少次。",
+    "通过 GitHub CLI 登录，并选择要统计的仓库。",
+    "选择总数显示的位置。",
+    "菜单按 A 到 Z 列出你的仓库，每个仓库都有列出各版本的子菜单，下载数以徽章显示。",
+    "Tallynn 以经过公证的应用形式发布，安装窗口也经过精心设计。"
+  ]
+}

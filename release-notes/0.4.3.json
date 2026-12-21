@@ -1,0 +1,16 @@
+{
+  "version": "0.4.3",
+  "date": "2026-10-21",
+  "de": ["Schaltflächen wie Abmelden und Erneut versuchen sind jetzt einheitlich beschriftet."],
+  "en": ["Button labels such as Sign out and Try again are now written in sentence case."],
+  "es": ["Los botones como Cerrar sesión y Reintentar ahora se escriben solo con la primera letra en mayúscula."],
+  "fr": ["Les boutons comme Se déconnecter et Réessayer s’écrivent désormais avec une seule majuscule."],
+  "it": ["I pulsanti come Esci e Riprova ora usano solo la maiuscola iniziale."],
+  "ja": ["「サインアウト」や「再試行」などのボタンの表記を統一しました。"],
+  "ko": ["로그아웃, 다시 시도 같은 버튼의 표기를 통일했습니다."],
+  "pl": ["Przyciski takie jak Wyloguj i Spróbuj ponownie piszemy teraz tylko z wielką literą na początku."],
+  "pt": ["Botões como Sair e Tentar novamente agora são escritos só com a inicial maiúscula."],
+  "ru": ["Кнопки вроде «Выйти» и «Повторить» теперь пишутся с одной заглавной буквы."],
+  "uk": ["Кнопки на кшталт «Вийти» і «Повторити» тепер пишуться з однією великою літерою."],
+  "zh": ["“退出登录”“重试”等按钮的文字风格已统一。"]
+}
