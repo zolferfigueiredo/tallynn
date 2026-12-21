@@ -1,0 +1,16 @@
+{
+  "version": "0.8.0",
+  "date": "2026-12-21",
+  "de": ["Ein neuer Tab „Verlauf“ in den Einstellungen zeigt die Downloads jedes Repositorys pro Tag in den letzten 7 oder 30 Tagen."],
+  "en": ["A new History tab in Settings shows each repository’s downloads per day over the last 7 or 30 days."],
+  "es": ["Una nueva pestaña Historial en Ajustes muestra las descargas de cada repositorio por día en los últimos 7 o 30 días."],
+  "fr": ["Un nouvel onglet Historique dans les Réglages montre les téléchargements de chaque dépôt par jour sur les 7 ou 30 derniers jours."],
+  "it": ["Una nuova scheda Cronologia nelle Impostazioni mostra i download di ogni repository al giorno negli ultimi 7 o 30 giorni."],
+  "ja": ["設定に新しい「履歴」タブが加わり、各リポジトリの1日ごとのダウンロード数を直近7日間または30日間で表示します。"],
+  "ko": ["설정의 새 기록 탭에서 저장소별 하루 다운로드 수를 최근 7일 또는 30일 동안 보여 줍니다."],
+  "pl": ["Nowa karta Historia w Ustawieniach pokazuje pobrania każdego repozytorium dzień po dniu z ostatnich 7 lub 30 dni."],
+  "pt": ["Uma nova aba Histórico nos Ajustes mostra os downloads de cada repositório por dia nos últimos 7 ou 30 dias."],
+  "ru": ["Новая вкладка «История» в настройках показывает загрузки каждого репозитория по дням за последние 7 или 30 дней."],
+  "uk": ["Нова вкладка «Історія» в налаштуваннях показує завантаження кожного репозиторію за днями за останні 7 або 30 днів."],
+  "zh": ["设置中新增“历史”标签页，显示每个仓库最近 7 天或 30 天内每天的下载量。"]
+}
