@@ -102,7 +102,7 @@ Raise both versions in `Info.plist` and the version in `Casks/tallynn.rb`, and m
 
 Every push to `main` whose version isn't released yet is released by `.github/workflows/release.yml`. GitHub's Mac runs `./release.sh build`: the tests and the unsigned app. Then the self-hosted runner on the Mac that holds the Developer ID key runs `./release.sh sign`: it makes the DMG, signs and notarizes it, and publishes it as a GitHub release with `latest.json`, which the app's update check reads. The key never leaves its keychain, and no pull request reaches that Mac: one that changes `release.sh`, `build.sh`, `Icon/` or `release.yml` runs only the build half. `./release.sh` by hand does both. While that Mac is off, the sign job waits; **Re-run failed jobs** retries it with the same build.
 
-One-time setup on that Mac: a runner for this repository labelled `release`, run by Deploydz (see "Add a runner" in `~/www/actions-runner`), and the `bihan` notary profile ClaudioStat already uses. On GitHub, Settings > Actions > General > Fork pull request workflows is set to "Require approval for all external contributors".
+One-time setup on that Mac: a runner for this repository labelled `release`, run by Deploydz (see "Add a runner" in `~/www/actions-runner`), and the `beehan` notary profile ClaudioStat already uses. On GitHub, Settings > Actions > General > Fork pull request workflows is set to "Require approval for all external contributors".
 
 The plan lives in `openspec/`: see `openspec/changes/` for the proposals, specs, designs and tasks.
 
