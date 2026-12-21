@@ -1,0 +1,52 @@
+{
+  "version": "0.6.2",
+  "date": "2026-11-04",
+  "de": [
+    "Eine Mitteilung nennt jetzt jedes Release, das Downloads bekam, mit dessen eigenen Downloads in Klammern.",
+    "Das Untermenü eines Repositorys zeigt die Downloads jedes Releases in Grau, mit einem Badge nur beim meistheruntergeladenen."
+  ],
+  "en": [
+    "A notification now names each release that got downloads, with that release’s own downloads in brackets.",
+    "A repository’s submenu shows each release’s downloads in grey, with a badge only on the most downloaded."
+  ],
+  "es": [
+    "Una notificación ahora nombra cada versión que recibió descargas, con las descargas de esa versión entre paréntesis.",
+    "El submenú de un repositorio muestra las descargas de cada versión en gris, con una insignia solo en la más descargada."
+  ],
+  "fr": [
+    "Une notification nomme désormais chaque version qui a été téléchargée, avec ses propres téléchargements entre parenthèses.",
+    "Le sous-menu d’un dépôt affiche les téléchargements de chaque version en gris, avec une pastille seulement sur la plus téléchargée."
+  ],
+  "it": [
+    "Una notifica ora indica ogni release che ha ricevuto download, con i download di quella release tra parentesi.",
+    "Il sottomenu di un repository mostra i download di ogni release in grigio, con un badge solo su quella più scaricata."
+  ],
+  "ja": [
+    "通知に、ダウンロードされた各リリースの名前と、そのリリース自身のダウンロード数がかっこ付きで表示されるようになりました。",
+    "リポジトリのサブメニューでは各リリースのダウンロード数がグレーで表示され、バッジが付くのは最もダウンロードされたものだけです。"
+  ],
+  "ko": [
+    "이제 알림에 다운로드된 각 릴리스의 이름과 해당 릴리스의 다운로드 수가 괄호 안에 표시됩니다.",
+    "저장소의 하위 메뉴에는 각 릴리스의 다운로드 수가 회색으로 표시되고, 배지는 가장 많이 다운로드된 릴리스에만 붙습니다."
+  ],
+  "pl": [
+    "Powiadomienie podaje teraz każde wydanie, które zostało pobrane, a w nawiasie liczbę pobrań tego wydania.",
+    "Podmenu repozytorium pokazuje pobrania każdego wydania na szaro, a plakietkę ma tylko najczęściej pobierane."
+  ],
+  "pt": [
+    "Uma notificação agora cita cada versão que recebeu downloads, com os downloads dessa versão entre parênteses.",
+    "O submenu de um repositório mostra os downloads de cada versão em cinza, com um selo só na mais baixada."
+  ],
+  "ru": [
+    "Уведомление теперь называет каждый релиз, который скачали, и в скобках показывает число его загрузок.",
+    "В подменю репозитория загрузки каждого релиза показаны серым, а значок есть только у самого скачиваемого."
+  ],
+  "uk": [
+    "Сповіщення тепер називає кожен реліз, який завантажили, і в дужках показує кількість його завантажень.",
+    "У підменю репозиторію завантаження кожного релізу показані сірим, а значок є лише в найзавантажуванішого."
+  ],
+  "zh": [
+    "通知现在会列出每个有下载的版本，并在括号中给出该版本自己的下载数。",
+    "仓库的子菜单以灰色显示每个版本的下载数，只有下载量最多的版本带徽章。"
+  ]
+}

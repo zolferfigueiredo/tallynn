@@ -1,0 +1,64 @@
+{
+  "version": "0.5.0",
+  "date": "2026-11-03",
+  "de": [
+    "Jedes Projekt zeigt sein meistheruntergeladenes Release in einem Badge, daneben in Grau das neueste.",
+    "Die Gesamtzahl addiert pro Projekt das meistheruntergeladene Release.",
+    "Du legst fest, wie viele der neuesten Releases jedes Repositorys gezählt werden: 10, 25, 50 (Standard) oder 100."
+  ],
+  "en": [
+    "Each project shows its most downloaded release in a badge, with its newest release in grey beside it.",
+    "The total adds up each project’s most downloaded release.",
+    "Choose how many of each repository’s newest releases are counted: 10, 25, 50 (default) or 100."
+  ],
+  "es": [
+    "Cada proyecto muestra su versión más descargada en una insignia, con la más reciente en gris a su lado.",
+    "El total suma la versión más descargada de cada proyecto.",
+    "Elige cuántas de las versiones más recientes de cada repositorio se cuentan: 10, 25, 50 (predeterminado) o 100."
+  ],
+  "fr": [
+    "Chaque projet affiche sa version la plus téléchargée dans une pastille, avec la plus récente en gris à côté.",
+    "Le total additionne la version la plus téléchargée de chaque projet.",
+    "Choisissez combien des versions les plus récentes de chaque dépôt sont comptées : 10, 25, 50 (par défaut) ou 100."
+  ],
+  "it": [
+    "Ogni progetto mostra la release più scaricata in un badge, con la più recente in grigio accanto.",
+    "Il totale somma la release più scaricata di ogni progetto.",
+    "Scegli quante delle release più recenti di ogni repository vengono conteggiate: 10, 25, 50 (predefinito) o 100."
+  ],
+  "ja": [
+    "各プロジェクトに、最もダウンロードされたリリースがバッジで、その隣に最新リリースがグレーで表示されます。",
+    "合計は、各プロジェクトで最もダウンロードされたリリースの数を足したものになります。",
+    "各リポジトリの新しいリリースを何件数えるかを、10、25、50（初期設定）、100 から選べます。"
+  ],
+  "ko": [
+    "각 프로젝트에 가장 많이 다운로드된 릴리스가 배지로, 그 옆에 최신 릴리스가 회색으로 표시됩니다.",
+    "합계는 각 프로젝트에서 가장 많이 다운로드된 릴리스의 수를 더한 값입니다.",
+    "각 저장소의 최신 릴리스 중 몇 개를 집계할지 10, 25, 50(기본값), 100 중에서 고를 수 있습니다."
+  ],
+  "pl": [
+    "Każdy projekt pokazuje najczęściej pobierane wydanie na plakietce, a obok na szaro najnowsze.",
+    "Suma dodaje najczęściej pobierane wydanie każdego projektu.",
+    "Wybierz, ile najnowszych wydań każdego repozytorium jest liczonych: 10, 25, 50 (domyślnie) lub 100."
+  ],
+  "pt": [
+    "Cada projeto mostra sua versão mais baixada em um selo, com a mais recente em cinza ao lado.",
+    "O total soma a versão mais baixada de cada projeto.",
+    "Escolha quantas das versões mais recentes de cada repositório são contadas: 10, 25, 50 (padrão) ou 100."
+  ],
+  "ru": [
+    "Каждый проект показывает самый скачиваемый релиз на значке, а рядом серым цветом самый новый.",
+    "Общая сумма складывает самый скачиваемый релиз каждого проекта.",
+    "Выберите, сколько новейших релизов каждого репозитория учитывается: 10, 25, 50 (по умолчанию) или 100."
+  ],
+  "uk": [
+    "Кожен проєкт показує найзавантажуваніший реліз на значку, а поруч сірим кольором найновіший.",
+    "Загальна сума додає найзавантажуваніший реліз кожного проєкту.",
+    "Виберіть, скільки найновіших релізів кожного репозиторію враховується: 10, 25, 50 (за замовчуванням) або 100."
+  ],
+  "zh": [
+    "每个项目会用徽章显示下载量最多的版本，旁边以灰色显示最新版本。",
+    "总数是各项目下载量最多的版本的下载数之和。",
+    "可以选择统计每个仓库最新的多少个版本：10、25、50（默认）或 100。"
+  ]
+}

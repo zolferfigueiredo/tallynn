@@ -1,0 +1,52 @@
+{
+  "version": "0.6.0",
+  "date": "2026-11-03",
+  "de": [
+    "Die Update-Suche braucht keine GitHub-Anmeldung mehr.",
+    "Tallynn lässt sich jetzt mit Homebrew installieren."
+  ],
+  "en": [
+    "Check for updates no longer needs a GitHub sign-in.",
+    "Tallynn can now be installed with Homebrew."
+  ],
+  "es": [
+    "Buscar actualizaciones ya no requiere iniciar sesión en GitHub.",
+    "Tallynn ya se puede instalar con Homebrew."
+  ],
+  "fr": [
+    "La recherche de mises à jour n’exige plus de connexion à GitHub.",
+    "Tallynn peut désormais s’installer avec Homebrew."
+  ],
+  "it": [
+    "La ricerca di aggiornamenti non richiede più l’accesso a GitHub.",
+    "Tallynn ora si può installare con Homebrew."
+  ],
+  "ja": [
+    "アップデートの確認に GitHub へのサインインが不要になりました。",
+    "Tallynn を Homebrew でインストールできるようになりました。"
+  ],
+  "ko": [
+    "업데이트 확인에 더 이상 GitHub 로그인이 필요하지 않습니다.",
+    "이제 Homebrew로 Tallynn을 설치할 수 있습니다."
+  ],
+  "pl": [
+    "Sprawdzanie aktualizacji nie wymaga już logowania do GitHuba.",
+    "Tallynn można teraz zainstalować przez Homebrew."
+  ],
+  "pt": [
+    "Buscar atualizações não exige mais login no GitHub.",
+    "O Tallynn agora pode ser instalado com o Homebrew."
+  ],
+  "ru": [
+    "Для проверки обновлений больше не нужно входить в GitHub.",
+    "Tallynn теперь можно установить через Homebrew."
+  ],
+  "uk": [
+    "Для перевірки оновлень більше не потрібно входити в GitHub.",
+    "Tallynn тепер можна встановити через Homebrew."
+  ],
+  "zh": [
+    "检查更新不再需要登录 GitHub。",
+    "现在可以通过 Homebrew 安装 Tallynn。"
+  ]
+}

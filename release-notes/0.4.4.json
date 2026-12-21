@@ -1,0 +1,64 @@
+{
+  "version": "0.4.4",
+  "date": "2026-10-22",
+  "de": [
+    "Menüsymbole werden unter macOS 27 wieder angezeigt.",
+    "Angehakte Repositories erscheinen immer, auch ohne Downloads, und stehen in der Liste der Einstellungen ganz oben.",
+    "Wenn GitHub eine leere Antwort liefert, behält ein Repository seinen letzten Stand, statt auf 0 zu fallen."
+  ],
+  "en": [
+    "Menu icons show again on macOS 27.",
+    "Ticked repositories always show, even with no downloads, and come first in Settings’ list.",
+    "When GitHub gives an empty answer, a repository keeps its last count instead of dropping to 0."
+  ],
+  "es": [
+    "Los iconos del menú vuelven a mostrarse en macOS 27.",
+    "Los repositorios marcados siempre aparecen, aunque no tengan descargas, y van primero en la lista de Ajustes.",
+    "Si GitHub devuelve una respuesta vacía, un repositorio conserva su último recuento en lugar de caer a 0."
+  ],
+  "fr": [
+    "Les icônes du menu s’affichent de nouveau sous macOS 27.",
+    "Les dépôts cochés s’affichent toujours, même sans téléchargements, et figurent en tête de la liste des réglages.",
+    "Quand GitHub renvoie une réponse vide, un dépôt garde son dernier total au lieu de retomber à 0."
+  ],
+  "it": [
+    "Le icone del menu tornano a comparire su macOS 27.",
+    "I repository selezionati compaiono sempre, anche senza download, e stanno in cima all’elenco delle Impostazioni.",
+    "Se GitHub risponde con un dato vuoto, un repository mantiene l’ultimo conteggio invece di scendere a 0."
+  ],
+  "ja": [
+    "macOS 27 でメニューのアイコンが再び表示されるようになりました。",
+    "チェックを入れたリポジトリは、ダウンロードがなくても常に表示され、設定のリストの先頭に並びます。",
+    "GitHub が空の応答を返したときも、リポジトリは 0 に戻らず、直前のカウントを保ちます。"
+  ],
+  "ko": [
+    "macOS 27에서 메뉴 아이콘이 다시 표시됩니다.",
+    "선택한 저장소는 다운로드가 없어도 항상 표시되고, 설정 목록의 맨 위에 나타납니다.",
+    "GitHub가 빈 응답을 보내도 저장소가 0으로 떨어지지 않고 마지막 집계를 유지합니다."
+  ],
+  "pl": [
+    "Ikony w menu znów są widoczne w macOS 27.",
+    "Zaznaczone repozytoria zawsze się pokazują, nawet bez pobrań, i są na początku listy w Ustawieniach.",
+    "Gdy GitHub zwraca pustą odpowiedź, repozytorium zachowuje ostatni wynik zamiast spadać do 0."
+  ],
+  "pt": [
+    "Os ícones do menu voltam a aparecer no macOS 27.",
+    "Os repositórios marcados sempre aparecem, mesmo sem downloads, e ficam no topo da lista de Ajustes.",
+    "Quando o GitHub devolve uma resposta vazia, o repositório mantém a última contagem em vez de cair para 0."
+  ],
+  "ru": [
+    "Значки в меню снова отображаются в macOS 27.",
+    "Отмеченные репозитории теперь всегда видны, даже без загрузок, и стоят первыми в списке настроек.",
+    "Если GitHub присылает пустой ответ, репозиторий сохраняет последний подсчёт, а не сбрасывается до 0."
+  ],
+  "uk": [
+    "Значки в меню знову відображаються в macOS 27.",
+    "Позначені репозиторії тепер завжди видно, навіть без завантажень, і вони стоять першими в списку налаштувань.",
+    "Якщо GitHub надсилає порожню відповідь, репозиторій зберігає останній підрахунок, а не скидається до 0."
+  ],
+  "zh": [
+    "菜单图标在 macOS 27 上重新显示。",
+    "已勾选的仓库始终显示，即使没有下载，并排在设置列表的最前面。",
+    "GitHub 返回空结果时，仓库会保留上一次的计数，而不是降为 0。"
+  ]
+}

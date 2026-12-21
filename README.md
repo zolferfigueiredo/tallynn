@@ -62,12 +62,12 @@ You need:
 
 ## How it works
 
-Every 5, 10, 30 or 60 minutes, and when you choose **Refresh now**, Tallynn asks GitHub for your repositories and their releases, and adds up the downloads.
+Every 5, 10, 30 or 60 minutes, and when you choose **Refresh**, Tallynn asks GitHub for your repositories and their releases, and adds up the downloads.
 
 - It asks the GitHub CLI for its token (`gh auth token`) on each refresh, so signing in, out or switching accounts in Terminal is followed straight away. **Sign in with GitHub** runs the CLI's own browser sign-in, and **Sign out** signs the CLI out on this Mac, after asking.
 - It calls GitHub's REST API: `GET /user`, `GET /user/repos` (your own repositories, forks left out), `GET /repos/{owner}/{repo}` when you add one, and each ticked repository's newest releases, in one request. Nothing is cached on disk. An added repository that's deleted or made private just isn't listed any more. Signed out, it asks about the added public repositories without a login, which GitHub allows 60 times an hour from your Mac: one request per repository each refresh, so with many of them pick a slower refresh rate.
 - It keeps only the last counts and releases, to compare with the next refresh. A refresh that fails keeps them as they were, so a repository that couldn't be read never looks like a drop, and the menu says **Couldn't refresh**, which tries again when clicked. A failed refresh is tried again after 30 seconds, then 1, 2, 4 minutes and so on, up to the refresh rate, so one at login or on waking, before the network is up, doesn't leave the menu empty. Until then the menu bar and the menu show the last counts.
-- **Check for updates…** reads the newest release's `latest.json` from GitHub, with no sign-in, and downloads the DMG from that release. An update installs only if the app inside is signed by the same developer, has Tallynn's identifier and the expected version, and only into the copy in Applications. A window shows each step, and **Reopen** starts the new version.
+- **Check for updates…** reads the newest release's `latest.json` from GitHub, with no sign-in, and downloads the DMG from that release. An update installs only if the app inside is signed by the same developer, has Tallynn's identifier and the expected version, and only into the copy in Applications. A window shows each step, and **Reopen** starts the new version. Before you choose, the question lists what's new in each version since yours, in the app's language.
 - Only one copy runs at a time: opening another one, say from the DMG, quits the copy already running.
 
 <details>
@@ -76,7 +76,7 @@ Every 5, 10, 30 or 60 minutes, and when you choose **Refresh now**, Tallynn asks
 - **Settings…** (⌘,), first in the menu, above the repositories:
   - **General**: **App** first, with the language, the **Refresh rate** (5, 10 (default) or 30 minutes, or 1 hour), the **Newest releases counted** (10, 25, 50 (default) or 100) and **Notifications** (on), then the **Total** (**Menu bar** on, **List** off), your GitHub account, and the repositories to count (yours, and any public ones you add).
   - **About**: the version with Check for updates, and links to the author, the website and Buy me a coffee.
-- **Refresh now** (⌘R), shown once there's a repository to count, or when a refresh failed.
+- **Refresh** (⌘R), shown once there's a repository to count, or when a refresh failed.
 - **Launch at login** (from the Applications folder) and **Keep in Dock**, which asks first because macOS restarts the Dock to change it.
 - **About Tallynn** opens Settings on About.
 - **Check for updates…**, which reads **Update available!** once a check finds a new version, and **Check automatically** daily, weekly (default) or never.
@@ -98,11 +98,13 @@ To try a change, run `./run.sh`. It builds a debug copy in `/tmp/tallynn-run`, q
 
 ## Release
 
-Raise both versions in `Info.plist` and the version in `Casks/tallynn.rb`, and merge to main. Every pull request and push to main runs `.github/workflows/ci.yml` on GitHub's Mac: shellcheck, the tests and the release build with warnings as errors, a check that a change to the app raises its version, since merging one that doesn't releases nothing, and a check that the cask installs that version.
+Raise both versions in `Info.plist` and the version in `Casks/tallynn.rb`, and merge to main. Every pull request and push to main runs `.github/workflows/ci.yml` on GitHub's Mac: shellcheck, the tests and the release build with warnings as errors, a check that a change to the app raises its version, since merging one that doesn't releases nothing, a check that the cask installs that version, and a check that every version has its release notes.
 
-Every push to `main` whose version isn't released yet is released by `.github/workflows/release.yml`. GitHub's Mac runs `./release.sh build`: the tests and the unsigned app. Then the self-hosted runner on the Mac that holds the Developer ID key runs `./release.sh sign`: it makes the DMG, signs and notarizes it, and publishes it as a GitHub release with `latest.json`, which the app's update check reads. The key never leaves its keychain, and no pull request reaches that Mac: one that changes `release.sh`, `build.sh`, `Icon/` or `release.yml` runs only the build half. `./release.sh` by hand does both. While that Mac is off, the sign job waits; **Re-run failed jobs** retries it with the same build.
+Each version's notes are `release-notes/<version>.json`: its `version`, its `date` and, for each of the 12 languages, the same lines saying what changed. Write it in the pull request that raises the version.
 
-One-time setup on that Mac: a runner for this repository labelled `release`, run by Deploydz (see "Add a runner" in `~/www/actions-runner`), and the `bihan` notary profile ClaudioStat already uses. On GitHub, Settings > Actions > General > Fork pull request workflows is set to "Require approval for all external contributors".
+Every push to `main` whose version isn't released yet is released by `.github/workflows/release.yml`. GitHub's Mac runs `./release.sh build`: the tests and the unsigned app. Then the self-hosted runner on the Mac that holds the Developer ID key runs `./release.sh sign`: it makes the DMG, signs and notarizes it, and publishes it as a GitHub release whose text is the English notes, with a `latest.json` that carries the notes of every version (betas only in a beta), which the app's update check reads and shows before it updates. The key never leaves its keychain, and no pull request reaches that Mac: one that changes `release.sh`, `build.sh`, `Icon/` or `release.yml` runs only the build half. `./release.sh` by hand does both. While that Mac is off, the sign job waits; **Re-run failed jobs** retries it with the same build.
+
+One-time setup on that Mac: a runner for this repository labelled `release`, run by Deploydz (see "Add a runner" in `~/www/actions-runner`), and the `beehan` notary profile ClaudioStat already uses. On GitHub, Settings > Actions > General > Fork pull request workflows is set to "Require approval for all external contributors".
 
 The plan lives in `openspec/`: see `openspec/changes/` for the proposals, specs, designs and tasks.
 

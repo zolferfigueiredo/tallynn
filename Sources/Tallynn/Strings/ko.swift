@@ -58,7 +58,7 @@ extension Strings {
         "paste_code": "브라우저에서 GitHub가 열렸습니다. 이 코드를 붙여 넣은 후 승인하세요:",
         "private": "비공개",
         "quit": "Tallynn 종료",
-        "refresh": "지금 새로 고침",
+        "refresh": "새로 고침",
         "refresh_failed": "새로 고칠 수 없음",
         "releases_counted": "집계할 최신 릴리스",
         "reload": "목록 다시 불러오기",
