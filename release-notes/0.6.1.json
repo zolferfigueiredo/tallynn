@@ -1,0 +1,16 @@
+{
+  "version": "0.6.1",
+  "date": "2026-11-03",
+  "de": ["Die Namen der Repositories im Menü stehen jetzt bündig mit den anderen Titeln des Menüs."],
+  "en": ["Repository names in the menu now line up with the menu’s other titles."],
+  "es": ["Los nombres de los repositorios en el menú ahora se alinean con los demás títulos del menú."],
+  "fr": ["Les noms des dépôts dans le menu s’alignent désormais sur les autres titres du menu."],
+  "it": ["I nomi dei repository nel menu ora sono allineati agli altri titoli del menu."],
+  "ja": ["メニューのリポジトリ名が、ほかのタイトルと左端でそろうようになりました。"],
+  "ko": ["메뉴의 저장소 이름이 이제 다른 제목들과 줄이 맞습니다."],
+  "pl": ["Nazwy repozytoriów w menu są teraz wyrównane z pozostałymi tytułami menu."],
+  "pt": ["Os nomes dos repositórios no menu agora se alinham com os outros títulos do menu."],
+  "ru": ["Названия репозиториев в меню теперь выровнены по остальным заголовкам меню."],
+  "uk": ["Назви репозиторіїв у меню тепер вирівняні за іншими заголовками меню."],
+  "zh": ["菜单中的仓库名称现在与菜单的其他标题对齐。"]
+}

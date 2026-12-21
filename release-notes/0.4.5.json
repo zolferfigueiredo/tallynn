@@ -1,0 +1,64 @@
+{
+  "version": "0.4.5",
+  "date": "2026-10-26",
+  "de": [
+    "Jedes öffentliche Repository lässt sich hinzufügen und zählen, ob angemeldet oder nicht.",
+    "Eine Version im Menü öffnet ihre Release-Seite.",
+    "Die Einstellungen beginnen mit einem Bereich App, mit einem Schalter für Mitteilungen über Downloads und neue Versionen."
+  ],
+  "en": [
+    "Any public repository can be added and counted, signed in or not.",
+    "A version in the menu opens its release page.",
+    "Settings starts with an App section, with a Notifications switch for download and new-version notifications."
+  ],
+  "es": [
+    "Se puede añadir y contar cualquier repositorio público, hayas iniciado sesión o no.",
+    "Una versión del menú abre su página de lanzamiento.",
+    "Los Ajustes empiezan con una sección App, con un interruptor de notificaciones de descargas y de nuevas versiones."
+  ],
+  "fr": [
+    "Tout dépôt public peut être ajouté et compté, connecté ou non.",
+    "Une version du menu ouvre sa page de publication.",
+    "Les réglages commencent par une section App, avec un interrupteur pour les notifications de téléchargements et de nouvelles versions."
+  ],
+  "it": [
+    "Qualsiasi repository pubblico può essere aggiunto e conteggiato, con o senza accesso.",
+    "Una versione nel menu apre la sua pagina della release.",
+    "Le Impostazioni iniziano con una sezione App, con un interruttore per le notifiche di download e di nuove versioni."
+  ],
+  "ja": [
+    "サインインしていなくても、公開リポジトリならどれでも追加して数えられます。",
+    "メニューのバージョンを選ぶと、そのリリースのページが開きます。",
+    "設定の最初に「App」セクションができ、ダウンロードと新バージョンの通知をまとめて切り替えるスイッチが付きました。"
+  ],
+  "ko": [
+    "로그인하지 않아도 공개 저장소라면 무엇이든 추가해 집계할 수 있습니다.",
+    "메뉴에서 버전을 선택하면 해당 릴리스 페이지가 열립니다.",
+    "설정이 앱 섹션으로 시작하며, 다운로드와 새 버전 알림을 켜고 끄는 스위치가 있습니다."
+  ],
+  "pl": [
+    "Można dodać i zliczać dowolne publiczne repozytorium, niezależnie od tego, czy jesteś zalogowany.",
+    "Wersja w menu otwiera swoją stronę wydania.",
+    "Ustawienia zaczynają się od sekcji Aplikacja z przełącznikiem powiadomień o pobraniach i nowych wersjach."
+  ],
+  "pt": [
+    "Qualquer repositório público pode ser adicionado e contado, com ou sem login.",
+    "Uma versão no menu abre sua página de lançamento.",
+    "Os Ajustes começam com uma seção App, com um botão para as notificações de downloads e de novas versões."
+  ],
+  "ru": [
+    "Можно добавить и считать любой публичный репозиторий, вошли вы в аккаунт или нет.",
+    "Версия в меню открывает страницу своего релиза.",
+    "Настройки начинаются с раздела «Приложение» с переключателем уведомлений о загрузках и новых версиях."
+  ],
+  "uk": [
+    "Можна додати й рахувати будь-який публічний репозиторій, увійшли ви в обліковий запис чи ні.",
+    "Версія в меню відкриває сторінку свого релізу.",
+    "Налаштування починаються з розділу «Застосунок» з перемикачем сповіщень про завантаження та нові версії."
+  ],
+  "zh": [
+    "无论是否登录，都可以添加并统计任何公开仓库。",
+    "菜单中的版本现在可以打开其发布页面。",
+    "设置以“应用”部分开头，其中的通知开关可控制下载和新版本通知。"
+  ]
+}
