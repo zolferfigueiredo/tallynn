@@ -1,10 +1,11 @@
 import AppKit
 import SwiftUI
 
-/// One window with General (Language, Refresh rate, Total, signing in, repositories) and About tabs, in the toolbar like System Settings.
+/// One window with General (Language, Refresh rate, Total, signing in, repositories), History and About tabs, in the
+/// toolbar like System Settings.
 var settingsWindow: NSWindow?
 
-enum SettingsTab: Int { case general, about }
+enum SettingsTab: Int { case general, history, about }
 
 /// Both tabs' width, so switching tabs only changes the height.
 let settingsWidth: CGFloat = 480
@@ -24,13 +25,16 @@ extension AppDelegate {
         let general = NSHostingController(rootView: SettingsView(settings: settings))
         general.sizingOptions = .preferredContentSize  // the window takes the page's size
         general.title = tr("general")
+        let history = NSHostingController(rootView: HistoryView(settings: settings))
+        history.sizingOptions = .preferredContentSize
+        history.title = tr("history")
         let about = NSViewController()
         about.view = aboutPage()
         about.title = tr("about_tab")
         about.preferredContentSize = NSSize(width: settingsWidth, height: about.view.fittingSize.height)
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
-        for (page, symbol) in [(general as NSViewController, "gearshape"), (about, "info.circle")] {
+        for (page, symbol) in [(general as NSViewController, "gearshape"), (history, "chart.bar.xaxis"), (about, "info.circle")] {
             let item = NSTabViewItem(viewController: page)
             item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: page.title)
             tabs.addTabViewItem(item)
@@ -52,7 +56,7 @@ extension AppDelegate {
     /// page is SwiftUI and follows on its own.
     func relabelSettings() {
         guard let window = settingsWindow, let tabs = window.contentViewController as? NSTabViewController else { return }
-        for (item, key) in zip(tabs.tabViewItems, ["general", "about_tab"]) {
+        for (item, key) in zip(tabs.tabViewItems, ["general", "history", "about_tab"]) {
             item.label = tr(key)
             item.viewController?.title = tr(key)
         }
@@ -81,6 +85,7 @@ extension AppDelegate {
     var addFailed = false
     var addingNow = false
     var language = Language.current
+    var history: History = [:]
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored var signingIn: Task<Void, Never>?
 
@@ -94,6 +99,7 @@ extension AppDelegate {
         interval = app.defaults.integer(forKey: "interval")
         releaseLimit = app.releaseLimit
         notifications = app.defaults.bool(forKey: "notifications")
+        history = app.history
         if app.token != nil { return signedIn(app.defaults.string(forKey: "login") ?? "GitHub") }
         guard signingIn == nil else { return }
         step = ghPath() == nil ? .notFound : .signedOut

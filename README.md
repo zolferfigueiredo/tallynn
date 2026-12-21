@@ -54,6 +54,7 @@ You need:
 - **Per version.** Each repository opens a submenu with its releases that have downloads, newest first, and the downloads of each, the most downloaded in a badge. Clicking one opens its release page on GitHub, with its files, in your browser.
 - **Public and private.** Pick any of your own repositories in Settings, with a lock on the private ones. New ones stay hidden until you tick them. Add anyone else's public repository by `owner/repo` or its GitHub link, signed in or not. Switched off, it stays in the list; its trash button removes it, after asking.
 - **The total where you want it.** Each repository's most downloaded release, added up: in the menu bar, as a TOTAL row in the menu, both, or neither.
+- **History.** The History tab in Settings shows the new downloads across every repository you count: today, the last 7 and 30 days and the last 12 months, with a chart by day or by month.
 - **Never keeps a token.** It reads the GitHub CLI's login on each refresh and keeps it only in memory. It never stores, logs or shows a credential.
 - **Updates itself.** **Check for updates…** finds a new release and installs it in one click, only if it's signed by the same developer. It can check daily or weekly on its own, and tells you once with a notification.
 - **Native and tiny.** A small Swift app in the menu bar, with no Dock icon unless you choose **Keep in Dock**, and then clicking it opens the menu. It can launch at login.
@@ -69,12 +70,14 @@ Every 5, 10, 30 or 60 minutes, and when you choose **Refresh**, Tallynn asks Git
 - It keeps only the last counts and releases, to compare with the next refresh. A refresh that fails keeps them as they were, so a repository that couldn't be read never looks like a drop, and the menu says **Couldn't refresh**.
 - **Check for updates…** reads the newest release's `latest.json` from GitHub, with no sign-in, and downloads the DMG from that release. An update installs only if the app inside is signed by the same developer, has Tallynn's identifier and the expected version, and only into the copy in Applications. A window shows each step, and **Reopen** starts the new version.
 - Only one copy runs at a time: opening another one, say from the DMG, quits the copy already running.
+- For History, each day's new downloads, added up across repositories, stay in Tallynn's preferences on this Mac for a year: a few kilobytes, never sent anywhere. Downloads made while Tallynn wasn't running count on the day of its next refresh.
 
 <details>
 <summary><b>Every setting</b></summary>
 
 - **Settings…** (⌘,), first in the menu, above the repositories:
   - **General**: **App** first, with the language, the **Refresh rate** (5, 10 (default) or 30 minutes, or 1 hour), the **Newest releases counted** (10, 25, 50 (default) or 100) and **Notifications** (on), then the **Total** (**Menu bar** on, **List** off), your GitHub account, and the repositories to count (yours, and any public ones you add).
+  - **History**: the new downloads today, in the last 7 and 30 days and in the last 12 months, and a chart of the last 30 days or 12 months.
   - **About**: the version with Check for updates, and links to the author, the website and Buy me a coffee.
 - **Refresh** (⌘R), shown once there's a repository to count.
 - **Launch at login** (from the Applications folder) and **Keep in Dock**, which asks first because macOS restarts the Dock to change it.
