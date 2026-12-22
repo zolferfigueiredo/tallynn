@@ -1,0 +1,16 @@
+{
+  "version": "0.8.1",
+  "date": "2026-12-22",
+  "de": ["Tallynn findet die GitHub CLI jetzt, egal wie du sie installiert hast (Homebrew, MacPorts, Nix, mise, asdf oder ein Ordner im PATH deiner Shell), statt dich zu bitten, sie noch einmal zu installieren."],
+  "en": ["Tallynn now finds the GitHub CLI however you installed it (Homebrew, MacPorts, Nix, mise, asdf or a folder on your shell’s PATH), instead of asking you to install it again."],
+  "es": ["Tallynn ahora encuentra GitHub CLI sin importar cómo lo instalaste (Homebrew, MacPorts, Nix, mise, asdf o una carpeta en el PATH de tu shell), en lugar de pedirte que lo instales de nuevo."],
+  "fr": ["Tallynn trouve désormais GitHub CLI quelle que soit la façon dont vous l’avez installé (Homebrew, MacPorts, Nix, mise, asdf ou un dossier du PATH de votre shell), au lieu de vous demander de l’installer à nouveau."],
+  "it": ["Tallynn ora trova GitHub CLI comunque tu l’abbia installato (Homebrew, MacPorts, Nix, mise, asdf o una cartella nel PATH della tua shell), invece di chiederti di installarlo di nuovo."],
+  "ja": ["Tallynn は、どの方法でインストールした GitHub CLI でも見つけられるようになりました（Homebrew、MacPorts、Nix、mise、asdf、シェルの PATH 上のフォルダ）。再インストールを求めることはもうありません。"],
+  "ko": ["이제 Tallynn은 GitHub CLI를 어떤 방법으로 설치했든(Homebrew, MacPorts, Nix, mise, asdf 또는 셸의 PATH에 있는 폴더) 찾아내며, 다시 설치하라고 요청하지 않습니다."],
+  "pl": ["Tallynn znajduje teraz GitHub CLI niezależnie od tego, jak je zainstalowano (Homebrew, MacPorts, Nix, mise, asdf lub folder w PATH Twojej powłoki), zamiast prosić o ponowną instalację."],
+  "pt": ["O Tallynn agora encontra o GitHub CLI seja qual for a forma como você o instalou (Homebrew, MacPorts, Nix, mise, asdf ou uma pasta no PATH do seu shell), em vez de pedir que você o instale de novo."],
+  "ru": ["Теперь Tallynn находит GitHub CLI, как бы вы его ни установили (Homebrew, MacPorts, Nix, mise, asdf или папка в PATH вашей оболочки), и больше не просит установить его снова."],
+  "uk": ["Тепер Tallynn знаходить GitHub CLI, хоч би як ви його встановили (Homebrew, MacPorts, Nix, mise, asdf або тека в PATH вашої оболонки), і більше не просить установити його знову."],
+  "zh": ["无论你用哪种方式安装了 GitHub CLI（Homebrew、MacPorts、Nix、mise、asdf，或 shell 的 PATH 中的文件夹），Tallynn 现在都能找到它，不会再要求你重新安装。"]
+}

@@ -41,6 +41,23 @@ import Testing
     #expect(loginPrompt("✓ Authentication complete.").code == nil)
 }
 
+@Test func looksWhereEachInstallerPutsGH() {
+    let places = ghLocations(home: "/Users/me")
+    #expect(places.first == "/opt/homebrew/bin/gh")
+    #expect(places.contains("/usr/local/bin/gh"))  // Homebrew on Intel, and GitHub's own installer
+    #expect(places.contains("/opt/local/bin/gh"))  // MacPorts
+    #expect(places.contains("/Users/me/.nix-profile/bin/gh"))
+}
+
+@Test func readsWhereTheShellFindsGH() {
+    #expect(shellAnswer("/opt/local/bin/gh\n") == "/opt/local/bin/gh")
+    let mise = "/Users/me/.local/share/mise/installs/gh/2.62.0/bin/gh"
+    #expect(shellAnswer("Welcome back!\n/Users/me\n\(mise)\n") == mise)  // what .zshrc printed comes first
+    #expect(shellAnswer("alias gh='op plugin run -- gh'\n") == nil)
+    #expect(shellAnswer("gh\n") == nil)  // a function
+    #expect(shellAnswer("") == nil)
+}
+
 @Test func forksAreLeftOutAndSortedLikeFinder() throws {
     let json = """
     [{"name": "weej", "full_name": "z/weej", "private": false, "fork": false},

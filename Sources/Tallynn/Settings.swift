@@ -106,6 +106,15 @@ extension AppDelegate {
         loadRepos()
     }
 
+    /// After installing gh: looks for it everywhere, the user's shell included, and takes its login if it has one.
+    func retry() {
+        Task {
+            await app.connect()
+            app.render()
+            start()
+        }
+    }
+
     func loadTotal() { (totalInMenuBar, totalInList) = app.places }
 
     /// The menu is rebuilt on every open, so only this window needs telling.
@@ -314,7 +323,7 @@ struct SettingsView: View {
             Text(tr("no_gh_text"))
             HStack {
                 Spacer()
-                Button(tr("try_again")) { settings.start() }
+                Button(tr("try_again")) { settings.retry() }
                 Button(tr("get_gh")) { NSWorkspace.shared.open(URL(string: "https://cli.github.com/")!) }
                     .keyboardShortcut(.defaultAction)
             }

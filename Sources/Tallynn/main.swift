@@ -142,7 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Follows the GitHub CLI's login, which can also change in Terminal (`gh auth login`, `gh auth switch`).
     func connect() async {
-        guard let path = ghPath() else { return disconnect(.notFound) }
+        guard let path = await findGH() else { return disconnect(.notFound) }
         guard let current = await ghToken(path) else { return disconnect(.signedOut) }
         guard current != token else { return }
         do {

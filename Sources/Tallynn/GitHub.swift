@@ -130,10 +130,38 @@ nonisolated let session: URLSession = {
 // Like ClaudioStat with Claude Code, Tallynn never keeps a credential: the GitHub CLI signs in, stores the token in
 // its own keychain item, and hands it over on each refresh.
 
-/// Apps opened from Finder get launchd's PATH, which has no Homebrew, so gh is looked for where Homebrew puts it.
-// ponytail: fixed paths; ask the login shell for PATH if gh ever lives elsewhere.
+/// Apps opened from Finder get launchd's PATH, /usr/bin:/bin:/usr/sbin:/sbin, so gh is looked for where the user's
+/// shell found it last time, then where its installers put it.
 nonisolated func ghPath() -> String? {
-    ["/opt/homebrew/bin/gh", "/usr/local/bin/gh"].first(where: FileManager.default.isExecutableFile(atPath:))
+    let found = UserDefaults.standard.string(forKey: "ghPath").map { [$0] } ?? []
+    return (found + ghLocations(home: NSHomeDirectory())).first(where: FileManager.default.isExecutableFile(atPath:))
+}
+
+/// Homebrew on Apple silicon, then on Intel, where GitHub's own installer puts it too; MacPorts; Nix; and a download
+/// unpacked into the home folder.
+nonisolated func ghLocations(home: String) -> [String] {
+    ["/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin", "/run/current-system/sw/bin",
+     "/nix/var/nix/profiles/default/bin", "\(home)/.nix-profile/bin", "\(home)/.local/bin", "\(home)/bin"]
+        .map { $0 + "/gh" }
+}
+
+/// gh's path, asking the user's shell when it's nowhere ghPath looks: installed with mise, asdf or conda, or on a PATH
+/// set in .zshrc. What the shell answers is remembered, so ghPath knows it from then on.
+@concurrent nonisolated func findGH() async -> String? {
+    if let path = ghPath() { return path }
+    // The user's login shell, opened as Terminal opens it, so .zprofile and .zshrc both run. gh() runs any tool.
+    let shell = getpwuid(getuid())?.pointee.pw_shell.map { String(cString: $0) } ?? "/bin/zsh"
+    guard let path = await gh(shell, ["-l", "-i", "-c", "command -v gh"]).flatMap(shellAnswer),
+          FileManager.default.isExecutableFile(atPath: path) else { return nil }
+    UserDefaults.standard.set(path, forKey: "ghPath")
+    return path
+}
+
+/// gh's path in what the shell printed. Its startup files can print too, so it's the last line that is a path to gh;
+/// `command -v` answers an alias or a function by name, which isn't one.
+nonisolated func shellAnswer(_ output: String) -> String? {
+    output.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+        .last { $0.hasPrefix("/") && $0.hasSuffix("/gh") }
 }
 
 /// gh's output, or nil when it can't start or exits with an error.
