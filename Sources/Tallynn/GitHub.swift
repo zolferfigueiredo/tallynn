@@ -130,10 +130,62 @@ nonisolated let session: URLSession = {
 // Like ClaudioStat with Claude Code, Tallynn never keeps a credential: the GitHub CLI signs in, stores the token in
 // its own keychain item, and hands it over on each refresh.
 
-/// Apps opened from Finder get launchd's PATH, which has no Homebrew, so gh is looked for where Homebrew puts it.
-// ponytail: fixed paths; ask the login shell for PATH if gh ever lives elsewhere.
+/// Apps opened from Finder get launchd's PATH, /usr/bin:/bin:/usr/sbin:/sbin, so gh is looked for where the user's
+/// shell found it last time, then where its installers put it.
 nonisolated func ghPath() -> String? {
-    ["/opt/homebrew/bin/gh", "/usr/local/bin/gh"].first(where: FileManager.default.isExecutableFile(atPath:))
+    let found = UserDefaults.standard.string(forKey: "ghPath").map { [$0] } ?? []
+    return (found + ghLocations(home: NSHomeDirectory())).first(where: FileManager.default.isExecutableFile(atPath:))
+}
+
+/// Homebrew on Apple silicon, then on Intel, where GitHub's own installer puts it too; MacPorts; Nix; and a download
+/// unpacked into the home folder.
+nonisolated func ghLocations(home: String) -> [String] {
+    ["/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin", "/run/current-system/sw/bin",
+     "/nix/var/nix/profiles/default/bin", "\(home)/.nix-profile/bin", "\(home)/.local/bin", "\(home)/bin"]
+        .map { $0 + "/gh" }
+}
+
+/// gh's path, asking the user's shell when it's nowhere ghPath looks: installed with mise, asdf or conda, or on a PATH
+/// set in .zshrc. What the shell answers is remembered, so ghPath knows it from then on.
+@concurrent nonisolated func findGH() async -> String? {
+    if let path = ghPath() { return path }
+    // The user's login shell, opened as Terminal opens it, so .zprofile and .zshrc both run.
+    let shell = getpwuid(getuid())?.pointee.pw_shell.map { String(cString: $0) } ?? "/bin/zsh"
+    guard let path = printed(shell, ["-l", "-i", "-c", "command -v gh"]).flatMap(shellAnswer),
+          FileManager.default.isExecutableFile(atPath: path) else { return nil }
+    UserDefaults.standard.set(path, forKey: "ghPath")
+    return path
+}
+
+/// What a tool printed, or nil when it fails, or is still running after `timeout` seconds and is stopped. It prints into
+/// a file, not a pipe, and only the tool itself is waited for: something a shell's startup files leave running in the
+/// background would hold a pipe open, and keep a read of it waiting until that ends.
+nonisolated func printed(_ tool: String, _ arguments: [String], timeout: Double = 20) -> String? {
+    let file = FileManager.default.temporaryDirectory.appending(path: "tallynn-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: file) }
+    guard FileManager.default.createFile(atPath: file.path, contents: nil),
+          let output = try? FileHandle(forWritingTo: file) else { return nil }
+    defer { try? output.close() }
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: tool)
+    process.arguments = arguments
+    process.standardInput = FileHandle.nullDevice  // as under launchd, so startup files never wait on a terminal
+    process.standardOutput = output
+    process.standardError = FileHandle.nullDevice
+    guard (try? process.run()) != nil else { return nil }
+    let stop = DispatchWorkItem { process.terminate() }
+    DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: stop)
+    process.waitUntilExit()
+    stop.cancel()
+    guard process.terminationReason == .exit, process.terminationStatus == 0 else { return nil }
+    return try? String(contentsOf: file, encoding: .utf8)
+}
+
+/// gh's path in what the shell printed. Its startup files can print too, so it's the last line that is a path to gh;
+/// `command -v` answers an alias or a function by name, which isn't one.
+nonisolated func shellAnswer(_ output: String) -> String? {
+    output.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+        .last { $0.hasPrefix("/") && $0.hasSuffix("/gh") }
 }
 
 /// gh's output, or nil when it can't start or exits with an error.
