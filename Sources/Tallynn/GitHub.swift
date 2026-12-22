@@ -149,12 +149,36 @@ nonisolated func ghLocations(home: String) -> [String] {
 /// set in .zshrc. What the shell answers is remembered, so ghPath knows it from then on.
 @concurrent nonisolated func findGH() async -> String? {
     if let path = ghPath() { return path }
-    // The user's login shell, opened as Terminal opens it, so .zprofile and .zshrc both run. gh() runs any tool.
+    // The user's login shell, opened as Terminal opens it, so .zprofile and .zshrc both run.
     let shell = getpwuid(getuid())?.pointee.pw_shell.map { String(cString: $0) } ?? "/bin/zsh"
-    guard let path = await gh(shell, ["-l", "-i", "-c", "command -v gh"]).flatMap(shellAnswer),
+    guard let path = printed(shell, ["-l", "-i", "-c", "command -v gh"]).flatMap(shellAnswer),
           FileManager.default.isExecutableFile(atPath: path) else { return nil }
     UserDefaults.standard.set(path, forKey: "ghPath")
     return path
+}
+
+/// What a tool printed, or nil when it fails, or is still running after `timeout` seconds and is stopped. It prints into
+/// a file, not a pipe, and only the tool itself is waited for: something a shell's startup files leave running in the
+/// background would hold a pipe open, and keep a read of it waiting until that ends.
+nonisolated func printed(_ tool: String, _ arguments: [String], timeout: Double = 20) -> String? {
+    let file = FileManager.default.temporaryDirectory.appending(path: "tallynn-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: file) }
+    guard FileManager.default.createFile(atPath: file.path, contents: nil),
+          let output = try? FileHandle(forWritingTo: file) else { return nil }
+    defer { try? output.close() }
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: tool)
+    process.arguments = arguments
+    process.standardInput = FileHandle.nullDevice  // as under launchd, so startup files never wait on a terminal
+    process.standardOutput = output
+    process.standardError = FileHandle.nullDevice
+    guard (try? process.run()) != nil else { return nil }
+    let stop = DispatchWorkItem { process.terminate() }
+    DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: stop)
+    process.waitUntilExit()
+    stop.cancel()
+    guard process.terminationReason == .exit, process.terminationStatus == 0 else { return nil }
+    return try? String(contentsOf: file, encoding: .utf8)
 }
 
 /// gh's path in what the shell printed. Its startup files can print too, so it's the last line that is a path to gh;

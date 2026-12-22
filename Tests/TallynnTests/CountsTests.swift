@@ -58,6 +58,15 @@ import Testing
     #expect(shellAnswer("") == nil)
 }
 
+@Test func onlyTheShellIsWaitedForAndOneThatHangsIsStopped() {
+    let start = Date.now
+    #expect(printed("/bin/echo", ["hi"]) == "hi\n")
+    #expect(printed("/bin/sh", ["-c", "sleep 10 & echo hi"]) == "hi\n")  // as a .zshrc that leaves something running
+    #expect(printed("/bin/sleep", ["10"], timeout: 0.2) == nil)
+    #expect(Date.now.timeIntervalSince(start) < 5)
+    #expect(printed("/usr/bin/false", []) == nil)
+}
+
 @Test func forksAreLeftOutAndSortedLikeFinder() throws {
     let json = """
     [{"name": "weej", "full_name": "z/weej", "private": false, "fork": false},
