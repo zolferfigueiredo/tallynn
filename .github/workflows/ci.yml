@@ -1,5 +1,5 @@
 name: Checks
-# Every pull request and push to main, on GitHub's Mac: the scripts, the tests and the release build with warnings as
+# Every pull request and push to main: the scripts, the tests and the release build with warnings as
 # errors. A change to the app has to raise its version, or merging it releases nothing (release.sh skips a version
 # already released), and the cask has to install that version.
 on:
@@ -19,7 +19,9 @@ jobs:
   checks:
     name: Build, test and version
     # Package.swift needs Swift 6.2, which ships with Xcode 26.
-    runs-on: macos-26
+    # In a throwaway virtual Mac on z's Mac (Deploydz), as GitHub's Macs can take too long to start. A fork's pull request
+    # runs on GitHub's: Deploydz refuses it. Never the release label: that runner signs with z's keychain.
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "macOS"]') || 'macos-26' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5

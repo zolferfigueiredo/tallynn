@@ -101,7 +101,7 @@ To try a change, run `./run.sh`. It builds a debug copy in `.cache/run`, quits a
 
 ## Release
 
-Raise both versions in `Info.plist` and the version in `Casks/tallynn.rb`, and merge to main. Every pull request and push to main runs `.github/workflows/ci.yml` on GitHub's Mac: shellcheck, the tests and the release build with warnings as errors, a check that a change to the app raises its version, since merging one that doesn't releases nothing, a check that the cask installs that version, and a check that every version has its release notes.
+Raise both versions in `Info.plist` and the version in `Casks/tallynn.rb`, and merge to main. Every pull request and push to main runs `.github/workflows/ci.yml` in a throwaway virtual Mac on z's Mac (a fork's pull request on GitHub's): shellcheck, the tests and the release build with warnings as errors, a check that a change to the app raises its version, since merging one that doesn't releases nothing, a check that the cask installs that version, and a check that every version has its release notes.
 
 Each version's notes are `release-notes/<version>.json`: its `version`, its `date` and, for each of the 12 languages, the same lines saying what changed. Write it in the pull request that raises the version.
 
