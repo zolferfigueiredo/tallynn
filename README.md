@@ -95,9 +95,9 @@ While signed out with nothing to count, the menu says **Sign in to GitHub…** a
 ./build.sh
 ```
 
-It runs the tests, builds a universal `dist/dmg/Tallynn.app` and writes `dist/Tallynn-<version>.dmg` with the app and an Applications shortcut, in the window layout Finder saved once (`dmg/layout.sh` makes it again when the background or the icon spots change). It needs Xcode 26 (Swift 6.2 or later). It signs ad hoc unless `SIGN_ID` names your signing identity. `./build.sh app` stops at the unsigned app, and `./build.sh dmg` signs that app and makes the DMG. Every intermediate goes to a folder in `/tmp` that is deleted when the script ends.
+It runs the tests, builds a universal `dist/dmg/Tallynn.app` and writes `dist/Tallynn-<version>.dmg` with the app and an Applications shortcut, in the window layout Finder saved once (`dmg/layout.sh` makes it again when the background or the icon spots change). It needs Xcode 26 (Swift 6.2 or later). It signs ad hoc unless `SIGN_ID` names your signing identity. `./build.sh app` stops at the unsigned app, and `./build.sh dmg` signs that app and makes the DMG. Every intermediate goes to a folder under `.cache/` that is deleted when the script ends.
 
-To try a change, run `./run.sh`. It builds a debug copy in `/tmp/tallynn-run`, quits any running Tallynn and opens the new one. `swift test` runs the tests alone.
+To try a change, run `./run.sh`. It builds a debug copy in `.cache/run`, quits any running Tallynn and opens the new one. `swift test` runs the tests alone.
 
 ## Release
 
