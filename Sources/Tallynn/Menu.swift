@@ -192,7 +192,8 @@ final class CountRow: NSView {
             NSColor.selectedContentBackgroundColor.setFill()
             NSBezierPath(roundedRect: bounds.insetBy(dx: 5, dy: 0), xRadius: 6, yRadius: 6).fill()
         }
-        let ink: NSColor = lit ? .selectedMenuItemTextColor : enabled ? .labelColor : .disabledControlTextColor
+        // TOTAL's dimmer ink. Not disabledControlTextColor, which is the badge's own tone in macOS 15's menus.
+        let ink: NSColor = lit ? .selectedMenuItemTextColor : enabled ? .labelColor : .labelColor.withAlphaComponent(0.45)
         let font = bold ? NSFont.boldSystemFont(ofSize: Self.font.pointSize) : Self.font
         let y = (bounds.height - font.ascender + font.descender) / 2
         name.draw(at: NSPoint(x: indent, y: y), withAttributes: [.font: font, .foregroundColor: ink])
