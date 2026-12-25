@@ -1,0 +1,16 @@
+{
+  "version": "0.8.3",
+  "date": "2026-12-25",
+  "de": ["Die Zahl in der Zeile GESAMT im Menü ist jetzt lesbar. Unter macOS 15 hatte sie fast dieselbe Farbe wie ihr Hintergrund."],
+  "en": ["The number in the menu's TOTAL row is now readable. On macOS 15 it was almost the same color as its background."],
+  "es": ["El número de la fila TOTAL del menú ahora se puede leer. En macOS 15 tenía casi el mismo color que su fondo."],
+  "fr": ["Le nombre de la ligne TOTAL du menu est désormais lisible. Sous macOS 15, il avait presque la même couleur que son fond."],
+  "it": ["Il numero nella riga TOTALE del menu ora è leggibile. Su macOS 15 aveva quasi lo stesso colore dello sfondo."],
+  "ja": ["メニューの「合計」の数字が読めるようになりました。macOS 15では、背景とほぼ同じ色になっていました。"],
+  "ko": ["메뉴의 합계 행에 있는 숫자를 이제 읽을 수 있습니다. macOS 15에서는 배경과 거의 같은 색이었습니다."],
+  "pl": ["Liczba w wierszu RAZEM w menu jest teraz czytelna. W macOS 15 miała prawie ten sam kolor co jej tło."],
+  "pt": ["O número da linha TOTAL do menu agora dá para ler. No macOS 15, ele tinha quase a mesma cor do fundo."],
+  "ru": ["Число в строке «ИТОГО» в меню теперь можно прочитать. В macOS 15 оно почти сливалось с фоном."],
+  "uk": ["Число в рядку «РАЗОМ» у меню тепер можна прочитати. У macOS 15 воно майже зливалося з тлом."],
+  "zh": ["菜单中“总数”一行的数字现在可以看清了。在 macOS 15 上，它的颜色与背景几乎相同。"]
+}
