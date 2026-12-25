@@ -49,6 +49,7 @@ extension AppDelegate {
         settings.start()
         window.center()
         window.makeKeyAndOrderFront(nil)
+        window.makeFirstResponder(nil)  // or AppKit leaves the cursor in the add-repository field
         settingsWindow = window
     }
 
@@ -289,7 +290,8 @@ struct SettingsView: View {
         // Read here so a new language redraws every string below.
         let _ = settings.language
         Form {
-            // First, in every step: someone who can't read the rest can still find their language.
+            Section("GitHub") { account }
+            // Next, in every step: someone who can't read the rest can still find their language.
             Section(tr("app")) {
                 Picker(tr("language"), selection: Binding(get: { settings.language }, set: { settings.setLanguage($0) })) {
                     ForEach(Language.allCases, id: \.self) { Text("\($0.flag) \($0.name)").tag($0) }
@@ -308,7 +310,6 @@ struct SettingsView: View {
                 Toggle(tr("menu_bar"), isOn: Binding(get: { settings.totalInMenuBar }, set: { settings.app.setTotal("totalInMenuBar", $0) }))
                 Toggle(tr("list"), isOn: Binding(get: { settings.totalInList }, set: { settings.app.setTotal("totalInList", $0) }))
             }
-            Section("GitHub") { account }
             if case .signingIn = settings.step {} else { repositories }
         }
         .formStyle(.grouped)
