@@ -380,13 +380,17 @@ struct SettingsView: View {
                             Toggle(repo.name, isOn: Binding(get: { settings.shown.contains(repo.name) }, set: { settings.toggle(repo.name, $0) }))
                                 .labelsHidden()
                             if removable {
-                                Button { settings.remove(repo.name) } label: { Image(systemName: "trash") }
-                                    .buttonStyle(.borderless)
-                                    .help(tr("remove"))
-                                    .accessibilityLabel(tr("remove"))
-                                    .opacity(isAdded(repo.name) ? 1 : 0)
-                                    .disabled(!isAdded(repo.name))
-                                    .accessibilityHidden(!isAdded(repo.name))
+                                Button {
+                                    settings.remove(repo.name)
+                                } label: {
+                                    Image(systemName: "trash")
+                                }
+                                .buttonStyle(.borderless)
+                                .help(tr("remove"))
+                                .accessibilityLabel(tr("remove"))
+                                .opacity(isAdded(repo.name) ? 1 : 0)
+                                .disabled(!isAdded(repo.name))
+                                .accessibilityHidden(!isAdded(repo.name))
                             }
                         }
                     } label: {
@@ -406,9 +410,13 @@ struct SettingsView: View {
             HStack {
                 Text(tr("repositories"))
                 Spacer()
-                Button { settings.loadRepos() } label: { Image(systemName: "arrow.clockwise") }
-                    .buttonStyle(.borderless)
-                    .help(tr("reload"))
+                Button {
+                    settings.loadRepos()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .buttonStyle(.borderless)
+                .help(tr("reload"))
             }
         } footer: {
             if settings.repos?.isEmpty == false { Text(tr("tick")).foregroundStyle(.secondary) }
@@ -418,12 +426,19 @@ struct SettingsView: View {
     /// Any public repository, by owner/repo or a pasted link. Typing clears the last error.
     @ViewBuilder var addField: some View {
         HStack(spacing: 8) {
-            TextField(tr("add_repo"), text: Binding(get: { settings.adding }, set: { settings.adding = $0; settings.addFailed = false }),
-                      prompt: Text(tr("add_repo")))
-                .textFieldStyle(.roundedBorder)
-                .labelsHidden()
-                .autocorrectionDisabled()
-                .onSubmit { settings.add() }
+            TextField(
+                tr("add_repo"),
+                text: Binding(
+                    get: { settings.adding },
+                    set: {
+                        settings.adding = $0; settings.addFailed = false
+                    }),
+                prompt: Text(tr("add_repo"))
+            )
+            .textFieldStyle(.roundedBorder)
+            .labelsHidden()
+            .autocorrectionDisabled()
+            .onSubmit { settings.add() }
             if settings.addingNow { ProgressView().controlSize(.small) }
             Button(tr("add")) { settings.add() }
                 .disabled(settings.adding.trimmingCharacters(in: .whitespaces).isEmpty || settings.addingNow)

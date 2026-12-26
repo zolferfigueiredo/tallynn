@@ -50,8 +50,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        defaults.register(defaults: ["interval": 10, "totalInMenuBar": true, "totalInList": false, "updateEvery": 604800,
-                                     "notifications": true, "releaseLimit": 50])
+        defaults.register(defaults: [
+            "interval": 10, "totalInMenuBar": true, "totalInList": false, "updateEvery": 604800,
+            "notifications": true, "releaseLimit": 50,
+        ])
         if defaults.object(forKey: "shownRepos") == nil {
             defaults.set(migratedShownRepos(defaults.dictionary(forKey: "counts") as? Counts), forKey: "shownRepos")
         }
@@ -86,8 +88,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func reschedule() {
         timer?.invalidate()
         tick()
-        let timer = Timer(timeInterval: TimeInterval(defaults.integer(forKey: "interval") * 60), target: self,
-                          selector: #selector(tick), userInfo: nil, repeats: true)
+        let timer = Timer(
+            timeInterval: TimeInterval(defaults.integer(forKey: "interval") * 60), target: self,
+            selector: #selector(tick), userInfo: nil, repeats: true)
         timer.tolerance = 5
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
@@ -261,7 +264,8 @@ func editMenu() -> NSMenu {
 
 /// The Tallinn silhouette run.sh and build.sh draw into the bundle, or a stand-in when run without one.
 let menuBarIcon: NSImage? = {
-    let image = Bundle.main.image(forResource: "MenuBar")
+    let image =
+        Bundle.main.image(forResource: "MenuBar")
         ?? NSImage(systemSymbolName: "arrow.down.circle", accessibilityDescription: "Tallynn")
     image?.isTemplate = true
     return image

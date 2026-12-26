@@ -1,10 +1,10 @@
 import Foundation
 
 nonisolated enum Problem: Error, Sendable {
-    case notFound   // no GitHub CLI, which Tallynn signs in through
+    case notFound  // no GitHub CLI, which Tallynn signs in through
     case signedOut  // the GitHub CLI has no login, or GitHub no longer accepts it
-    case failed     // network, GitHub or rate limit
-    case missing    // 404: no such repository, or one this login can't read
+    case failed  // network, GitHub or rate limit
+    case missing  // 404: no such repository, or one this login can't read
 }
 
 nonisolated struct Repo: Decodable, Equatable, Sendable {
@@ -84,8 +84,10 @@ nonisolated let session: URLSession = {
 
 /// The user's own public and private repositories, forks left out.
 @concurrent nonisolated func fetchRepos(token: String) async throws(Problem) -> [Repo] {
-    sourceRepos(try await getAll(URL(string: "https://api.github.com/user/repos?affiliation=owner&visibility=all&per_page=100")!,
-                                 token: token))
+    sourceRepos(
+        try await getAll(
+            URL(string: "https://api.github.com/user/repos?affiliation=owner&visibility=all&per_page=100")!,
+            token: token))
 }
 
 /// Any repository this login can read, or any public one when signed out, by "owner/repo", to add one that isn't the
@@ -140,9 +142,11 @@ nonisolated func ghPath() -> String? {
 /// Homebrew on Apple silicon, then on Intel, where GitHub's own installer puts it too; MacPorts; Nix; and a download
 /// unpacked into the home folder.
 nonisolated func ghLocations(home: String) -> [String] {
-    ["/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin", "/run/current-system/sw/bin",
-     "/nix/var/nix/profiles/default/bin", "\(home)/.nix-profile/bin", "\(home)/.local/bin", "\(home)/bin"]
-        .map { $0 + "/gh" }
+    [
+        "/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin", "/run/current-system/sw/bin",
+        "/nix/var/nix/profiles/default/bin", "\(home)/.nix-profile/bin", "\(home)/.local/bin", "\(home)/bin",
+    ]
+    .map { $0 + "/gh" }
 }
 
 /// gh's path, asking the user's shell when it's nowhere ghPath looks: installed with mise, asdf or conda, or on a PATH
@@ -152,7 +156,8 @@ nonisolated func ghLocations(home: String) -> [String] {
     // The user's login shell, opened as Terminal opens it, so .zprofile and .zshrc both run.
     let shell = getpwuid(getuid())?.pointee.pw_shell.map { String(cString: $0) } ?? "/bin/zsh"
     guard let path = printed(shell, ["-l", "-i", "-c", "command -v gh"]).flatMap(shellAnswer),
-          FileManager.default.isExecutableFile(atPath: path) else { return nil }
+        FileManager.default.isExecutableFile(atPath: path)
+    else { return nil }
     UserDefaults.standard.set(path, forKey: "ghPath")
     return path
 }
@@ -164,7 +169,8 @@ nonisolated func printed(_ tool: String, _ arguments: [String], timeout: Double 
     let file = FileManager.default.temporaryDirectory.appending(path: "tallynn-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: file) }
     guard FileManager.default.createFile(atPath: file.path, contents: nil),
-          let output = try? FileHandle(forWritingTo: file) else { return nil }
+        let output = try? FileHandle(forWritingTo: file)
+    else { return nil }
     defer { try? output.close() }
     let process = Process()
     process.executableURL = URL(fileURLWithPath: tool)

@@ -27,11 +27,12 @@ extension AppDelegate {
         // Signed out or without the GitHub CLI, the line only shows while there's nothing to count; Settings still offers
         // to sign in.
         if let problem, !counting || problem == .failed || problem == .missing {
-            let line = switch problem {
-            case .notFound: add(tr("no_gh"), #selector(showSettings))
-            case .signedOut: add(tr("signed_out"), #selector(showSettings))
-            case .failed, .missing: add(tr("refresh_failed"), #selector(refreshNow))
-            }
+            let line =
+                switch problem {
+                case .notFound: add(tr("no_gh"), #selector(showSettings))
+                case .signedOut: add(tr("signed_out"), #selector(showSettings))
+                case .failed, .missing: add(tr("refresh_failed"), #selector(refreshNow))
+                }
             line.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
             menu.addItem(.separator())
         } else if token != nil, shownRepos.isEmpty {
@@ -47,12 +48,14 @@ extension AppDelegate {
             for row in rows {
                 let entry = add(row.repo)  // the title still serves type-select and VoiceOver
                 entry.submenu = versionsMenu(releases[row.repo] ?? [], repo: row.repo)
-                entry.view = CountRow(name: row.repo, latest: row.latest == row.top ? nil : row.latest, top: row.top,
-                                      column: column, indent: indent)
+                entry.view = CountRow(
+                    name: row.repo, latest: row.latest == row.top ? nil : row.latest, top: row.top,
+                    column: column, indent: indent)
             }
             if places.list {
-                add(tr("total_row"), enabled: false).view = CountRow(name: tr("total_row"), latest: nil, top: sum, column: column,
-                                                                     indent: indent, bold: true)
+                add(tr("total_row"), enabled: false).view = CountRow(
+                    name: tr("total_row"), latest: nil, top: sum, column: column,
+                    indent: indent, bold: true)
             }
             menu.addItem(.separator())
         }
@@ -110,8 +113,9 @@ extension AppDelegate {
             let entry = NSMenuItem(title: release.tag, action: #selector(openRelease), keyEquivalent: "")
             entry.target = self
             entry.representedObject = releasePage(repo: repo, login: login, tag: release.tag)
-            entry.view = CountRow(name: release.tag, latest: nil, top: release.downloads, column: CountRow.badgeWidth(top),
-                                  indent: 16, badge: release.downloads == top)
+            entry.view = CountRow(
+                name: release.tag, latest: nil, top: release.downloads, column: CountRow.badgeWidth(top),
+                indent: 16, badge: release.downloads == top)
             menu.addItem(entry)
         }
         return menu
@@ -173,7 +177,8 @@ final class CountRow: NSView {
     /// lined up with the badge's.
     init(name: String, latest: Int?, top: Int, column: CGFloat, indent: CGFloat, bold: Bool = false, badge: Bool = true) {
         (self.name, self.latest, self.top, self.column, self.indent, self.bold, self.badge) = (name, latest, top, column, indent, bold, badge)
-        let text = name.size(withAttributes: [.font: bold ? NSFont.boldSystemFont(ofSize: Self.font.pointSize) : Self.font]).width
+        let text =
+            name.size(withAttributes: [.font: bold ? NSFont.boldSystemFont(ofSize: Self.font.pointSize) : Self.font]).width
             + (latest.map { 24 + $0.formatted().size(withAttributes: [.font: Self.font]).width } ?? 0)
         super.init(frame: NSRect(x: 0, y: 0, width: ceil(indent + text + 24 + column + 30), height: 24))
         autoresizingMask = .width  // the menu widens it to its own width
@@ -200,12 +205,15 @@ final class CountRow: NSView {
 
         var right = bounds.maxX - 16
         if enclosingMenuItem?.menu?.items.contains(where: \.hasSubmenu) == true,
-           let chevron = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: 12, weight: .bold).applying(.init(paletteColors: [ink]))) {
+            let chevron = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(pointSize: 12, weight: .bold).applying(.init(paletteColors: [ink])))
+        {
             right -= 3
             if enclosingMenuItem?.hasSubmenu == true {
-                chevron.draw(in: NSRect(x: right - chevron.size.width, y: (bounds.height - chevron.size.height) / 2,
-                                        width: chevron.size.width, height: chevron.size.height))
+                chevron.draw(
+                    in: NSRect(
+                        x: right - chevron.size.width, y: (bounds.height - chevron.size.height) / 2,
+                        width: chevron.size.width, height: chevron.size.height))
             }
             right -= chevron.size.width + 2
         }
@@ -216,18 +224,21 @@ final class CountRow: NSView {
             NSBezierPath(roundedRect: badge, xRadius: badge.height / 2, yRadius: badge.height / 2).fill()
             let count = top.formatted() as NSString
             let size = count.size(withAttributes: [.font: Self.badgeFont])
-            count.draw(at: NSPoint(x: badge.midX - size.width / 2, y: badge.midY - size.height / 2),
-                       withAttributes: [.font: Self.badgeFont, .foregroundColor: ink])
+            count.draw(
+                at: NSPoint(x: badge.midX - size.width / 2, y: badge.midY - size.height / 2),
+                withAttributes: [.font: Self.badgeFont, .foregroundColor: ink])
         } else {
             let grey = top.formatted() as NSString
-            grey.draw(at: NSPoint(x: right - 7 - grey.size(withAttributes: [.font: Self.font]).width, y: y),
-                      withAttributes: [.font: Self.font, .foregroundColor: greyInk])
+            grey.draw(
+                at: NSPoint(x: right - 7 - grey.size(withAttributes: [.font: Self.font]).width, y: y),
+                withAttributes: [.font: Self.font, .foregroundColor: greyInk])
         }
 
         if let latest {
             let grey = latest.formatted() as NSString
-            grey.draw(at: NSPoint(x: right - column - 6 - grey.size(withAttributes: [.font: Self.font]).width, y: y),
-                      withAttributes: [.font: Self.font, .foregroundColor: greyInk])
+            grey.draw(
+                at: NSPoint(x: right - column - 6 - grey.size(withAttributes: [.font: Self.font]).width, y: y),
+                withAttributes: [.font: Self.font, .foregroundColor: greyInk])
         }
     }
 

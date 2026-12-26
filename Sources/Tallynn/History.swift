@@ -18,8 +18,10 @@ nonisolated func day(_ date: Date, calendar: Calendar = .current) -> String {
 /// Adds a refresh's new downloads to each repository's day, and forgets days before the last 12 months and
 /// repositories no longer counted. Downloads made while Tallynn wasn't running land on the day of its next refresh.
 // ponytail: only rises count, so a count GitHub lowers and raises again is counted twice.
-nonisolated func recording(_ changes: [Change], counted: Set<String>, at date: Date, in history: History,
-                           calendar: Calendar = .current) -> History {
+nonisolated func recording(
+    _ changes: [Change], counted: Set<String>, at date: Date, in history: History,
+    calendar: Calendar = .current
+) -> History {
     var history = history.filter { counted.contains($0.key) }
     for change in changes where change.new > change.old {
         history[change.repo, default: [:]][day(date, calendar: calendar), default: 0] += change.new - change.old
@@ -90,8 +92,11 @@ struct HistoryView: View {
                 } else {
                     ForEach(repos, id: \.self) { repo in
                         let downloads = history[repo] ?? [:]
-                        row(repo, period == .year ? monthly(downloads, months: 12, until: now)
-                            : daily(downloads, days: period == .week ? 7 : 30, until: now))
+                        row(
+                            repo,
+                            period == .year
+                                ? monthly(downloads, months: 12, until: now)
+                                : daily(downloads, days: period == .week ? 7 : 30, until: now))
                     }
                 }
             } footer: {
@@ -123,8 +128,12 @@ struct HistoryView: View {
             }
             .chartXAxis {
                 AxisMarks(values: .stride(by: year ? .month : .day, count: period == .month ? 7 : 1)) { _ in
-                    AxisValueLabel(format: week ? .dateTime.weekday(.abbreviated) : year ? .dateTime.month(.abbreviated)
-                        : .dateTime.day().month(.abbreviated), centered: period != .month)
+                    AxisValueLabel(
+                        format: week
+                            ? .dateTime.weekday(.abbreviated)
+                            : year
+                                ? .dateTime.month(.abbreviated)
+                                : .dateTime.day().month(.abbreviated), centered: period != .month)
                 }
             }
             .chartYAxis {

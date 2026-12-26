@@ -21,8 +21,10 @@ nonisolated struct Release: Codable, Equatable, Sendable {
 /// binaries (tool-v1.2.3-linux-amd64) have no extension to pick them by.
 nonisolated func counted(_ name: String) -> Bool {
     let name = name.lowercased()
-    let skipped = [".sha1", ".sha256", ".sha512", ".md5", ".sig", ".asc", ".minisig", ".pem", ".crt",
-                   ".txt", ".md", ".json", ".jsonl", ".yml", ".yaml", ".xml", ".blockmap", ".sbom", ".spdx"]
+    let skipped = [
+        ".sha1", ".sha256", ".sha512", ".md5", ".sig", ".asc", ".minisig", ".pem", ".crt",
+        ".txt", ".md", ".json", ".jsonl", ".yml", ".yaml", ".xml", ".blockmap", ".sbom", ".spdx",
+    ]
     return !skipped.contains { name.hasSuffix($0) } && !name.contains("checksum") && !name.contains("sha256sums")
 }
 
@@ -106,14 +108,16 @@ nonisolated func repoPath(_ input: String) -> String? {
     guard parts.count == 2 else { return nil }
     let owner = parts[0], repo = parts[1].hasSuffix(".git") ? String(parts[1].dropLast(4)) : parts[1]
     guard owner.wholeMatch(of: /[A-Za-z0-9-]+/) != nil, repo.wholeMatch(of: /[A-Za-z0-9_.-]+/) != nil,
-          !repo.allSatisfy({ $0 == "." }) else { return nil }
+        !repo.allSatisfy({ $0 == "." })
+    else { return nil }
     return "\(owner)/\(repo)"
 }
 
 /// A release's page on GitHub, with its files. An own repository is keyed by its name, an added one by "owner/repo".
 nonisolated func releasePage(repo: String, login: String?, tag: String) -> URL? {
     guard let path = isAdded(repo) ? repo : login.map({ "\($0)/\(repo)" }),
-          let tag = tag.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
+        let tag = tag.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
+    else { return nil }
     return URL(string: "https://github.com/\(path)/releases/tag/\(tag)")
 }
 

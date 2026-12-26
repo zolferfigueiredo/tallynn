@@ -16,9 +16,11 @@ private final class HoveredItem: NSMenuItem {
     menu.addItem(item)
     #expect(row.enclosingMenuItem === item)
 
-    let picture = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(row.bounds.width), pixelsHigh: Int(row.bounds.height),
-                                                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                                                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+    let picture = try #require(
+        NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(row.bounds.width), pixelsHigh: Int(row.bounds.height),
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
     let dark = name == .vibrantDark || name == .darkAqua
     try #require(NSAppearance(named: name)).performAsCurrentDrawingAppearance {
         NSGraphicsContext.saveGraphicsState()
