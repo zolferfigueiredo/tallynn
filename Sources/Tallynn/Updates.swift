@@ -29,18 +29,21 @@ nonisolated var checksBetas: Bool {
 @concurrent nonisolated func latestRelease() async -> (version: String, json: Data?)? {
     if checksBetas {
         guard let list = await fetch(URL(string: "https://api.github.com/repos/zolferfigueiredo/tallynn/releases")!),
-              let version = newestVersion(inReleases: list) else { return nil }
+            let version = newestVersion(inReleases: list)
+        else { return nil }
         return (version, await fetch(releasesPage.appending(path: "download/v\(version)/latest.json")))
     }
     guard let json = await fetch(releasesPage.appending(path: "latest/download/latest.json")),
-          let version = latestVersion(from: json) else { return nil }
+        let version = latestVersion(from: json)
+    else { return nil }
     return (version, json)
 }
 
 @concurrent nonisolated private func fetch(_ url: URL) async -> Data? {
     let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
     guard let (data, response) = try? await session.data(for: request),
-          (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        (response as? HTTPURLResponse)?.statusCode == 200
+    else { return nil }
     return data
 }
 
@@ -57,7 +60,8 @@ nonisolated func releaseNotes(in json: Data?, after installed: String, upTo late
     else { return [] }
     return notes.compactMap { note in
         guard let version = note["version"] as? String, isNewer(version, than: installed), !isNewer(version, than: latest),
-              let lines = (note[language] ?? note["en"]) as? [String], !lines.isEmpty else { return nil }
+            let lines = (note[language] ?? note["en"]) as? [String], !lines.isEmpty
+        else { return nil }
         return ReleaseNote(version: version, date: note["date"] as? String, lines: lines)
     }.sorted { isNewer($0.version, than: $1.version) }
 }
@@ -78,11 +82,15 @@ func releaseNotesView(_ notes: [ReleaseNote]) -> NSView? {
         // The day as written in the file, read and shown in UTC so no time zone moves it to the day before or after.
         if let day = note.date.flatMap({ try? Date($0 + "T00:00:00Z", strategy: .iso8601) }) {
             let style = Date.FormatStyle(date: .long, time: .omitted, locale: Locale(identifier: language.rawValue), timeZone: .gmt)
-            text.append(NSAttributedString(string: "   " + day.formatted(style),
-                                           attributes: [.font: NSFont.systemFont(ofSize: size), .foregroundColor: NSColor.secondaryLabelColor]))
+            text.append(
+                NSAttributedString(
+                    string: "   " + day.formatted(style),
+                    attributes: [.font: NSFont.systemFont(ofSize: size), .foregroundColor: NSColor.secondaryLabelColor]))
         }
-        text.append(NSAttributedString(string: "\n" + note.lines.map { "•\t" + $0 }.joined(separator: "\n"),
-                                       attributes: [.font: NSFont.systemFont(ofSize: size), .foregroundColor: NSColor.labelColor, .paragraphStyle: bullets]))
+        text.append(
+            NSAttributedString(
+                string: "\n" + note.lines.map { "•\t" + $0 }.joined(separator: "\n"),
+                attributes: [.font: NSFont.systemFont(ofSize: size), .foregroundColor: NSColor.labelColor, .paragraphStyle: bullets]))
     }
     let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 380, height: 240))
     scroll.hasVerticalScroller = true
@@ -137,18 +145,25 @@ let teamRequirement = #"=anchor apple generic and certificate leaf[subject.OU] =
 /// Opens this app again once this process has quit, so the old and new copies never run at once.
 func relaunchWhenQuit() throws {
     // The PID and the app path go in as $0 and $1, never spliced into the script.
-    _ = try Process.run(URL(fileURLWithPath: "/bin/sh"),
-                        arguments: ["-c", #"while kill -0 "$0" 2>/dev/null; do sleep 0.2; done; open "$1""#,
-                                    "\(getpid())", Bundle.main.bundlePath])
+    _ = try Process.run(
+        URL(fileURLWithPath: "/bin/sh"),
+        arguments: [
+            "-c", #"while kill -0 "$0" 2>/dev/null; do sleep 0.2; done; open "$1""#,
+            "\(getpid())", Bundle.main.bundlePath,
+        ])
 }
 
 /// "Update available!" over "Install version 0.3.0 now", for the menu item that replaces Check for updates.
 func updateAvailableTitle(_ version: String) -> NSAttributedString {
     let bold = NSFontManager.shared.convert(NSFont.menuFont(ofSize: 0), toHaveTrait: .boldFontMask)
     let title = NSMutableAttributedString(string: tr("update_available") + "\n", attributes: [.font: bold])
-    title.append(NSAttributedString(string: tr("install_now", ["version": version]),
-                                    attributes: [.font: NSFont.menuFont(ofSize: NSFont.smallSystemFontSize),
-                                                 .foregroundColor: NSColor.secondaryLabelColor]))
+    title.append(
+        NSAttributedString(
+            string: tr("install_now", ["version": version]),
+            attributes: [
+                .font: NSFont.menuFont(ofSize: NSFont.smallSystemFontSize),
+                .foregroundColor: NSColor.secondaryLabelColor,
+            ]))
     return title
 }
 
@@ -293,7 +308,8 @@ func install(_ version: String, step: (String) -> Void) async throws {
     }
     let info = Bundle(url: fresh)?.infoDictionary
     guard info?["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier,
-          info?["CFBundleShortVersionString"] as? String == version else {
+        info?["CFBundleShortVersionString"] as? String == version
+    else {
         throw UpdateError(errorDescription: tr("wrong_download", ["version": version]))
     }
     step(tr("installing"))
@@ -355,8 +371,11 @@ extension AppDelegate {
             }
             if quiet, await notifyUpdate(latest) { return }
             let notes = releaseNotes(in: json, after: appVersion, upTo: latest, language: Language.current.rawValue)
-            guard alert(tr("available", ["version": latest]), tr("update_question", ["version": appVersion]), tr("update_now"), tr("later"),
-                        accessory: releaseNotesView(notes)) else { return }
+            guard
+                alert(
+                    tr("available", ["version": latest]), tr("update_question", ["version": appVersion]), tr("update_now"), tr("later"),
+                    accessory: releaseNotesView(notes))
+            else { return }
             let progress = UpdateProgress(tr("updating_to", ["version": latest]))
             do {
                 guard Bundle.main.bundlePath.hasPrefix("/Applications/") else {

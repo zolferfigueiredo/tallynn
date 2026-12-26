@@ -11,19 +11,23 @@ let utc: Calendar = {
 func date(_ text: String) -> Date { try! Date(text + "T12:00:00Z", strategy: .iso8601) }
 
 @Test func aRefreshAddsEachRepositorysNewDownloadsToItsDay() {
-    let found = [Change(repo: "a", tag: "v2", old: 10, new: 14), Change(repo: "a", tag: "v1", old: 0, new: 3),
-                 Change(repo: "b", tag: "v0", old: 5, new: 4)]  // a drop isn't a download
+    let found = [
+        Change(repo: "a", tag: "v2", old: 10, new: 14), Change(repo: "a", tag: "v1", old: 0, new: 3),
+        Change(repo: "b", tag: "v0", old: 5, new: 4),
+    ]  // a drop isn't a download
     var history = recording(found, counted: ["a", "b"], at: date("2026-12-21"), in: [:], calendar: utc)
     #expect(history == ["a": ["2026-12-21": 7]])
-    history = recording([Change(repo: "b", tag: "v0", old: 4, new: 6)], counted: ["a", "b"], at: date("2026-12-21"),
-                        in: history, calendar: utc)
+    history = recording(
+        [Change(repo: "b", tag: "v0", old: 4, new: 6)], counted: ["a", "b"], at: date("2026-12-21"),
+        in: history, calendar: utc)
     #expect(history == ["a": ["2026-12-21": 7], "b": ["2026-12-21": 2]])
 }
 
 @Test func oldDaysAndRepositoriesNoLongerCountedAreForgotten() {
-    let history = recording([Change(repo: "a", tag: "v1", old: 0, new: 1)], counted: ["a"], at: date("2026-12-21"),
-                            in: ["a": ["2025-12-31": 5, "2026-01-01": 6], "b": ["2026-12-20": 2], "c": ["2025-11-01": 1]],
-                            calendar: utc)
+    let history = recording(
+        [Change(repo: "a", tag: "v1", old: 0, new: 1)], counted: ["a"], at: date("2026-12-21"),
+        in: ["a": ["2025-12-31": 5, "2026-01-01": 6], "b": ["2026-12-20": 2], "c": ["2025-11-01": 1]],
+        calendar: utc)
     #expect(history == ["a": ["2026-01-01": 6, "2026-12-21": 1]])
 }
 

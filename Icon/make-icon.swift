@@ -4,8 +4,9 @@
 import AppKit
 
 func rgb(_ hex: Int) -> NSColor {
-    NSColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
-            blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    NSColor(
+        srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+        blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
 }
 
 let blue = rgb(0x0072CE), black = rgb(0x05070B)
@@ -19,10 +20,12 @@ func cone(x: CGFloat, width w: CGFloat, top: CGFloat, height r: CGFloat) -> NSBe
     let eave = w * 0.1
     let path = NSBezierPath()
     path.move(to: NSPoint(x: x - eave, y: top))
-    path.curve(to: NSPoint(x: x + w / 2, y: top + r), controlPoint1: NSPoint(x: x + w * 0.18, y: top + r * 0.25),
-               controlPoint2: NSPoint(x: x + w * 0.42, y: top + r * 0.75))
-    path.curve(to: NSPoint(x: x + w + eave, y: top), controlPoint1: NSPoint(x: x + w * 0.58, y: top + r * 0.75),
-               controlPoint2: NSPoint(x: x + w * 0.82, y: top + r * 0.25))
+    path.curve(
+        to: NSPoint(x: x + w / 2, y: top + r), controlPoint1: NSPoint(x: x + w * 0.18, y: top + r * 0.25),
+        controlPoint2: NSPoint(x: x + w * 0.42, y: top + r * 0.75))
+    path.curve(
+        to: NSPoint(x: x + w + eave, y: top), controlPoint1: NSPoint(x: x + w * 0.58, y: top + r * 0.75),
+        controlPoint2: NSPoint(x: x + w * 0.82, y: top + r * 0.25))
     path.close()
     return path
 }
@@ -88,9 +91,10 @@ func bevel(_ path: NSBezierPath, light: NSColor, dark: NSColor, blur: CGFloat, o
 }
 
 func bitmap(_ width: Int, _ height: Int, _ draw: () -> Void) -> Data {
-    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8,
-                               samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                               bytesPerRow: 0, bitsPerPixel: 0)!
+    let rep = NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8,
+        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+        bytesPerRow: 0, bitsPerPixel: 0)!
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     draw()
     NSGraphicsContext.current = nil
@@ -126,8 +130,9 @@ func icon(pixels: Int) -> Data {
         NSGraphicsContext.restoreGraphicsState()
         black.setFill()
         door.fill()
-        NSGradient(colors: [rgb(0x8F949B), rgb(0xB3B7BD), rgb(0xCDD0D5), rgb(0xDCDFE3)], atLocations: [0, 0.35, 0.7, 1],
-                   colorSpace: .sRGB)!.draw(in: gate, angle: 90)
+        NSGradient(
+            colors: [rgb(0x8F949B), rgb(0xB3B7BD), rgb(0xCDD0D5), rgb(0xDCDFE3)], atLocations: [0, 0.35, 0.7, 1],
+            colorSpace: .sRGB)!.draw(in: gate, angle: 90)
         // The rim: a crisp bright edge just inside the outline, softened by glows that fade inward.
         NSGraphicsContext.saveGraphicsState()
         gate.addClip()

@@ -4,19 +4,22 @@ import Testing
 
 @Test func projectFilesCountButChecksumsAndMetadataDont() throws {
     let json = """
-    [{"tag_name": "v2.0", "assets": [{"name": "App.dmg", "download_count": 300}, {"name": "App.exe", "download_count": 50},
-                                     {"name": "App.zip", "download_count": 10}, {"name": "checksums.txt", "download_count": 99},
-                                     {"name": "App.dmg.sig", "download_count": 7}, {"name": "App.dmg.blockmap", "download_count": 8},
-                                     {"name": "latest-mac.yml", "download_count": 900}, {"name": "SHA256SUMS", "download_count": 4},
-                                     {"name": "sbom.spdx.json", "download_count": 3}]},
-     {"tag_name": "v1.0", "assets": [{"name": "App.pkg", "download_count": 1}, {"name": "App.msi", "download_count": 2},
-                                     {"name": "app_1.0_amd64.deb", "download_count": 4}, {"name": "app-1.0-linux.tar.gz", "download_count": 8},
-                                     {"name": "firmware.bin", "download_count": 16}, {"name": "app-v1.0-linux-arm64", "download_count": 11}]},
-     {"tag_name": "v0.9", "assets": [{"name": "notes.txt", "download_count": 5}]}]
-    """
+        [{"tag_name": "v2.0", "assets": [{"name": "App.dmg", "download_count": 300}, {"name": "App.exe", "download_count": 50},
+                                         {"name": "App.zip", "download_count": 10}, {"name": "checksums.txt", "download_count": 99},
+                                         {"name": "App.dmg.sig", "download_count": 7}, {"name": "App.dmg.blockmap", "download_count": 8},
+                                         {"name": "latest-mac.yml", "download_count": 900}, {"name": "SHA256SUMS", "download_count": 4},
+                                         {"name": "sbom.spdx.json", "download_count": 3}]},
+         {"tag_name": "v1.0", "assets": [{"name": "App.pkg", "download_count": 1}, {"name": "App.msi", "download_count": 2},
+                                         {"name": "app_1.0_amd64.deb", "download_count": 4}, {"name": "app-1.0-linux.tar.gz", "download_count": 8},
+                                         {"name": "firmware.bin", "download_count": 16}, {"name": "app-v1.0-linux-arm64", "download_count": 11}]},
+         {"tag_name": "v0.9", "assets": [{"name": "notes.txt", "download_count": 5}]}]
+        """
     let releases: [GitHubRelease] = try decode(Data(json.utf8))
-    #expect(releaseDownloads(releases) == [Release(tag: "v2.0", downloads: 360), Release(tag: "v1.0", downloads: 42),
-                                           Release(tag: "v0.9", downloads: 0)])
+    #expect(
+        releaseDownloads(releases) == [
+            Release(tag: "v2.0", downloads: 360), Release(tag: "v1.0", downloads: 42),
+            Release(tag: "v0.9", downloads: 0),
+        ])
     #expect(releaseDownloads([]).isEmpty)
 }
 
@@ -69,11 +72,11 @@ import Testing
 
 @Test func forksAreLeftOutAndSortedLikeFinder() throws {
     let json = """
-    [{"name": "weej", "full_name": "z/weej", "private": false, "fork": false},
-     {"name": "someone-else", "full_name": "z/someone-else", "private": false, "fork": true},
-     {"name": "app10", "full_name": "z/app10", "private": true, "fork": false},
-     {"name": "App2", "full_name": "z/App2", "private": false, "fork": false}]
-    """
+        [{"name": "weej", "full_name": "z/weej", "private": false, "fork": false},
+         {"name": "someone-else", "full_name": "z/someone-else", "private": false, "fork": true},
+         {"name": "app10", "full_name": "z/app10", "private": true, "fork": false},
+         {"name": "App2", "full_name": "z/App2", "private": false, "fork": false}]
+        """
     let repos: [Repo] = try decode(Data(json.utf8))
     #expect(sourceRepos(repos).map(\.name) == ["App2", "app10", "weej"])
     #expect(sourceRepos(repos)[1].private)
@@ -82,29 +85,39 @@ import Testing
 @Test func anEmptyAnswerKeepsTheLastReleases() {
     let before = ["theej": [Release(tag: "v2", downloads: 425)], "weej": [Release(tag: "v1", downloads: 27)]]
     let fetched: [String: [Release]] = ["theej": [], "weej": [Release(tag: "v1", downloads: 28)], "newapp": []]
-    #expect(keepingLast(fetched, previous: before) == ["theej": [Release(tag: "v2", downloads: 425)],
-                                                       "weej": [Release(tag: "v1", downloads: 28)], "newapp": []])
+    #expect(
+        keepingLast(fetched, previous: before) == [
+            "theej": [Release(tag: "v2", downloads: 425)],
+            "weej": [Release(tag: "v1", downloads: 28)], "newapp": [],
+        ])
 }
 
 @Test func totalAddsUpEachRepositorysMostDownloadedRelease() {
-    let releases = ["theej": [Release(tag: "v2", downloads: 0), Release(tag: "v1", downloads: 178)],
-                    "weej": [Release(tag: "v1", downloads: 29), Release(tag: "v0", downloads: 3)], "new": []]
+    let releases = [
+        "theej": [Release(tag: "v2", downloads: 0), Release(tag: "v1", downloads: 178)],
+        "weej": [Release(tag: "v1", downloads: 29), Release(tag: "v0", downloads: 3)], "new": [],
+    ]
     #expect(total(releases) == 207)
 }
 
 @Test func eachChangedReleaseWithItsOwnDownloads() {
-    let previous = ["tallynn": [Release(tag: "v0.6.1", downloads: 16), Release(tag: "v0.6.0", downloads: 19)],
-                    "theej": [Release(tag: "v2.7.0", downloads: 7)]]
-    let fresh = ["tallynn": [Release(tag: "v0.6.1", downloads: 18), Release(tag: "v0.6.0", downloads: 20)],
-                 "theej": [Release(tag: "v2.7.0", downloads: 7)]]
+    let previous = [
+        "tallynn": [Release(tag: "v0.6.1", downloads: 16), Release(tag: "v0.6.0", downloads: 19)],
+        "theej": [Release(tag: "v2.7.0", downloads: 7)],
+    ]
+    let fresh = [
+        "tallynn": [Release(tag: "v0.6.1", downloads: 18), Release(tag: "v0.6.0", downloads: 20)],
+        "theej": [Release(tag: "v2.7.0", downloads: 7)],
+    ]
     let found = changes(previous: previous, fresh: fresh)
     #expect(found.first == Change(repo: "tallynn", tag: "v0.6.1", old: 16, new: 18))
     #expect(notificationBody(found) == "tallynn v0.6.1 +2 (18)\ntallynn v0.6.0 +1 (20)")
 }
 
 @Test func aNewReleaseStartsFromZero() {
-    let found = changes(previous: ["theej": [Release(tag: "v1", downloads: 9)]],
-                        fresh: ["theej": [Release(tag: "v2", downloads: 3), Release(tag: "v1", downloads: 9)]])
+    let found = changes(
+        previous: ["theej": [Release(tag: "v1", downloads: 9)]],
+        fresh: ["theej": [Release(tag: "v2", downloads: 3), Release(tag: "v1", downloads: 9)]])
     #expect(notificationBody(found) == "theej v2 +3 (3)")
 }
 
@@ -116,8 +129,9 @@ import Testing
 }
 
 @Test func aDropInAReleaseIsAChange() {
-    let found = changes(previous: ["claudiostat": [Release(tag: "v1", downloads: 430)]],
-                        fresh: ["claudiostat": [Release(tag: "v1", downloads: 400)]])
+    let found = changes(
+        previous: ["claudiostat": [Release(tag: "v1", downloads: 430)]],
+        fresh: ["claudiostat": [Release(tag: "v1", downloads: 400)]])
     #expect(notificationBody(found) == "claudiostat v1 -30 (400)")
 }
 
@@ -147,18 +161,20 @@ import Testing
 }
 
 @Test func rowHasTheNewestAndTheMostDownloadedRelease() {
-    let rows = menuRows(["theej": [Release(tag: "v2.7.0", downloads: 0), Release(tag: "v2.2.3", downloads: 178), Release(tag: "v1", downloads: 9)],
-                         "weej": [Release(tag: "v2.5.0", downloads: 29), Release(tag: "v2.4.0", downloads: 3)]])
+    let rows = menuRows([
+        "theej": [Release(tag: "v2.7.0", downloads: 0), Release(tag: "v2.2.3", downloads: 178), Release(tag: "v1", downloads: 9)],
+        "weej": [Release(tag: "v2.5.0", downloads: 29), Release(tag: "v2.4.0", downloads: 3)],
+    ])
     #expect(rows.map { [$0.latest, $0.top] } == [[0, 178], [29, 29]])
 }
 
 @Test func tickedRepositoriesComeFirst() throws {
     let json = """
-    [{"name": "alpha", "full_name": "z/alpha", "private": false, "fork": false},
-     {"name": "beta", "full_name": "z/beta", "private": false, "fork": false},
-     {"name": "gamma", "full_name": "z/gamma", "private": false, "fork": false},
-     {"name": "theej", "full_name": "z/theej", "private": false, "fork": false}]
-    """
+        [{"name": "alpha", "full_name": "z/alpha", "private": false, "fork": false},
+         {"name": "beta", "full_name": "z/beta", "private": false, "fork": false},
+         {"name": "gamma", "full_name": "z/gamma", "private": false, "fork": false},
+         {"name": "theej", "full_name": "z/theej", "private": false, "fork": false}]
+        """
     let repos: [Repo] = try decode(Data(json.utf8))
     #expect(tickedFirst(repos, shown: ["theej", "beta"]).map(\.name) == ["beta", "theej", "alpha", "gamma"])
     #expect(tickedFirst(repos, shown: []).map(\.name) == ["alpha", "beta", "gamma", "theej"])
@@ -183,8 +199,9 @@ import Testing
 }
 
 @Test func ownRepositoriesAddedWhileSignedOutBecomeOwnOnSignIn() {
-    let merged = mergingOwn(added: ["cli/cli", "Zolfer/theej", "zolfer/weej"], shown: ["cli/cli", "Zolfer/theej", "claudiostat"],
-                            login: "zolfer")
+    let merged = mergingOwn(
+        added: ["cli/cli", "Zolfer/theej", "zolfer/weej"], shown: ["cli/cli", "Zolfer/theej", "claudiostat"],
+        login: "zolfer")
     #expect(merged.added == ["cli/cli"])
     #expect(merged.shown == ["cli/cli", "theej", "claudiostat"])
 }

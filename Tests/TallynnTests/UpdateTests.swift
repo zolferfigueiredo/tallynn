@@ -38,16 +38,18 @@ import Testing
 }
 
 @Test func releaseNotesOfTheVersionsAfterThisOne() {
-    let json = Data(#"""
-    {"version": "0.8.0", "notes": [
-      {"version": "0.8.0", "date": "2027-01-10", "en": ["Eight"], "fr": ["Huit"]},
-      {"version": "0.7.1", "en": ["Seven one"]},
-      {"version": "0.7.0", "date": "2026-12-21", "en": ["Seven"], "fr": ["Sept"]}]}
-    """#.utf8)
-    #expect(releaseNotes(in: json, after: "0.7.0", upTo: "0.8.0", language: "fr") == [
-        ReleaseNote(version: "0.8.0", date: "2027-01-10", lines: ["Huit"]),
-        ReleaseNote(version: "0.7.1", date: nil, lines: ["Seven one"]),  // English when the language is missing
-    ])
+    let json = Data(
+        #"""
+        {"version": "0.8.0", "notes": [
+          {"version": "0.8.0", "date": "2027-01-10", "en": ["Eight"], "fr": ["Huit"]},
+          {"version": "0.7.1", "en": ["Seven one"]},
+          {"version": "0.7.0", "date": "2026-12-21", "en": ["Seven"], "fr": ["Sept"]}]}
+        """#.utf8)
+    #expect(
+        releaseNotes(in: json, after: "0.7.0", upTo: "0.8.0", language: "fr") == [
+            ReleaseNote(version: "0.8.0", date: "2027-01-10", lines: ["Huit"]),
+            ReleaseNote(version: "0.7.1", date: nil, lines: ["Seven one"]),  // English when the language is missing
+        ])
     #expect(releaseNotes(in: json, after: "0.6.3", upTo: "0.7.1", language: "en").map(\.version) == ["0.7.1", "0.7.0"])
     // A release from before the notes, or none fetched.
     #expect(releaseNotes(in: Data(#"{"version": "0.8.0"}"#.utf8), after: "0.7.0", upTo: "0.8.0", language: "en").isEmpty)
