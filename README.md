@@ -92,10 +92,12 @@ While signed out with nothing to count, the menu says **Sign in to GitHub…** a
 ## Build from source
 
 ```bash
-./build.sh
+./scripts/build.sh
 ```
 
-It runs the tests, builds a universal `dist/dmg/Tallynn.app` and writes `dist/Tallynn-<version>.dmg` with the app and an Applications shortcut, in the window layout Finder saved once (`dmg/layout.sh` makes it again when the background or the icon spots change). It needs Xcode 26 (Swift 6.2 or later). It signs ad hoc unless `SIGN_ID` names your signing identity. `./build.sh app` stops at the unsigned app, and `./build.sh dmg` signs that app and makes the DMG. Every intermediate goes to a folder under `.cache/` that is deleted when the script ends.
+It runs the tests, builds a universal `dist/dmg/Tallynn.app` and writes `dist/Tallynn-<version>.dmg` with the app and an Applications shortcut, in the window layout Finder saved once (`scripts/dmg-layout.sh` makes it again when the background or the icon spots change). It needs Xcode 26 (Swift 6.2 or later). It signs ad hoc unless `SIGN_ID` names your signing identity. `./scripts/build.sh app` stops at the unsigned app, and `./scripts/build.sh dmg` signs that app and makes the DMG. Every intermediate goes to a folder under `.cache/` that is deleted when the script ends.
+
+`./scripts/install.sh` also installs that app in `/Applications` and opens it.
 
 To try a change, run `./run.sh`. It builds a debug copy in `.cache/run`, quits any running Tallynn and opens the new one. `swift test` runs the tests alone.
 
@@ -105,7 +107,7 @@ Raise both versions in `Info.plist` and the version in `Casks/tallynn.rb`, and m
 
 Each version's notes are `release-notes/<version>.json`: its `version`, its `date` and, for each of the 12 languages, the same lines saying what changed. Write it in the pull request that raises the version.
 
-Every push to `main` whose version isn't released yet is released by `.github/workflows/release.yml`. A throwaway virtual Mac on z's Mac runs `./release.sh build`: the tests and the unsigned app. Then the self-hosted runner on the Mac that holds the Developer ID key runs `./release.sh sign`: it makes the DMG, signs and notarizes it, and publishes it as a GitHub release whose text is the English notes, with a `latest.json` that carries the notes of every version (betas only in a beta), which the app's update check reads and shows before it updates. The key never leaves its keychain, and no pull request reaches that Mac: one that changes `release.sh`, `build.sh`, `Icon/` or `release.yml` runs only the build half. `./release.sh` by hand does both. While that Mac is off, the sign job waits; **Re-run failed jobs** retries it with the same build.
+Every push to `main` whose version isn't released yet is released by `.github/workflows/release.yml`. A throwaway virtual Mac on z's Mac runs `./scripts/release.sh build`: the tests and the unsigned app. Then the self-hosted runner on the Mac that holds the Developer ID key runs `./scripts/release.sh sign`: it makes the DMG, signs and notarizes it, and publishes it as a GitHub release whose text is the English notes, with a `latest.json` that carries the notes of every version (betas only in a beta), which the app's update check reads and shows before it updates. The key never leaves its keychain, and no pull request reaches that Mac: one that changes `scripts/release.sh`, `scripts/build.sh`, `Icon/` or `release.yml` runs only the build half. `./scripts/release.sh` by hand does both. While that Mac is off, the sign job waits; **Re-run failed jobs** retries it with the same build.
 
 One-time setup on that Mac: a runner for this repository labelled `release`, run by Deploydz (see "Add a runner" in `~/www/actions-runner`), and the `beehan` notary profile ClaudioStat already uses. On GitHub, Settings > Actions > General > Fork pull request workflows is set to "Require approval for all external contributors".
 
