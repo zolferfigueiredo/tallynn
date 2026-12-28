@@ -16,7 +16,7 @@
   <a href="https://www.swift.org"><img src="https://img.shields.io/badge/Swift-6.2-orange" alt="Swift 6.2"></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2014%2B-blue" alt="macOS 14 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow" alt="MIT license"></a>
-  <a href="https://github.com/zolferfigueiredo/tallynn/actions/workflows/ci.yml"><img src="https://github.com/zolferfigueiredo/tallynn/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/zolferfigueiredo/tallynn/actions/workflows/ci.yml"><img src="https://github.com/zolferfigueiredo/tallynn/actions/workflows/ci.yml/badge.svg?event=pull_request" alt="CI status"></a>
 </p>
 
 <p align="center">
@@ -103,7 +103,7 @@ To try a change, run `./run.sh`. It builds a debug copy in `.cache/run`, quits a
 
 ## Release
 
-Raise both versions in `Info.plist` and the version in `Casks/tallynn.rb`, and merge to main. Every pull request and push to main runs `.github/workflows/ci.yml` in a throwaway virtual Mac on z's Mac (a fork's pull request on GitHub's): shellcheck, the tests and the release build with warnings as errors, a check that a change to the app raises its version, since merging one that doesn't releases nothing, a check that the cask installs that version, and a check that every version has its release notes.
+Raise both versions in `Info.plist` and the version in `Casks/tallynn.rb`, and merge to main. Every pull request runs `.github/workflows/ci.yml` in a throwaway virtual Mac on z's Mac (a fork's pull request on GitHub's): shellcheck, the tests and the release build with warnings as errors, a check that a change to the app raises its version, since merging one that doesn't releases nothing, a check that the cask installs that version, and a check that every version has its release notes.
 
 Each version's notes are `release-notes/<version>.json`: its `version`, its `date` and, for each of the 12 languages, the same lines saying what changed. Write it in the pull request that raises the version.
 
