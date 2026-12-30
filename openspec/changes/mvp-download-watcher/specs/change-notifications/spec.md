@@ -40,18 +40,18 @@ The first successful refresh after the app has no saved counts SHALL save them a
 - **THEN** no notification is posted
 
 ### Requirement: Newly shown repositories
-A repository with no saved count, because it was just ticked or this is the first refresh after signing in, SHALL be saved as a baseline without a notification; its later changes SHALL be notified. A repository that is unticked or no longer listed SHALL be dropped silently.
+A repository with no saved count, because it was just followed or this is the first refresh after signing in, SHALL be saved as a baseline without a notification; its later changes SHALL be notified. A repository that is unticked or no longer listed SHALL be dropped silently.
 
-#### Scenario: Ticking a repository with downloads
-- **WHEN** the user ticks newapp, which already has 250 downloads
+#### Scenario: Following a repository with downloads
+- **WHEN** the user follows newapp, which already has 250 downloads
 - **THEN** no notification is posted and 250 is saved
 
-#### Scenario: Next download after ticking
+#### Scenario: Next download after following
 - **WHEN** newapp then goes from 250 to 251
 - **THEN** the notification says "newapp +1 (251)"
 
-#### Scenario: Unticking
-- **WHEN** the user unticks a repository
+#### Scenario: Unfollowing
+- **WHEN** the user stops following a repository
 - **THEN** it is removed from the saved counts and no notification is posted
 
 #### Scenario: Signing in again

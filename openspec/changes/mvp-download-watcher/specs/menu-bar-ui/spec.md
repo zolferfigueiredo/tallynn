@@ -44,7 +44,7 @@ The menu bar item SHALL show the Tallynn icon followed by the total while the to
 - **THEN** the menu bar shows the icon alone
 
 ### Requirement: Counts in the menu
-The menu SHALL list each shown repository with a count above 0, alphabetically as Finder sorts names, with its count at the menu's right edge. Repositories with 0 SHALL be hidden. While the total's List placement is on, a bold TOTAL row with the total SHALL follow them. Signed in with no repository ticked, the menu SHALL offer "Choose repositories…", opening Settings.
+The menu SHALL list each shown repository with a count above 0, alphabetically as Finder sorts names, with its count at the menu's right edge. Repositories with 0 SHALL be hidden. While the total's List placement is on, a bold TOTAL row with the total SHALL follow them. Signed in with no repository followed, the menu SHALL offer "Choose repositories…", opening Settings on its Repositories tab.
 
 #### Scenario: Script's example
 - **WHEN** counts are claudiostat 430, theej 361, bhbrightness 270, wrecktangle 34, weej 16, zolferfigueiredo 0, and the List placement is off
@@ -54,9 +54,9 @@ The menu SHALL list each shown repository with a count above 0, alphabetically a
 - **WHEN** the List placement is on and the total is 1111
 - **THEN** a bold TOTAL row with 1,111 at the right edge follows the repositories
 
-#### Scenario: Nothing ticked yet
-- **WHEN** the user is signed in and has ticked no repository
-- **THEN** the menu shows "Choose repositories…", which opens Settings
+#### Scenario: Nothing followed yet
+- **WHEN** the user is signed in and follows no repository
+- **THEN** the menu shows "Choose repositories…", which opens Settings on its Repositories tab
 
 ### Requirement: Downloads per version
 Each repository row SHALL open a submenu listing that repository's releases with downloads above 0, newest first, each with its count at the right edge.
@@ -104,11 +104,11 @@ The Total submenu, and the Total section in Settings, SHALL offer Menu bar and L
 - **THEN** the other place shows the same choice at once
 
 ### Requirement: Settings window
-Settings SHALL have General and About tabs in its toolbar, its title following the selected tab. General SHALL let the user sign in and out through the GitHub CLI, choose the repositories to show, and set where the total shows, every change applying at once. About SHALL show the app's details.
+Settings SHALL have General, Repositories and About tabs in its toolbar, its title following the selected tab. General SHALL let the user sign in and out through the GitHub CLI and set where the total shows, and Repositories choose the repositories to show, every change applying at once. About SHALL show the app's details.
 
 #### Scenario: Signed in
 - **WHEN** Settings opens on General with an account signed in
-- **THEN** General shows, without the app icon, "Signed in as @login" with Sign out, the user's repositories A to Z as checkboxes with a lock on private ones and a reload button, and a Total section with Menu bar and List checkboxes
+- **THEN** General shows, without the app icon, "Signed in as @login" with Sign out, and a Total section with Menu bar and List checkboxes
 
 #### Scenario: Signed out
 - **WHEN** Settings opens with the GitHub CLI installed but signed out
@@ -116,14 +116,14 @@ Settings SHALL have General and About tabs in its toolbar, its title following t
 
 #### Scenario: Signing in
 - **WHEN** the user picks Sign in with GitHub
-- **THEN** github.com opens with the code the GitHub CLI copied, the window shows that code with Cancel and Open GitHub again, and after approval it comes back in front showing the account and its repositories
+- **THEN** github.com opens with the code the GitHub CLI copied, the window shows that code with Cancel and Open GitHub again, and after approval it comes back in front showing the account
 
 #### Scenario: Closing mid sign-in
 - **WHEN** the user closes Settings or picks Cancel while waiting for GitHub
 - **THEN** the GitHub CLI's sign-in stops and nothing changes
 
-#### Scenario: Ticking a repository
-- **WHEN** the user ticks a repository in the list
+#### Scenario: Following a repository
+- **WHEN** the user follows a repository in the Repositories tab
 - **THEN** it appears in the menu after the refresh that follows, without a notification
 
 #### Scenario: Signing out

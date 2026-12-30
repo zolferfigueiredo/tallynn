@@ -12,6 +12,7 @@ Tallynn counts downloads but says little about them. History has one number per 
 - New **Milestones** tab: per repository, with one notification for each.
 - New **Forecast** tab: each version's next 24 hours, estimated, with a range.
 - **Export…** in History, as CSV or JSON.
+- New **Repositories** tab in place of the list in General: a field that finds one of the user's own or takes any address, and below it the followed ones.
 - Four bugs that would have spoiled the new numbers: signing out and a repository that isn't found dropped its history, drafts were counted, and a release coming back counted as new downloads.
 
 The release comparison in the menu (the newest beside the most downloaded) stays as it is.
@@ -23,12 +24,13 @@ The release comparison in the menu (the newest beside the most downloaded) stays
 - `download-milestones`: goals per repository, their records and notifications.
 - `download-forecast`: the estimate for the next 24 hours of each version.
 - `history-export`: the CSV and JSON files.
+- `repository-list`: finding, following and no longer following repositories in Settings.
 
 ### Modified Capabilities
 <!-- none: download-tracking, change-notifications and menu-bar-ui are still in the unarchived mvp-download-watcher change; what changes is specified in the new capabilities -->
 
 ## Impact
 
-- New `Store.swift`, `Files.swift`, `Milestones.swift`, `Forecast.swift` and `Export.swift`. `History.swift` is rewritten. `Settings.swift`, `Menu.swift`, `Counts.swift`, `GitHub.swift`, `Notifications.swift` and `main.swift` change.
+- New `Store.swift`, `Files.swift`, `Milestones.swift`, `Forecast.swift`, `Export.swift` and `Repositories.swift`. `History.swift` is rewritten. `Settings.swift`, `Menu.swift`, `Counts.swift`, `GitHub.swift`, `Notifications.swift` and `main.swift` change.
 - `~/Library/Application Support/Tallynn/history.sqlite` is new. SQLite is macOS's own, so there is still no third-party dependency.
 - No new request to GitHub: the files were already in the answers.

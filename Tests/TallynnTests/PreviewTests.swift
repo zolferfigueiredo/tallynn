@@ -7,6 +7,10 @@ import Testing
 /// `TALLYNN_PREVIEW=.cache/preview swift test --filter pictures`. Nothing is shown on screen.
 private let folder = ProcessInfo.processInfo.environment["TALLYNN_PREVIEW"].map { URL(fileURLWithPath: $0) }
 
+private func wanted(_ name: String) -> Bool {
+    ProcessInfo.processInfo.environment["TALLYNN_ONLY"]?.split(separator: ",").contains { name.contains($0) } != false
+}
+
 /// The same numbers on every run.
 struct Dice: RandomNumberGenerator {
     var state: UInt64
@@ -184,8 +188,6 @@ extension URL {
     let app = try sampleApp()
     let settings = SettingsModel(app: app)
     settings.notifications = true
-    let only = ProcessInfo.processInfo.environment["TALLYNN_ONLY"]?.split(separator: ",")
-    func wanted(_ name: String) -> Bool { only?.contains { name.contains($0) } != false }
     func picture(_ view: some View, _ name: String) throws {
         if wanted(name) { try render(view, name) }
     }
@@ -254,5 +256,90 @@ extension URL {
             let back = try #require(period.pages(recorded: recorded, until: .now).last)
             try picture(HistoryView(settings: settings, period: period, back: back), "\(prefix)history-\(name)-\(mode)")
         }
+    }
+}
+
+@MainActor @Test(.enabled(if: folder != nil)) func repositoryPictures() throws {
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let own =
+        "airport-map almanac atlas beacon boathouse breakwater buoy chart-tools cove dockyard driftwood estuary export-kit ferry foghorn gangway harbor harvest import-kit jetty keel lagoon lantern lighthouse logbook marina mooring narwhal oarlock passport pier port-cli portal portside quay reef report-tool rudder sextant skiff support-bot tide-tables transport trawler wharf"
+        .split(separator: " ").map(String.init)
+    let hidden: Set<String> = ["harvest", "portal", "passport", "lantern", "reef"]
+    let extra = ["beacon", "chart-tools", "dockyard", "ferry", "foghorn", "jetty", "keel", "lighthouse", "logbook", "marina", "pier", "quay", "reef", "sextant", "skiff", "wharf"]
+    func shoot(
+        _ name: String, _ tab: SettingsTab = .repositories, _ followed: [String] = ["harbor", "lantern", "acme/anchor", "acme/compass"], typed: String = "",
+        signedOut: Bool = false, end: Bool = false, language: String = "en", _ change: (SettingsModel) -> Void = { _ in }
+    ) throws {
+        guard wanted(name) else { return }
+        UserDefaults.standard.setVolatileDomain(["language": language], forName: UserDefaults.argumentDomain)
+        let defaults = temporaryDefaults()
+        defaults.set("you", forKey: "login")
+        defaults.set(followed, forKey: "shownRepos")
+        defaults.set(true, forKey: "totalInMenuBar")
+        defaults.register(defaults: ["interval": 10, "releaseLimit": 50, "notifications": true])
+        let app = AppDelegate(defaults: defaults, folder: temporaryFolder())
+        app.store = try Store(in: nil)
+        var dice = Dice(state: 3)
+        let fixed = ["harbor": 355, "lantern": 1_258, "acme/anchor": 125, "acme/compass": 10]
+        let releases = Dictionary(uniqueKeysWithValues: followed.map { ($0, [Release(tag: "v1", downloads: fixed[$0] ?? Int.random(in: 3...48_000, using: &dice), published: .now)]) })
+        defaults.set(repoCounts(releases), forKey: "counts")
+        defaults.set(try JSONEncoder().encode(releases), forKey: "releases")
+        app.signedOut = signedOut
+        let settings = SettingsModel(app: app)
+        settings.interval = 10
+        settings.loadTotal()
+        settings.step = signedOut ? .signedOut : .signedIn("you")
+        settings.shown = Set(followed)
+        settings.loaded(signedOut ? [] : own.map { Repo(name: $0, fullName: "you/\($0)", private: hidden.contains($0), fork: false) })
+        settings.typed(typed)
+        change(settings)
+        let window = app.makeSettings(tab, settings)
+        for dark in [false, true] {
+            NSApplication.shared.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: .now + 0.4)
+            func find(_ view: NSView) -> NSScrollView? { view as? NSScrollView ?? view.subviews.lazy.compactMap(find).first }
+            let scroll = try #require(find(window.contentView!)), page = try #require(scroll.documentView)
+            if end { scroll.contentView.scroll(to: NSPoint(x: 0, y: page.frame.height - scroll.contentView.bounds.height)); RunLoop.main.run(until: .now + 0.2) }
+            let toolbar = try #require(window.toolbar)
+            if !dark { print("PICTURE", name, "window", window.frame.size, "page", page.frame.height, "room", scroll.contentView.bounds.height, "tabs", toolbar.visibleItems?.count ?? -1, "of", toolbar.items.count) }
+            try save(#require(window.contentView?.superview), name, dark: dark)
+        }
+        window.contentViewController = nil
+        NSApplication.shared.appearance = nil
+    }
+    try shoot("following-4")
+    try shoot("following-1", .repositories, ["harbor"])
+    try shoot("following-none", .repositories, [])
+    let many = ["harbor", "lantern", "acme/anchor", "acme/compass"] + extra
+    try shoot("following-20", .repositories, many)
+    try shoot("following-20-end", .repositories, many, end: true)
+    try shoot("typing-many", typed: "port")
+    try shoot("typing-picked", typed: "port") { for _ in 0..<2 { $0.highlight(1) } }
+    try shoot("typing-few", typed: "har")
+    try shoot("typing-no-match", typed: "zeppelin")
+    try shoot("link", typed: "https://github.com/sharkdp/bat")
+    try shoot("link-adding", typed: "https://github.com/sharkdp/bat") { $0.addingNow = true }
+    try shoot("link-not-found", typed: "sharkdp/batt") { $0.addFailed = true }
+    try shoot("signed-out", signedOut: true)
+    try shoot("loading") {
+        $0.app.privateRepos = hidden
+        $0.repos = nil
+    }
+    try shoot("failed") {
+        $0.app.privateRepos = hidden
+        ($0.repos, $0.loadFailed) = (nil, true)
+    }
+    try shoot("no-repositories", .repositories, []) { $0.repos = [] }
+    try shoot("general", .general)
+    try shoot("general-signed-out", .general, signedOut: true)
+    try shoot("general-signing-in", .general, signedOut: true) { $0.step = .signingIn(code: "7F3A-91CD") }
+    for language in Language.allCases.map(\.rawValue) where language != "en" {
+        try shoot("\(language)-following-4", language: language)
+        try shoot("\(language)-typing-many", typed: "port", language: language)
+        try shoot("\(language)-typing-no-match", typed: "zeppelin", language: language)
+        try shoot("\(language)-signed-out", signedOut: true, language: language)
+        try shoot("\(language)-general", .general, language: language)
+        try shoot("\(language)-general-signed-out", .general, signedOut: true, language: language)
     }
 }

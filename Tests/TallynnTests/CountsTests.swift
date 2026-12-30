@@ -187,18 +187,6 @@ import Testing
     #expect(rows.map { [$0.latest, $0.top] } == [[0, 178], [29, 29]])
 }
 
-@Test func tickedRepositoriesComeFirst() throws {
-    let json = """
-        [{"name": "alpha", "full_name": "z/alpha", "private": false, "fork": false},
-         {"name": "beta", "full_name": "z/beta", "private": false, "fork": false},
-         {"name": "gamma", "full_name": "z/gamma", "private": false, "fork": false},
-         {"name": "theej", "full_name": "z/theej", "private": false, "fork": false}]
-        """
-    let repos: [Repo] = try decode(Data(json.utf8))
-    #expect(tickedFirst(repos, shown: ["theej", "beta"]).map(\.name) == ["beta", "theej", "alpha", "gamma"])
-    #expect(tickedFirst(repos, shown: []).map(\.name) == ["alpha", "beta", "gamma", "theej"])
-}
-
 @Test func migrationShowsReposWithDownloads() {
     #expect(migratedShownRepos(["theej": 362, "weej": 16, "zolferfigueiredo": 0]) == ["theej", "weej"])
     #expect(migratedShownRepos(nil).isEmpty)

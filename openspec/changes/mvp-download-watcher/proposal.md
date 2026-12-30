@@ -8,7 +8,7 @@ Release download counts are checked today with a shell script that is run by han
 
 - New macOS menu bar app, **Tallynn**: no running Dock indicator; behaves like ClaudioStat and Deploydz. Its only window is Settings, with General and About tabs, opened on request.
 - Signs in with GitHub through the GitHub CLI's browser sign-in (`gh auth login --web`), as ClaudioStat signs in through Claude Code: Tallynn never stores a token, and follows the CLI's login.
-- Settings lists the user's own public and private repositories (no forks, no organization repositories) to tick; new ones stay hidden until ticked, and an upgrade starts with the repositories that had downloads.
+- Settings lists the user's own public and private repositories (no forks, no organization repositories) to follow; new ones stay hidden until followed, and an upgrade starts with the repositories that had downloads.
 - Counts downloads like the author's script: per repository and per release, summing release assets whose names end in `.dmg`, `.exe` or `.zip`.
 - Refreshes every 5, 10, 30 or 60 minutes (user's choice) and on Refresh.
 - Remembers last-seen counts; when a shown repository's count changes, posts one notification with sound listing each change and its delta. A newly shown repository is a silent baseline.

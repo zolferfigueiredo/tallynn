@@ -89,5 +89,7 @@ func totalReadsInItsBadge(_ name: NSAppearance.Name) throws {
     defer { try? FileManager.default.removeItem(at: app.folder) }
     let window = app.makeSettings(tab, SettingsModel(app: app))
     let page = try #require((window.contentViewController as? NSTabViewController)?.tabViewItems[tab.rawValue].viewController)
-    #expect(window.contentView?.frame.size == page.preferredContentSize)
+    let size = try #require(window.contentView?.frame.size)
+    #expect(size.width == page.preferredContentSize.width)
+    #expect(abs(size.height - page.preferredContentSize.height) < 2)  // a page's can end in half a point, a window's can't
 }

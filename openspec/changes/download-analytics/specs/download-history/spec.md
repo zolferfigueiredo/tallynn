@@ -32,15 +32,15 @@ What a file got while its release wasn't among those counted, or its repository 
 Releases that GitHub returns under another repository name SHALL bring their recorded days, hours and milestones to that name, with the milestones' settings. A repository shown under both names SHALL be recorded once. A repository known to be another one SHALL NOT add to the history of the one that had its name before, which SHALL stay whole and come back with its own repository.
 
 #### Scenario: Moved to an organization
-- **WHEN** you/app becomes org/app and the user ticks org/app
+- **WHEN** you/app becomes org/app and the user follows org/app
 - **THEN** org/app shows the history of you/app
 
 #### Scenario: Another repository takes the name
-- **WHEN** you/app becomes you/app-old, which isn't ticked, and you/app2 becomes you/app
-- **THEN** you/app shows the history of you/app2 only, and you/app-old shows all of its own once it is ticked
+- **WHEN** you/app becomes you/app-old, which isn't followed, and you/app2 becomes you/app
+- **THEN** you/app shows the history of you/app2 only, and you/app-old shows all of its own once it is followed
 
 ### Requirement: Keeping history
-History SHALL be kept for 5 years. Signing out, unticking a repository, a repository that isn't found and a deleted release SHALL take nothing away. The days an earlier version kept SHALL be copied in, under the account that was signed in then, and SHALL stay in the preferences as they were.
+History SHALL be kept for 5 years. Signing out, no longer following a repository, a repository that isn't found and a deleted release SHALL take nothing away. The days an earlier version kept SHALL be copied in, under the account that was signed in then, and SHALL stay in the preferences as they were.
 
 #### Scenario: A repository isn't found
 - **WHEN** GitHub answers 404 for a repository and finds it again at the next refresh

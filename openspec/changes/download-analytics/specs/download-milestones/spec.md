@@ -32,7 +32,7 @@ A milestone that new downloads reach SHALL be announced once, in the refresh's o
 - **THEN** nothing is announced for it
 
 ### Requirement: Passed before
-A milestone that was passed before Tallynn could see it SHALL be noted without a date and without a notification: at the first refresh after updating, for a repository just ticked, with more releases counted, and for one just added to the list.
+A milestone that was passed before Tallynn could see it SHALL be noted without a date and without a notification: at the first refresh after updating, for a repository just followed, with more releases counted, and for one just added to the list.
 
 #### Scenario: First refresh after updating
 - **WHEN** a repository has 1,200 downloads at the first refresh of this version

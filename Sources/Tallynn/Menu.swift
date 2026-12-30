@@ -38,7 +38,7 @@ extension AppDelegate {
             line.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
             menu.addItem(.separator())
         } else if token != nil, shownRepos.isEmpty {
-            add(tr("choose"), #selector(showSettings))
+            add(tr("choose"), #selector(showRepositories))
             menu.addItem(.separator())
         }
         let login = SMAppService.mainApp.status == .enabled, docked = inDock()

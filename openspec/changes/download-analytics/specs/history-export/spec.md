@@ -7,7 +7,7 @@ Lets the recorded history be used in a spreadsheet or a script, with where each 
 ## ADDED Requirements
 
 ### Requirement: Rows by file and day
-Export SHALL write, as CSV or JSON, a row for each file and recorded day with the repository, release, version, asset, day, GitHub's count, the new downloads, when the count was read, when the one before was, and the source. It SHALL be per file in Mix and in Separate, for every repository with recorded days or one of them, unticked and signed-out ones included. A recorded day without new downloads SHALL have one row for the repository, with 0.
+Export SHALL write, as CSV or JSON, a row for each file and recorded day with the repository, release, version, asset, day, GitHub's count, the new downloads, when the count was read, when the one before was, and the source. It SHALL be per file in Mix and in Separate, for every repository with recorded days or one of them, ones no longer followed and signed-out ones included. A recorded day without new downloads SHALL have one row for the repository, with 0.
 
 #### Scenario: One repository
 - **WHEN** the user picks a repository, CSV and a place

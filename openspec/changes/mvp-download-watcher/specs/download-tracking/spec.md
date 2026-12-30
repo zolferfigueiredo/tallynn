@@ -46,26 +46,26 @@ The app SHALL list the signed-in user's own public and private repositories that
 
 #### Scenario: New repository listed
 - **WHEN** the user creates a repository between two refreshes
-- **THEN** it appears in the list of repositories to choose from
+- **THEN** typing its name in the Repositories tab finds it
 
 ### Requirement: Repository selection
-Only repositories the user ticked in Settings SHALL be counted. A repository not ticked yet, including a new one, SHALL stay hidden. Ticking SHALL start a refresh; unticking SHALL remove the repository at once.
+Only repositories the user follows in Settings SHALL be counted. A repository not followed yet, including a new one, SHALL stay hidden. Following SHALL start a refresh; unfollowing SHALL remove the repository at once.
 
 #### Scenario: New repository hidden
-- **WHEN** a new repository appears in the list
-- **THEN** it is not counted or shown until the user ticks it
+- **WHEN** the user creates a repository
+- **THEN** it is not counted or shown until the user follows it
 
-#### Scenario: Tick and untick
-- **WHEN** the user ticks a repository, then unticks it
-- **THEN** a refresh adds its count, and unticking removes it from the menu and the total without a refresh
+#### Scenario: Follow and unfollow
+- **WHEN** the user follows a repository, then stops following it
+- **THEN** a refresh adds its count, and unfollowing removes it from the menu and the total without a refresh
 
 #### Scenario: Upgrade from the version without a picker
 - **WHEN** the app first runs with saved counts and no saved choice
-- **THEN** the repositories whose saved counts are above 0 start ticked
+- **THEN** the repositories whose saved counts are above 0 start followed
 
 #### Scenario: Another account
 - **WHEN** a different GitHub account signs in than the last one
-- **THEN** no repository is ticked and the saved counts are cleared
+- **THEN** no repository is followed and the saved counts are cleared
 
 ### Requirement: Download counting
 A repository's count SHALL be the sum of `download_count` over every asset of every release whose file name ends in `.dmg`, `.exe` or `.zip`. All pages of releases SHALL be included.

@@ -1,15 +1,15 @@
 import AppKit
 import SwiftUI
 
-/// One window with General (Language, Refresh rate, Total, signing in, repositories), History, Forecast, Milestones
-/// and About tabs, in the toolbar like System Settings.
+/// One window with General (signing in, Language, Refresh rate, Total), Repositories, History, Forecast, Milestones and
+/// About tabs, in the toolbar like System Settings.
 var settingsWindow: NSWindow?
 
 enum SettingsTab: Int, CaseIterable {
-    case general, history, forecast, milestones, about
+    case general, repositories, history, forecast, milestones, about
 
-    var key: String { ["general", "history", "forecast", "milestones", "about_tab"][rawValue] }
-    var symbol: String { ["gearshape", "chart.bar.xaxis", "chart.line.uptrend.xyaxis", "flag", "info.circle"][rawValue] }
+    var key: String { ["general", "repositories", "history", "forecast", "milestones", "about_tab"][rawValue] }
+    var symbol: String { ["gearshape", "shippingbox", "chart.bar.xaxis", "chart.line.uptrend.xyaxis", "flag", "info.circle"][rawValue] }
 }
 
 /// Every tab's width, so switching tabs only changes the height.
@@ -17,6 +17,7 @@ let settingsWidth: CGFloat = 480
 
 extension AppDelegate {
     @objc func showSettings() { openSettings(.general) }
+    @objc func showRepositories() { openSettings(.repositories) }
     @objc func showAbout() { openSettings(.about) }
 
     func openSettings(_ tab: SettingsTab) {
@@ -33,13 +34,16 @@ extension AppDelegate {
         settings.start()
         window.center()
         window.makeKeyAndOrderFront(nil)
-        window.makeFirstResponder(nil)  // or AppKit leaves the cursor in the add-repository field
+        // Or AppKit leaves the cursor in a tab's first field. In Repositories it belongs there.
+        if tab != .repositories { window.makeFirstResponder(nil) }
         settingsWindow = window
     }
 
     func makeSettings(_ tab: SettingsTab, _ settings: SettingsModel) -> NSWindow {
         let general = NSHostingController(rootView: SettingsView(settings: settings))
         general.sizingOptions = .preferredContentSize  // the window takes the page's size
+        let repositories = NSHostingController(rootView: RepositoriesView(settings: settings))
+        repositories.sizingOptions = .preferredContentSize
         let history = NSHostingController(rootView: HistoryView(settings: settings))
         history.sizingOptions = .preferredContentSize
         let forecast = NSHostingController(rootView: ForecastView(settings: settings))
@@ -51,7 +55,7 @@ extension AppDelegate {
         about.preferredContentSize = NSSize(width: settingsWidth, height: about.view.fittingSize.height)
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
-        for (tab, page) in zip(SettingsTab.allCases, [general as NSViewController, history, forecast, milestones, about]) {
+        for (tab, page) in zip(SettingsTab.allCases, [general as NSViewController, repositories, history, forecast, milestones, about]) {
             page.title = tr(tab.key)
             let item = NSTabViewItem(viewController: page)
             item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: page.title)
@@ -97,7 +101,12 @@ extension AppDelegate {
     var releaseLimit = 50
     var separateFiles = false
     var notifications = true
-    var adding = ""
+    /// What's typed in Repositories' field.
+    private(set) var adding = ""
+    /// Its matches in the order they had as it was typed, so a row doesn't jump from under the pointer once followed.
+    private(set) var found: [Repo] = []
+    /// The match the arrow keys are on.
+    private(set) var highlighted: String?
     var addFailed = false
     var addingNow = false
     var language = Language.current
@@ -203,15 +212,18 @@ extension AppDelegate {
 
     func openGitHubAgain() { NSWorkspace.shared.open(URL(string: "https://github.com/login/device")!) }
 
+    var signedIn: Bool { if case .signedIn = step { true } else { false } }
+
     /// The added repositories, and the user's own while signed in.
     func loadRepos() {
-        let added = app.addedRepos.map { Repo(name: $0, fullName: $0, private: false, fork: false) }
         loadFailed = false
-        guard let token = app.token else { return repos = added }
+        guard let token = app.token else { return loaded([]) }
         repos = nil
         Task {
             do {
-                repos = tickedFirst(added + (try await fetchRepos(token: token)), shown: shown)
+                let own = try await fetchRepos(token: token)
+                app.rememberPrivate(own)
+                loaded(own)
             } catch Problem.signedOut {
                 app.disconnect(.signedOut)
             } catch {
@@ -220,11 +232,63 @@ extension AppDelegate {
         }
     }
 
-    /// Any public repository, keyed by "owner/repo". One already listed (the user's own, or added before) just has
-    /// its row ticked.
+    func loaded(_ own: [Repo]) {
+        repos = app.addedRepos.map { Repo(name: $0, fullName: $0, private: app.privateRepos.contains($0), fork: false) } + own
+        search()
+    }
+
+    /// In the menu's order. Signed out, the added ones only, as only they are counted.
+    var followed: [Repo] {
+        shown.filter { signedIn || isAdded($0) }.sorted { $0.localizedStandardCompare($1) == .orderedAscending }.map { name in
+            repos?.first { $0.name == name } ?? Repo(name: name, fullName: name, private: app.privateRepos.contains(name), fork: false)
+        }
+    }
+
+    func typed(_ text: String) {
+        guard text != adding else { return }  // the field can tell twice
+        (adding, addFailed, highlighted) = (text, false, nil)
+        search()
+    }
+
+    func search() { found = matches(adding, in: repos ?? [], followed: shown) }
+
+    /// The matches on show, and the typed address unless it's one of them.
+    var rows: [Repo] {
+        let path = repoPath(adding).flatMap { path in found.contains { $0.fullName.lowercased() == path.lowercased() } ? nil : path }
+        return found.prefix(matchLimit) + (path.map { [Repo(name: $0, fullName: $0, private: false, fork: false)] } ?? [])
+    }
+
+    /// The arrow keys, with the cursor still in the field. Up from the first match is back to the text alone.
+    func highlight(_ step: Int) {
+        let rows = rows, index = (rows.firstIndex { $0.name == highlighted } ?? -1) + step
+        guard index < rows.count else { return }
+        highlighted = index < 0 ? nil : rows[index].name
+        if index >= 0 { say(rows[index], shown.contains(rows[index].name) ? "following" : "follow") }
+    }
+
+    /// Return: the match the arrow keys are on, else the one typed in full, else the only one.
+    func followTyped() {
+        let rows = rows, text = (repoPath(adding) ?? adding.trimmingCharacters(in: .whitespaces)).lowercased()
+        let whole = rows.first { $0.name.lowercased() == text || $0.fullName.lowercased() == text }
+        if let repo = rows.first(where: { $0.name == highlighted }) ?? whole ?? (rows.count == 1 ? rows[0] : nil) { follow(repo) }
+    }
+
+    func follow(_ repo: Repo) {
+        guard !shown.contains(repo.name) else { return }
+        guard !isAdded(repo.name) || app.addedRepos.contains(repo.name) else { return add() }
+        toggle(repo.name, true)
+    }
+
+    /// For VoiceOver, whose cursor is in the field meanwhile.
+    func say(_ repo: Repo, _ state: String) {
+        AccessibilityNotification.Announcement([repo.name, repo.private ? tr("private") : nil, tr(state)].compactMap { $0 }.joined(separator: ", ")).post()
+    }
+
+    /// Any public repository, keyed by "owner/repo". One already listed (the user's own, or added before) is just
+    /// followed.
     func add() {
-        guard !addingNow else { return }
-        guard let path = repoPath(adding) else { return addFailed = true }
+        guard !addingNow, let path = repoPath(adding) else { return }
+        let asked = adding
         addFailed = false
         addingNow = true
         let token = app.token
@@ -232,33 +296,25 @@ extension AppDelegate {
             defer { addingNow = false }
             do {
                 let found = try await fetchRepo(path, token: token)
+                // One of the user's own goes by its name, also while the list that would say so isn't there.
+                let own = token != nil && !found.fork && found.fullName.lowercased() == "\(app.defaults.string(forKey: "login") ?? "")/\(found.name)".lowercased()
                 if let listed = repos?.first(where: { $0.fullName.lowercased() == found.fullName.lowercased() }) {
                     toggle(listed.name, true)
                 } else {
-                    app.defaults.set(app.addedRepos + [found.fullName], forKey: "addedRepos")
-                    repos?.insert(Repo(name: found.fullName, fullName: found.fullName, private: found.private, fork: false), at: 0)
-                    toggle(found.fullName, true)
+                    let repo = Repo(name: own ? found.name : found.fullName, fullName: found.fullName, private: found.private, fork: false)
+                    if !own { app.defaults.set(app.addedRepos + [repo.name], forKey: "addedRepos") }
+                    if repo.private { app.privateRepos.insert(repo.name) }
+                    repos?.insert(repo, at: 0)
+                    toggle(repo.name, true)
                 }
-                adding = ""
+                if adding == asked { typed("") }
             } catch Problem.signedOut {
                 app.disconnect(.signedOut)
             } catch {
-                addFailed = true
+                addFailed = adding == asked
+                if addFailed { AccessibilityNotification.Announcement(tr("add_failed")).post() }
             }
         }
-    }
-
-    /// Switching an added repository off keeps it listed; this takes it off the list, asked first.
-    func remove(_ repo: String) {
-        let alert = NSAlert()
-        alert.messageText = tr("remove_title", ["repo": repo])
-        alert.informativeText = tr("remove_text")
-        alert.addButton(withTitle: tr("remove")).hasDestructiveAction = true
-        alert.addButton(withTitle: tr("cancel"))
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-        app.defaults.set(app.addedRepos.filter { $0 != repo }, forKey: "addedRepos")
-        repos?.removeAll { $0.name == repo }
-        toggle(repo, false)
     }
 
     func setNotifications(_ on: Bool) {
@@ -285,6 +341,11 @@ extension AppDelegate {
 
     func toggle(_ repo: String, _ on: Bool) {
         if on { shown.insert(repo) } else { shown.remove(repo) }
+        if on {
+            let listed = repos?.first { $0.name == repo } ?? Repo(name: repo, fullName: repo, private: app.privateRepos.contains(repo), fork: false)
+            if listed.private { app.privateRepos.insert(repo) }
+            say(listed, "following")
+        }
         app.show(repo, on)
     }
 
@@ -359,7 +420,6 @@ struct SettingsView: View {
                 Toggle(tr("menu_bar"), isOn: Binding(get: { settings.totalInMenuBar }, set: { settings.app.setTotal("totalInMenuBar", $0) }))
                 Toggle(tr("list"), isOn: Binding(get: { settings.totalInList }, set: { settings.app.setTotal("totalInList", $0) }))
             }
-            if case .signingIn = settings.step {} else { repositories }
         }
         .formStyle(.grouped)
         .toggleStyle(.switch)
@@ -412,114 +472,11 @@ struct SettingsView: View {
             }
         }
     }
+}
 
-    @ViewBuilder var repositories: some View {
-        Section {
-            addField
-            if let repos = settings.repos {
-                // Signed out, the field above is the whole story.
-                if repos.isEmpty, case .signedIn = settings.step {
-                    Text(tr("no_repos")).foregroundStyle(.secondary)
-                }
-                // Every switch keeps the trash button's room, so they line up whether a row can be removed or not.
-                let removable = repos.contains { isAdded($0.name) }
-                ForEach(repos, id: \.name) { repo in
-                    LabeledContent {
-                        HStack(spacing: 12) {
-                            Toggle(repo.name, isOn: Binding(get: { settings.shown.contains(repo.name) }, set: { settings.toggle(repo.name, $0) }))
-                                .labelsHidden()
-                            if removable {
-                                Button {
-                                    settings.remove(repo.name)
-                                } label: {
-                                    Image(systemName: "trash")
-                                }
-                                .buttonStyle(.borderless)
-                                .help(tr("remove"))
-                                .accessibilityLabel(tr("remove"))
-                                .opacity(isAdded(repo.name) ? 1 : 0)
-                                .disabled(!isAdded(repo.name))
-                                .accessibilityHidden(!isAdded(repo.name))
-                            }
-                        }
-                    } label: {
-                        repoName(repo)
-                    }
-                }
-            } else if settings.loadFailed {
-                LabeledContent {
-                    Button(tr("try_again")) { settings.loadRepos() }
-                } label: {
-                    Label(tr("repos_failed"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
-                }
-            } else {
-                waiting(tr("loading_repos"))
-            }
-        } header: {
-            HStack {
-                Text(tr("repositories"))
-                Spacer()
-                Button {
-                    settings.loadRepos()
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .buttonStyle(.borderless)
-                .help(tr("reload"))
-            }
-        } footer: {
-            if settings.repos?.isEmpty == false { Text(tr("tick")).sectionNote() }
-        }
-    }
-
-    /// Any public repository, by owner/repo or a pasted link. Typing clears the last error.
-    @ViewBuilder var addField: some View {
-        HStack(spacing: 8) {
-            TextField(
-                tr("add_repo"),
-                text: Binding(
-                    get: { settings.adding },
-                    set: {
-                        settings.adding = $0; settings.addFailed = false
-                    }),
-                prompt: Text(tr("add_repo"))
-            )
-            .textFieldStyle(.roundedBorder)
-            .labelsHidden()
-            .autocorrectionDisabled()
-            .onSubmit { settings.add() }
-            if settings.addingNow { ProgressView().controlSize(.small) }
-            Button(tr("add")) { settings.add() }
-                .disabled(settings.adding.trimmingCharacters(in: .whitespaces).isEmpty || settings.addingNow)
-        }
-        if settings.addFailed {
-            Label(tr("add_failed"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
-        }
-    }
-
-    /// An added repository's owner is dimmed, so its own name reads first, as in the menu.
-    func repoName(_ repo: Repo) -> some View {
-        HStack(spacing: 0) {
-            if isAdded(repo.name), let slash = repo.name.firstIndex(of: "/") {
-                Text(repo.name[...slash]).foregroundStyle(.secondary)
-                Text(repo.name[repo.name.index(after: slash)...])
-            } else {
-                Text(repo.name)
-            }
-            if repo.private {
-                Image(systemName: "lock.fill")
-                    .imageScale(.small)
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 5)
-                    .accessibilityLabel(tr("private"))
-            }
-        }
-    }
-
-    func waiting(_ text: String) -> some View {
-        HStack(spacing: 8) {
-            ProgressView().controlSize(.small)
-            Text(text).foregroundStyle(.secondary)
-        }
+func waiting(_ text: String) -> some View {
+    HStack(spacing: 8) {
+        ProgressView().controlSize(.small)
+        Text(text).foregroundStyle(.secondary)
     }
 }

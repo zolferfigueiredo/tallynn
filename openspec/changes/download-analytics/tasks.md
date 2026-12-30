@@ -23,5 +23,6 @@
 ## 4. Docs and release
 
 - [x] 4.1 README, release notes in 12 languages and version 0.9.0-history-beta.1, a beta, so the cask stays on 0.8.3
-- [ ] 4.2 Update an installed 0.8.3 to the beta and verify its history is there and nothing is announced on the first refresh
-- [ ] 4.3 After a day of refreshes, verify Forecast on a real repository
+- [x] 4.2 Repositories tab, with the same repositories followed after updating from 0.8.3 and from the first beta, in 0.9.0-history-beta.2 with its notes
+- [ ] 4.3 Update an installed 0.8.3 to the beta and verify its history is there and nothing is announced on the first refresh
+- [ ] 4.4 After a day of refreshes, verify Forecast on a real repository

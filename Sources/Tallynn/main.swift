@@ -46,8 +46,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     /// The repositories ticked in Settings. New ones stay hidden until ticked.
     var shownRepos: Set<String> { Set(defaults.stringArray(forKey: "shownRepos") ?? []) }
-    /// Public repositories added in Settings, kept while switched off until removed. Ticked ones count too, so one
-    /// ticked before this list existed still shows.
+    /// Public repositories added in Settings, kept once no longer followed, so they can be found again. Followed ones
+    /// count too, so one ticked before this list existed is in it.
     var addedRepos: [String] {
         Set(defaults.stringArray(forKey: "addedRepos") ?? []).union(shownRepos.filter(isAdded)).sorted()
     }
@@ -91,7 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             await connect()
             render()
             reschedule()
-            if !counting, problem != .failed { showSettings() }
+            if !counting, problem != .failed { token == nil ? showSettings() : showRepositories() }
             autoCheck()  // needs the sign-in, so after connecting
         }
         let updates = Timer(timeInterval: 3600, target: self, selector: #selector(autoCheck), userInfo: nil, repeats: true)
@@ -241,6 +241,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Ticked or unticked in Settings. Ticking refreshes, and the silent baseline keeps that from notifying.
     func show(_ repo: String, _ on: Bool) {
+        if !on { defaults.set(addedRepos, forKey: "addedRepos") }  // or one that is only in shownRepos couldn't be found again
         var shown = shownRepos
         if on { shown.insert(repo) } else { shown.remove(repo) }
         defaults.set(shown.sorted(), forKey: "shownRepos")

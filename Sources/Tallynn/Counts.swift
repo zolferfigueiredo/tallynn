@@ -96,10 +96,21 @@ nonisolated func sourceRepos(_ repos: [Repo]) -> [Repo] {
     repos.filter { !$0.fork }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 }
 
-/// Settings' list: the ticked repositories first, then the rest, each keeping its order. Sorted once as the list
-/// loads, so a row doesn't jump from under the pointer when it's ticked.
-nonisolated func tickedFirst(_ repos: [Repo], shown: Set<String>) -> [Repo] {
-    repos.filter { shown.contains($0.name) } + repos.filter { !shown.contains($0.name) }
+/// How many matches Settings shows at once. The rest are only counted, so the window's own scroll stays the only one.
+nonisolated let matchLimit = 5
+
+/// The repositories with the typed text in their name: that very name first, then those starting with it, and the
+/// followed ones last.
+nonisolated func matches(_ typed: String, in repos: [Repo], followed: Set<String>) -> [Repo] {
+    let text = (repoPath(typed) ?? typed).trimmingCharacters(in: .whitespaces).lowercased()
+    guard !text.isEmpty else { return [] }
+    func rank(_ repo: Repo) -> Int? {
+        let name = (text.contains("/") ? repo.fullName : repo.name).lowercased()
+        guard name.contains(text) else { return nil }
+        return name == text ? 0 : followed.contains(repo.name) ? 3 : name.hasPrefix(text) ? 1 : 2
+    }
+    let ranked = repos.compactMap { repo in rank(repo).map { (repo: repo, rank: $0) } }
+    return ranked.sorted { $0.rank == $1.rank ? $0.repo.name.localizedStandardCompare($1.repo.name) == .orderedAscending : $0.rank < $1.rank }.map(\.repo)
 }
 
 /// Before repositories could be picked, every one with downloads was shown, so an upgrade starts with those ticked.
