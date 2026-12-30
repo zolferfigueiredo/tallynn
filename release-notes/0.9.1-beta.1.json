@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0-history-beta.2",
+  "version": "0.9.1-beta.1",
   "date": "2026-12-30",
   "de": [
     "Der neue Tab „Repositorys“ ersetzt die lange Liste unter „Allgemein“: Tippe einen Namen, um ein eigenes zu finden, oder füge owner/repo oder einen GitHub-Link ein. Darunter stehen die, denen du folgst, mit ihren Downloads. Es bleiben dieselben wie bisher.",

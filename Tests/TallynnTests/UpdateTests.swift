@@ -12,6 +12,7 @@ import Testing
     #expect(!isNewer("0.7.0-widgets-beta.1", than: "0.7.0"))
     #expect(isNewer("0.7.0-widgets-beta.2", than: "0.7.0-widgets-beta.1"))
     #expect(isNewer("0.7.0-widgets-beta.10", than: "0.7.0-widgets-beta.2"))
+    #expect(isNewer("0.9.1-beta.1", than: "0.9.0-history-beta.1"))
     #expect(!isNewer("0.6.4", than: "0.7.0-widgets-beta.1"))  // a fix on main isn't offered to the beta
 }
 
