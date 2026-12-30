@@ -40,6 +40,7 @@ extension Strings {
         "export": "내보내기…",
         "export_failed": "기록을 내보내지 못했습니다",
         "export_name": "Tallynn 다운로드",
+        "exporting": "내보내는 중…",
         "files": "파일",
         "files_note": "‘합치기’는 릴리스의 파일을 더하고, ‘나누기’는 하나씩 보여 줍니다.",
         "forecast": "예측",

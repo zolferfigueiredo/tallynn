@@ -40,6 +40,7 @@ extension Strings {
         "export": "Exportieren …",
         "export_failed": "Der Verlauf konnte nicht exportiert werden",
         "export_name": "Tallynn Downloads",
+        "exporting": "Wird exportiert …",
         "files": "Dateien",
         "files_note": "Zusammen addiert die Dateien eines Releases. Getrennt zeigt jede einzeln.",
         "forecast": "Prognose",

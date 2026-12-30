@@ -40,6 +40,7 @@ extension Strings {
         "export": "导出…",
         "export_failed": "无法导出历史记录",
         "export_name": "Tallynn 下载量",
+        "exporting": "正在导出…",
         "files": "文件",
         "files_note": "“合并”会把一个版本的文件加在一起，“分开”会逐个显示。",
         "forecast": "预测",

@@ -221,6 +221,11 @@ extension URL {
         for (period, back, name) in [(Period.week, 0, "week-this"), (.week, 1, "week-last"), (.month, 0, "30-days"), (.weeks, 0, "weeks-first"), (.year, 0, "12-months-first")] {
             try picture(HistoryView(settings: settings, period: period, back: back), "\(prefix)history-\(name)-\(mode)")
         }
+        if !separate {
+            settings.exporting = true
+            try picture(HistoryView(settings: settings), "\(prefix)exporting")
+            settings.exporting = false
+        }
         settings.picked = "harbor"
         app.setGoals(AppDelegate.usualGoals + [250], of: "you/harbor")
         if !separate {
@@ -230,7 +235,7 @@ extension URL {
             }
             settings.picked = "harbor"
         }
-        if !separate { try picture(ExportOptionsView(options: ExportOptions(repos: settings.countedRepos)).frame(width: 440), "\(prefix)export-options") }
+        if !separate { try picture(ExportOptionsView(options: ExportOptions(app: app)).frame(width: 440), "\(prefix)export-options") }
         try picture(MilestonesView(settings: settings), "\(prefix)milestones-\(mode)")
         let recorded = try app.store.recordedDays(of: "you/harbor").union(app.store.recordedDays(of: "you/lantern"))
         for (period, name) in [(Period.week, "week-first-ever"), (.weeks, "weeks-last"), (.year, "12-months-last")] {

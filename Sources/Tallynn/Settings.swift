@@ -102,6 +102,7 @@ extension AppDelegate {
     var addingNow = false
     var language = Language.current
     var refreshes = 0  // read by what shows the history, to read it again
+    var exporting = false
     var picked: String?  // the project Forecast and Milestones show, once one is picked
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored var signingIn: Task<Void, Never>?

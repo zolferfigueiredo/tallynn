@@ -17,9 +17,10 @@ nonisolated struct ExportRow: Encodable, Equatable {
 
         var meaning: String {
             switch self {
-            case .observed: "GitHub's count, and its rise since the refresh before, made the same day or the day before."
+            case .observed:
+                "GitHub's count, and its rise since the refresh before, made the same day or the day before. Without a release, the repository had no new downloads that day. A day without any row wasn't recorded."
             case .reconstructed:
-                "GitHub's count, but at least one whole day had no refresh, so some of new_downloads may be from the days since previous_observed_at."
+                "GitHub's count, but at least one whole day had no refresh, or the release wasn't counted for a while, so new_downloads may be from any of the days since previous_observed_at."
             case .repositoryOnly: "Recorded by Tallynn 0.8 or earlier, which kept one number a day for the whole repository."
             }
         }
@@ -50,15 +51,16 @@ nonisolated struct ExportRow: Encodable, Equatable {
     }
 }
 
-/// Quoted when it must be. Tags and files are named by others, and a spreadsheet would run one that starts like a formula.
+/// Quoted when it must be. Repositories, tags and files are named by others, and a spreadsheet would run one that starts
+/// like a formula.
 nonisolated func csvField(_ text: String) -> String {
-    let text = text.first.map { "=+-".contains($0) } == true ? "'\(text)" : text
+    let text = text.unicodeScalars.first.map { "=+-@\t\r\n".unicodeScalars.contains($0) } == true ? "'\(text)" : text
     return text.contains { $0.isNewline || $0 == "," || $0 == "\"" } ? "\"\(text.replacingOccurrences(of: "\"", with: "\"\""))\"" : text
 }
 
-extension Store {
+nonisolated extension Store {
     /// Writes the projects' recorded days to a file, a row at a time, and puts it in place once it's whole.
-    func export(_ projects: [String], as format: ExportFormat, to url: URL, at now: Date = .now) throws {
+    @concurrent func export(_ projects: [String], as format: ExportFormat, to url: URL, at now: Date = .now) async throws {
         let folder = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: url, create: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let part = folder.appending(path: url.lastPathComponent)
@@ -99,13 +101,18 @@ extension Store {
 
 /// Export's choices, in the panel that asks where to save.
 @Observable final class ExportOptions {
-    let repos: [String]
+    /// Every one with recorded days, by its name in the history and the one to show.
+    let projects: [(name: String, shown: String)]
     var format = ExportFormat.csv { didSet { panel?.allowedContentTypes = [format.type] } }
     /// nil for all of them.
-    var repo: String?
+    var project: String?
     weak var panel: NSSavePanel?
+    var chosen: [String] { project.map { [$0] } ?? projects.map(\.name) }
 
-    init(repos: [String]) { self.repos = repos }
+    init(app: AppDelegate) {
+        projects = ((try? app.store.projects()) ?? []).map { ($0, app.shortName($0)) }
+            .sorted { $0.shown.localizedStandardCompare($1.shown) == .orderedAscending }
+    }
 }
 
 struct ExportOptionsView: View {
@@ -116,10 +123,10 @@ struct ExportOptionsView: View {
             Picker(tr("format"), selection: $options.format) {
                 ForEach(ExportFormat.allCases, id: \.self) { Text($0.rawValue.uppercased()).tag($0) }
             }
-            Picker(tr("repository"), selection: $options.repo) {
+            Picker(tr("repository"), selection: $options.project) {
                 Text(tr("all_repositories")).tag(String?.none)
                 Divider()
-                ForEach(options.repos, id: \.self) { Text($0).tag(Optional($0)) }
+                ForEach(options.projects, id: \.name) { Text($0.shown).tag(Optional($0.name)) }
             }
         }
         .fixedSize()
@@ -131,7 +138,7 @@ struct ExportOptionsView: View {
 extension SettingsModel {
     /// Asks what and where to, and writes it.
     func exportHistory() {
-        let options = ExportOptions(repos: countedRepos), panel = NSSavePanel()
+        let options = ExportOptions(app: app), panel = NSSavePanel()
         options.panel = panel
         panel.allowedContentTypes = [options.format.type]
         panel.nameFieldStringValue = "\(tr("export_name")) \(day(.now))"
@@ -139,16 +146,24 @@ extension SettingsModel {
         choices.frame.size = choices.fittingSize
         panel.accessoryView = choices
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try app.store.export((options.repo.map { [$0] } ?? countedRepos).map(app.fullName), as: options.format, to: url)
-            log.notice("exported as \(options.format.rawValue)")
-        } catch {
-            log.error("export: \(String(describing: error))")
-            let alert = NSAlert()
-            alert.messageText = tr("export_failed")
-            alert.informativeText = (error as? StoreError)?.message ?? error.localizedDescription
-            alert.addButton(withTitle: tr("ok"))
-            alert.runModal()
+        Task {
+            do {
+                try await export(options.chosen, as: options.format, to: url)
+                log.notice("exported as \(options.format.rawValue)")
+            } catch {
+                log.error("export: \(String(describing: error))")
+                let alert = NSAlert()
+                alert.messageText = tr("export_failed")
+                alert.informativeText = (error as? StoreError)?.message ?? error.localizedDescription
+                alert.addButton(withTitle: tr("ok"))
+                alert.runModal()
+            }
         }
+    }
+
+    func export(_ projects: [String], as format: ExportFormat, to url: URL) async throws {
+        exporting = true
+        defer { exporting = false }
+        try await app.store.copy().export(projects, as: format, to: url)
     }
 }

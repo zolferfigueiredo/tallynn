@@ -15,12 +15,13 @@ extension Calendar {
 
 /// Each file's new downloads by local day, kept five years in one SQLite file. GitHub only gives counts so far, so a
 /// file's downloads are the rises over the highest count it had: one GitHub lowers and raises again isn't counted
-/// twice, and what a refresh missed is in the next one's rise.
-final class Store {
-    nonisolated static let file = "history.sqlite"
-    nonisolated static let years = 5
+/// twice, and what a refresh missed is in the next one's rise. Used from one thread at a time: the app's on the main
+/// one, a copy for an export wherever that runs.
+nonisolated final class Store: @unchecked Sendable {
+    static let file = "history.sqlite"
+    static let years = 5
 
-    nonisolated(unsafe) private let db: OpaquePointer
+    private let db: OpaquePointer
     /// False for the one kept in memory while the file can't be opened.
     let saved: Bool
 
@@ -48,6 +49,16 @@ final class Store {
     }
 
     deinit { sqlite3_close_v2(db) }
+
+    /// All of it as it is now, in memory, to read while refreshes go on being saved here.
+    func copy() throws -> Store {
+        let copy = try Store(in: nil)
+        guard let backup = sqlite3_backup_init(copy.db, "main", db, "main") else { throw copy.failure }
+        let status = sqlite3_backup_step(backup, -1)
+        sqlite3_backup_finish(backup)
+        guard status == SQLITE_DONE else { throw StoreError(message: String(cString: sqlite3_errstr(status))) }
+        return copy
+    }
 
     // A file and a release have GitHub's own ids: a renamed file keeps its, one uploaded again gets a new one. So has a
     // project in `github`, once the user's own was seen signed in: GitHub gives no id with an added one's releases.
@@ -383,11 +394,23 @@ final class Store {
         ) { $0.text(0) }
     }
 
-    /// Every recorded day of a project's files, and of the project before files were known, oldest first.
+    /// The projects with something recorded, also the ones no longer counted.
+    func projects() throws -> [String] {
+        try rows("SELECT name FROM project WHERE id IN (SELECT project FROM look UNION SELECT project FROM old_day)") { $0.text(0) }
+    }
+
+    /// Every recorded day of a project's files, oldest first, after the ones of the project as a whole: from before files
+    /// were known, and a 0 for a day it was looked at without a new download.
     func exportRows(of project: String, calendar: Calendar = .days, row: (ExportRow) throws -> Void) throws {
-        try each("SELECT day, rise FROM old_day JOIN project ON project.id = old_day.project WHERE name = ? ORDER BY day", project) {
-            try row(ExportRow(repository: project, day: $0.text(0), newDownloads: $0.int(1), source: .repositoryOnly))
-        }
+        try each(
+            """
+            WITH own AS (SELECT id FROM project WHERE name = ?)
+            SELECT day, rise, 1 FROM old_day WHERE project IN own
+            UNION ALL SELECT day, 0, 0 FROM look WHERE project IN own AND day NOT IN (SELECT day FROM old_day WHERE project IN own) AND day NOT IN
+            (SELECT day FROM day JOIN file ON file.id = day.file JOIN release ON release.id = file.release WHERE project IN own AND late = 0)
+            ORDER BY day
+            """, project
+        ) { try row(ExportRow(repository: project, day: $0.text(0), newDownloads: $0.int(1), source: $0.int(2) == 1 ? .repositoryOnly : .observed)) }
         try each(
             """
             SELECT day.day, tag, file.name, day.count, rise, at, since, late FROM day JOIN file ON file.id = day.file

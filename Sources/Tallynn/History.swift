@@ -123,8 +123,13 @@ struct HistoryView: View {
             } footer: {
                 Text(tr("history_note")).foregroundStyle(.secondary)
             }
-            if names.values.contains(where: { (try? store.hasDownloads($0)) == true }) {
-                Section { Button(tr("export")) { settings.exportHistory() } }
+            if (try? store.projects())?.isEmpty == false {
+                Section {
+                    HStack(spacing: 8) {
+                        Button(tr(settings.exporting ? "exporting" : "export")) { settings.exportHistory() }.disabled(settings.exporting)
+                        if settings.exporting { ProgressView().controlSize(.small) }
+                    }
+                }
             }
         }
         .formStyle(.grouped)
