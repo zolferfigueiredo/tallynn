@@ -1,0 +1,64 @@
+{
+  "version": "0.9.0-history-beta.2",
+  "date": "2026-12-30",
+  "de": [
+    "Der neue Tab „Repositorys“ ersetzt die lange Liste unter „Allgemein“: Tippe einen Namen, um ein eigenes zu finden, oder füge owner/repo oder einen GitHub-Link ein. Darunter stehen die, denen du folgst, mit ihren Downloads. Es bleiben dieselben wie bisher.",
+    "Mit der Tastatur: Die Pfeiltasten wählen einen Treffer, und der Zeilenschalter folgt ihm.",
+    "Private Repositorys behalten ihr Schloss auch, während die Liste lädt oder wenn GitHub nicht antwortet."
+  ],
+  "en": [
+    "The new Repositories tab replaces the long list in General: type a name to find one of your own, or paste owner/repo or a GitHub link. Below it are the ones you follow, with their downloads. They are the same as before.",
+    "By keyboard: the arrow keys pick a match, and Return follows it.",
+    "Private repositories keep their lock while the list loads, or when GitHub doesn’t answer."
+  ],
+  "es": [
+    "La nueva pestaña Repositorios sustituye la larga lista de General: escribe un nombre para encontrar uno tuyo, o pega propietario/repo o un enlace de GitHub. Debajo están los que sigues, con sus descargas. Son los mismos de antes.",
+    "Con el teclado: las flechas eligen un resultado y Retorno lo sigue.",
+    "Los repositorios privados conservan su candado mientras se carga la lista o si GitHub no responde."
+  ],
+  "fr": [
+    "Le nouvel onglet Dépôts remplace la longue liste de l’onglet Général : saisissez un nom pour trouver l’un des vôtres, ou collez propriétaire/dépôt ou un lien GitHub. En dessous figurent ceux que vous suivez, avec leurs téléchargements. Ce sont les mêmes qu’avant.",
+    "Au clavier : les flèches choisissent un résultat et Retour le suit.",
+    "Les dépôts privés gardent leur cadenas pendant le chargement de la liste ou si GitHub ne répond pas."
+  ],
+  "it": [
+    "La nuova scheda Repository sostituisce il lungo elenco in Generali: scrivi un nome per trovare uno dei tuoi, o incolla proprietario/repo o un link GitHub. Sotto ci sono quelli che segui, con i loro download. Sono gli stessi di prima.",
+    "Da tastiera: le frecce scelgono un risultato e Invio lo segue.",
+    "I repository privati mantengono il lucchetto mentre l’elenco si carica o se GitHub non risponde."
+  ],
+  "ja": [
+    "「一般」の長いリストに代わる新しい「リポジトリ」タブ。名前を入力して自分のリポジトリを探すか、所有者/リポジトリや GitHub のリンクを貼り付けます。その下に、フォロー中のものがダウンロード数とともに並びます。これまでと同じものです。",
+    "キーボード操作：矢印キーで候補を選び、Return キーでフォローします。",
+    "リストの読み込み中や GitHub が応答しないときも、非公開リポジトリの鍵マークが表示されます。"
+  ],
+  "ko": [
+    "새로운 저장소 탭이 일반 탭의 긴 목록을 대신합니다. 이름을 입력해 내 저장소를 찾거나 소유자/저장소 또는 GitHub 링크를 붙여 넣으세요. 그 아래에 팔로우 중인 저장소와 다운로드 수가 표시됩니다. 이전과 같은 저장소입니다.",
+    "키보드로는 화살표 키로 결과를 고르고 Return 키로 팔로우합니다.",
+    "목록을 불러오는 중이거나 GitHub가 응답하지 않을 때도 비공개 저장소의 자물쇠가 표시됩니다."
+  ],
+  "pl": [
+    "Nowa karta Repozytoria zastępuje długą listę na karcie Ogólne: wpisz nazwę, aby znaleźć własne, albo wklej właściciel/repo lub link do GitHub. Poniżej są te, które obserwujesz, z liczbą pobrań. Są te same co wcześniej.",
+    "Z klawiatury: strzałki wybierają wynik, a Return zaczyna go obserwować.",
+    "Prywatne repozytoria zachowują kłódkę, gdy lista się wczytuje lub gdy GitHub nie odpowiada."
+  ],
+  "pt": [
+    "A nova aba Repositórios substitui a longa lista da aba Geral: digite um nome para encontrar um dos seus, ou cole dono/repo ou um link do GitHub. Abaixo ficam os que você segue, com os downloads. São os mesmos de antes.",
+    "Pelo teclado: as setas escolhem um resultado e Return o segue.",
+    "Repositórios privados mantêm o cadeado enquanto a lista carrega ou quando o GitHub não responde."
+  ],
+  "ru": [
+    "Новая вкладка «Репозитории» заменяет длинный список на вкладке «Основные»: введите название, чтобы найти свой, или вставьте владелец/репозиторий или ссылку на GitHub. Ниже те, что вы отслеживаете, с числом загрузок. Они те же, что и раньше.",
+    "С клавиатуры: стрелки выбирают найденное, а Return начинает отслеживать.",
+    "У приватных репозиториев замок остаётся, пока список загружается или если GitHub не отвечает."
+  ],
+  "uk": [
+    "Нова вкладка «Репозиторії» замінює довгий список на вкладці «Загальні»: введіть назву, щоб знайти свій, або вставте власник/репозиторій чи посилання на GitHub. Нижче ті, які ви відстежуєте, з кількістю завантажень. Вони ті самі, що й раніше.",
+    "З клавіатури: стрілки вибирають знайдене, а Return починає відстежувати.",
+    "У приватних репозиторіїв замок лишається, поки список завантажується або якщо GitHub не відповідає."
+  ],
+  "zh": [
+    "新的“仓库”标签页取代了“通用”中的长列表：输入名称查找自己的仓库，或粘贴 所有者/仓库 或 GitHub 链接。下方是你关注的仓库及其下载量，与之前相同。",
+    "使用键盘：方向键选择结果，回车键关注。",
+    "列表载入期间或 GitHub 没有响应时，私有仓库仍会显示锁形图标。"
+  ]
+}
