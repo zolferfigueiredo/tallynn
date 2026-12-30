@@ -8,7 +8,7 @@ Tallynn counts downloads but says little about them. History has one number per 
 
 - History moves from the preferences to a SQLite file, by file and day, for 5 years. The old days are copied in and stay where they were.
 - A setting, **Mix** (default) or **Separate**, adds a release's files up or shows each on its own, in the menu, History and Milestones.
-- History gets a calendar week view, a view with a bar per week, and pages back to the first recorded day. The 30-day view stays as it is.
+- History gets a calendar week view, a view with a bar per week, and pages back to the first recorded day. The 30-day view stays, and marks the days that weren't recorded.
 - New **Milestones** tab: per repository, with one notification for each.
 - New **Forecast** tab: each version's next 24 hours, estimated, with a range.
 - **Export…** in History, as CSV or JSON.
