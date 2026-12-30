@@ -6,13 +6,8 @@ import Testing
 /// A folder of its own under the test run's temporary one, never the app's.
 func temporaryFolder() -> URL { FileManager.default.temporaryDirectory.appending(path: "tallynn-test-\(UUID().uuidString)") }
 
-/// Preferences of its own, never the app's.
-func temporaryDefaults() -> UserDefaults {
-    let name = "tallynn-test-\(UUID().uuidString)"
-    let defaults = UserDefaults(suiteName: name)!
-    defaults.removePersistentDomain(forName: name)
-    return defaults
-}
+/// Preferences of its own, never the app's. A path keeps their file out of ~/Library/Preferences.
+func temporaryDefaults() -> UserDefaults { UserDefaults(suiteName: temporaryFolder().path)! }
 
 func asset(_ id: Int, _ name: String, _ count: Int, created: String = "2026-01-01") -> GitHubRelease.Asset {
     .init(id: id, name: name, downloadCount: count, createdAt: date(created))

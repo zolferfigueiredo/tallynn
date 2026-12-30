@@ -149,6 +149,7 @@ extension URL {
             }
             settings.picked = "harbor"
         }
+        if !separate { try picture(ExportOptionsView(options: ExportOptions(repos: settings.countedRepos)).frame(width: 440), "\(prefix)export-options") }
         try picture(MilestonesView(settings: settings), "\(prefix)milestones-\(mode)")
         let recorded = try app.store.recordedDays(of: "you/harbor").union(app.store.recordedDays(of: "you/lantern"))
         for (period, name) in [(Period.week, "week-first-ever"), (.weeks, "weeks-last"), (.year, "12-months-last")] {

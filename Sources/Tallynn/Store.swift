@@ -52,7 +52,8 @@ final class Store {
     // A file and a release have GitHub's own ids: a renamed file keeps its, one uploaded again gets a new one.
     // `count` is GitHub's last answer, `peak` the highest. A look has a bit for each hour of its day with a refresh:
     // without one, no downloads is no zero. A milestone's file is '' for the whole project, and its date NULL when it was
-    // passed before Tallynn could see it. hour has a release's rises for the forecast, for 35 days. old_day has the downloads no file is known for.
+    // passed before Tallynn could see it. hour has a release's rises for the forecast, for 35 days. old_day has the
+    // downloads no file is known for.
     private func create(_ old: [String: [String: Int]]) throws {
         try transaction {
             for table in [
@@ -256,6 +257,28 @@ final class Store {
             WHERE project.name = ? GROUP BY series ORDER BY SUM(peak) DESC, series
             """, project
         ) { $0.text(0) }
+    }
+
+    /// Every recorded day of a project's files, and of the project before files were known, oldest first.
+    func exportRows(of project: String, calendar: Calendar = .days, row: (ExportRow) throws -> Void) throws {
+        try each("SELECT day, rise FROM old_day JOIN project ON project.id = old_day.project WHERE name = ? ORDER BY day", project) {
+            try row(ExportRow(repository: project, day: $0.text(0), newDownloads: $0.int(1), source: .repositoryOnly))
+        }
+        try each(
+            """
+            SELECT day.day, tag, file.name, day.count, rise, at, since FROM day JOIN file ON file.id = day.file
+            JOIN release ON release.id = file.release JOIN project ON project.id = release.project
+            WHERE project.name = ? ORDER BY day.day, published, file.name
+            """, project
+        ) {
+            let day = $0.text(0), tag = $0.text(1), version = versionNumber(tag), at = $0.date(5), since = $0.int(4) > 0 ? $0.date(6) : nil
+            let next = since.flatMap { calendar.date(byAdding: .day, value: 1, to: $0) }.map { Tallynn.day($0, calendar: calendar) }
+            try row(
+                ExportRow(
+                    repository: project, release: tag, version: version.isEmpty ? tag : version, asset: $0.text(2), day: day, downloadCount: $0.int(3),
+                    newDownloads: $0.int(4), observedAt: at, previousObservedAt: since,
+                    source: next.map { $0 < day } == true ? .reconstructed : .observed))
+        }
     }
 
     /// A project's releases, newest first, with their rises of the last weeks, as of the last look at it, and how many

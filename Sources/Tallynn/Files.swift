@@ -3,7 +3,7 @@ import Foundation
 /// A file's name without its release's version, so "App-1.2.0-x64.zip" and "App-1.3.0-x64.zip" are one: "App-x64.zip".
 // ponytail: a build number after the version stays, so files named by build aren't joined.
 nonisolated func seriesName(_ name: String, tag: String) -> String {
-    let version = String(tag.drop { !$0.isNumber })
+    let version = versionNumber(tag)
     let base = String(version.prefix { $0.isNumber || $0 == "." })
     var rest = name
     for version in [version, base] where !version.isEmpty && rest == name {
@@ -18,6 +18,9 @@ nonisolated func seriesName(_ name: String, tag: String) -> String {
     rest = rest.replacing("[-_.+]+([-_.+])", with: "$1").replacing("^[-_+]+|[-_.+]+$", with: "")
     return rest.hasPrefix(".") ? "*\(rest)" : rest
 }
+
+/// "1.2.0" for a release tagged "v1.2.0" or "app@1.2.0".
+nonisolated func versionNumber(_ tag: String) -> String { String(tag.drop { !$0.isNumber }) }
 
 /// What a file is for, as far as its name says. The extension alone doesn't decide: a ZIP is for any system, and a name
 /// that only mentions another system than its extension's is left unknown.

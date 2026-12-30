@@ -131,6 +131,9 @@ struct HistoryView: View {
             } footer: {
                 Text(tr("history_note")).foregroundStyle(.secondary)
             }
+            if names.values.contains(where: { (try? store.hasDownloads($0)) == true }) {
+                Section { Button(tr("export")) { settings.exportHistory() } }
+            }
         }
         .formStyle(.grouped)
         .frame(width: settingsWidth)
