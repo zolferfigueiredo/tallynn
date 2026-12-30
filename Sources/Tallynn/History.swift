@@ -83,8 +83,6 @@ struct HistoryView: View {
     @State var back = 0
 
     var body: some View {
-        // Read here so a new language redraws every string below.
-        let _ = settings.language
         let _ = settings.refreshes
         let store = settings.app.store
         let repos = settings.countedRepos
@@ -133,6 +131,7 @@ struct HistoryView: View {
             }
         }
         .formStyle(.grouped)
+        .id(settings.language)  // a new language redraws every row, not only those with new numbers
         .frame(width: settingsWidth)
         .frame(maxHeight: 640)
     }
@@ -183,7 +182,7 @@ struct HistoryView: View {
     /// "This week" over its dates, or an earlier page's dates alone.
     func title(_ edges: [Date]) -> (name: String, dates: String?) {
         let last = edges[edges.count - 1] - 1
-        let style = Date.FormatStyle(calendar: .days)
+        let style = Date.FormatStyle(locale: .app(), calendar: .days)
         let dates = tr(
             "range",
             period == .year
@@ -213,7 +212,7 @@ struct HistoryRow: View {
             HStack {
                 Text(repo)
                 Spacer()
-                Text(points.reduce(0) { $0 + $1.downloads }.formatted()).font(.headline).monospacedDigit()
+                Text(number(points.reduce(0) { $0 + $1.downloads })).font(.headline).monospacedDigit()
             }
             chart
             if series != nil { files }
@@ -224,6 +223,7 @@ struct HistoryRow: View {
     var chart: some View {
         let year = period == .year, days = period == .week || period == .month
         let unit: Calendar.Component = year ? .month : days ? .day : .weekOfYear
+        let style = Date.FormatStyle(locale: .app(), calendar: .days)  // an axis doesn't take the view's locale
         let numbered = period == .week, empty = points.allSatisfy { $0.downloads == 0 }
         return Chart {
             if empty, let first = points.first {
@@ -247,7 +247,7 @@ struct HistoryRow: View {
                     .foregroundStyle(parts[part].color)
                     .annotation(position: .top, spacing: 2) {
                         if numbered, part == parts.count - 1, point.state == .recorded || point.downloads > 0 {
-                            Text(point.downloads.formatted()).font(.caption2).foregroundStyle(.secondary)
+                            Text(number(point.downloads)).font(.caption2).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -256,22 +256,22 @@ struct HistoryRow: View {
         .chartXAxis {
             if period == .weeks {
                 AxisMarks(values: points.enumerated().filter { $0.offset % 3 == 0 }.map(\.element.date)) { _ in
-                    AxisValueLabel(format: .dateTime.day().month(.abbreviated))
+                    AxisValueLabel(format: style.day().month(.abbreviated))
                 }
             } else {
                 AxisMarks(values: .stride(by: year ? .month : .day, count: period == .month ? 7 : 1)) { _ in
                     AxisValueLabel(
                         format: numbered
-                            ? .dateTime.weekday(.abbreviated)
+                            ? style.weekday(.abbreviated)
                             : year
-                                ? .dateTime.month(.abbreviated)
-                                : .dateTime.day().month(.abbreviated), centered: period != .month)
+                                ? style.month(.abbreviated)
+                                : style.day().month(.abbreviated), centered: period != .month)
                 }
             }
         }
         .chartYScale(range: .plotDimension(startPadding: 0, endPadding: numbered ? 14 : 0))  // room for the numbers
         .chartYAxis {
-            if empty, !numbered { AxisMarks(values: [0]) } else if !numbered { AxisMarks(values: .automatic(desiredCount: 3)) }
+            if empty, !numbered { AxisMarks(values: [0]) } else if !numbered { AxisMarks(format: IntegerFormatStyle<Int>(locale: .app()), values: .automatic(desiredCount: 3)) }
         }
         .frame(height: series == nil ? 70 : 100)
     }
@@ -296,7 +296,7 @@ struct HistoryRow: View {
                 if let kind { Text(kind).font(.caption).foregroundStyle(.secondary) }
             }
             Spacer()
-            Text(downloads.formatted()).monospacedDigit()
+            Text(number(downloads)).monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }

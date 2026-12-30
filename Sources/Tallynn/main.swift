@@ -246,7 +246,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func render() {
         guard let button = item.button else { return }
         button.image = menuBarIcon
-        let title = places.menuBar ? shownReleases.map { total($0).formatted() } : nil
+        let title = places.menuBar ? shownReleases.map { number(total($0)) } : nil
         button.title = title ?? ""
         button.imagePosition = title == nil ? .imageOnly : .imageLeading
     }

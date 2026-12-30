@@ -64,3 +64,18 @@ nonisolated func tr(_ key: String, _ values: [String: Any] = [:], in language: L
     for (name, value) in values { text = text.replacingOccurrences(of: "{\(name)}", with: "\(value)") }
     return text
 }
+
+extension Locale {
+    /// For every date and number a person reads: the app's language with the Mac's region, so its first weekday, its
+    /// clock and its separators stay.
+    nonisolated static func app(_ language: Tallynn.Language = .current, mac: Locale = .current) -> Locale {
+        guard mac.language.languageCode?.identifier != language.rawValue else { return mac }
+        var parts = Locale.Components(locale: mac)
+        parts.languageComponents = Locale.Language.Components(languageCode: Locale.LanguageCode(language.rawValue))
+        parts.region = mac.region
+        return Locale(components: parts)
+    }
+}
+
+/// A count as `Locale.app` writes it: "1.234".
+nonisolated func number(_ count: Int, in language: Language = .current) -> String { count.formatted(.number.locale(.app(language))) }

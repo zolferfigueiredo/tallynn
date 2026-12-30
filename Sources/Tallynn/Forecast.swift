@@ -140,15 +140,13 @@ struct ForecastView: View {
         var words: (gain: String, range: String, counts: String) {
             let gain = Int((forecast?.total ?? 0).rounded()), low = Int(forecast?.low.last ?? 0), high = Int((forecast?.high.last ?? 0).rounded(.up))
             return (
-                "+\(gain.formatted())", "(\(tr("forecast_range", ["from": low.formatted(), "to": high.formatted()])))",
-                tr("forecast_then", ["now": track.downloads.formatted(), "then": (track.downloads + gain).formatted()])
+                "+\(number(gain))", "(\(tr("forecast_range", ["from": number(low), "to": number(high)])))",
+                tr("forecast_then", ["now": number(track.downloads), "then": number(track.downloads + gain)])
             )
         }
     }
 
     var body: some View {
-        // Read here so a new language redraws every string below.
-        let _ = settings.language
         let _ = settings.refreshes
         let (versions, now) = load()
         let forecasts = ranked(versions)
@@ -178,6 +176,7 @@ struct ForecastView: View {
             }
         }
         .formStyle(.grouped)
+        .id(settings.language)  // a new language redraws every row, not only those with new numbers
         .frame(width: settingsWidth)
         .frame(maxHeight: 640)
     }
@@ -189,7 +188,7 @@ struct ForecastView: View {
 
     /// What the chart's shaded range is, when there is one.
     func note(_ forecasts: [Version], _ now: Date) -> String? {
-        forecasts.isEmpty ? nil : tr("forecast_note", ["time": now.formatted(date: .abbreviated, time: .shortened)])
+        forecasts.isEmpty ? nil : tr("forecast_note", ["time": now.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: .app()))])
     }
 
     /// The versions, newest first, as of the last look at the project.
@@ -298,7 +297,7 @@ struct ForecastChart: View {
                 AxisValueLabel(centered: false, anchor: [.topLeading, .top, .topTrailing][value.index], horizontalSpacing: 0) { Text(hours[value.index]) }
             }
         }
-        .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
+        .chartYAxis { AxisMarks(format: FloatingPointFormatStyle<Double>(locale: .app()), values: .automatic(desiredCount: 4)) }
         .chartYAxisLabel(tr("new_downloads"), spacing: 7)
         .frame(height: 190)
         .accessibilityLabel(tr("forecast"))

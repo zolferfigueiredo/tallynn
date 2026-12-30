@@ -67,7 +67,7 @@ extension AppDelegate {
         // A failed sign-in check leaves nothing to count yet, and Refresh is how to try again without reopening.
         if counting || problem == .failed {
             if let lastRefresh {
-                add(tr("updated", ["time": lastRefresh.formatted(date: .omitted, time: .shortened)]), enabled: false)
+                add(tr("updated", ["time": lastRefresh.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .app()))]), enabled: false)
             } else if problem == nil {
                 add(tr("counting"), enabled: false)
             }
@@ -181,7 +181,7 @@ extension AppDelegate {
 final class CountRow: NSView {
     static let font = NSFont.menuFont(ofSize: 0)
     static let badgeFont = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize, weight: .semibold)
-    static func badgeWidth(_ count: Int) -> CGFloat { ceil(count.formatted().size(withAttributes: [.font: badgeFont]).width) + 14 }
+    static func badgeWidth(_ count: Int) -> CGFloat { ceil(number(count).size(withAttributes: [.font: badgeFont]).width) + 14 }
 
     let name: String, latest: Int?, top: Int, column: CGFloat, indent: CGFloat, bold: Bool, badge: Bool
 
@@ -192,12 +192,12 @@ final class CountRow: NSView {
         (self.name, self.latest, self.top, self.column, self.indent, self.bold, self.badge) = (name, latest, top, column, indent, bold, badge)
         let text =
             name.size(withAttributes: [.font: bold ? NSFont.boldSystemFont(ofSize: Self.font.pointSize) : Self.font]).width
-            + (latest.map { 24 + $0.formatted().size(withAttributes: [.font: Self.font]).width } ?? 0)
+            + (latest.map { 24 + number($0).size(withAttributes: [.font: Self.font]).width } ?? 0)
         super.init(frame: NSRect(x: 0, y: 0, width: ceil(indent + text + 24 + column + 30), height: 24))
         autoresizingMask = .width  // the menu widens it to its own width
         setAccessibilityElement(true)
         setAccessibilityRole(.menuItem)
-        setAccessibilityLabel([name, latest?.formatted(), top.formatted()].compactMap { $0 }.joined(separator: ", "))
+        setAccessibilityLabel([name, latest.map { number($0) }, number(top)].compactMap { $0 }.joined(separator: ", "))
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -235,20 +235,20 @@ final class CountRow: NSView {
             let badge = NSRect(x: right - Self.badgeWidth(top), y: (bounds.height - 17) / 2, width: Self.badgeWidth(top), height: 17)
             (lit ? NSColor.white.withAlphaComponent(0.2) : NSColor.labelColor.withAlphaComponent(0.12)).setFill()
             NSBezierPath(roundedRect: badge, xRadius: badge.height / 2, yRadius: badge.height / 2).fill()
-            let count = top.formatted() as NSString
+            let count = number(top) as NSString
             let size = count.size(withAttributes: [.font: Self.badgeFont])
             count.draw(
                 at: NSPoint(x: badge.midX - size.width / 2, y: badge.midY - size.height / 2),
                 withAttributes: [.font: Self.badgeFont, .foregroundColor: ink])
         } else {
-            let grey = top.formatted() as NSString
+            let grey = number(top) as NSString
             grey.draw(
                 at: NSPoint(x: right - 7 - grey.size(withAttributes: [.font: Self.font]).width, y: y),
                 withAttributes: [.font: Self.font, .foregroundColor: greyInk])
         }
 
         if let latest {
-            let grey = latest.formatted() as NSString
+            let grey = number(latest) as NSString
             grey.draw(
                 at: NSPoint(x: right - column - 6 - grey.size(withAttributes: [.font: Self.font]).width, y: y),
                 withAttributes: [.font: Self.font, .foregroundColor: greyInk])

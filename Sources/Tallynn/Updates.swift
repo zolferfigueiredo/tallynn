@@ -81,7 +81,7 @@ func releaseNotesView(_ notes: [ReleaseNote]) -> NSView? {
         text.append(NSAttributedString(string: heading, attributes: [.font: NSFont.boldSystemFont(ofSize: size), .foregroundColor: NSColor.labelColor]))
         // The day as written in the file, read and shown in UTC so no time zone moves it to the day before or after.
         if let day = note.date.flatMap({ try? Date($0 + "T00:00:00Z", strategy: .iso8601) }) {
-            let style = Date.FormatStyle(date: .long, time: .omitted, locale: Locale(identifier: language.rawValue), timeZone: .gmt)
+            let style = Date.FormatStyle(date: .long, time: .omitted, locale: .app(language), timeZone: .gmt)
             text.append(
                 NSAttributedString(
                     string: "   " + day.formatted(style),

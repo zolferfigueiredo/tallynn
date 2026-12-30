@@ -80,7 +80,7 @@ nonisolated func isNew(_ date: Date, since last: Date) -> Bool { date > last - 6
 
 /// "tallynn v0.6.1 +2 (18)", one line per release, with that release's downloads.
 nonisolated func notificationBody(_ changes: [Change]) -> String {
-    changes.map { "\($0.repo) \($0.tag) \(($0.new - $0.old).formatted(.number.sign(strategy: .always()))) (\($0.new.formatted()))" }
+    changes.map { "\($0.repo) \($0.tag) \(($0.new - $0.old).formatted(.number.sign(strategy: .always()).locale(.app()))) (\(number($0.new)))" }
         .joined(separator: "\n")
 }
 

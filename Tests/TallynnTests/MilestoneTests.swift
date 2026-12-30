@@ -20,7 +20,7 @@ func english() { UserDefaults.standard.setVolatileDomain(["language": "en"], for
     let folder = temporaryFolder(), app = appWithHistory(folder: folder)
     #expect(refresh(app, v1(450, 60)) == [])
     #expect(refresh(app, v1(900, 90)) == [])
-    #expect(refresh(app, v1(905, 95)) == ["app reached \(1000.formatted()) downloads"])
+    #expect(refresh(app, v1(905, 95)) == ["app reached \(number(1000)) downloads"])
     #expect(refresh(app, v1(905, 95)) == [])  // the same counts again
     #expect(refresh(app, v1(700, 95)) == [])  // GitHub lowers a count
     #expect(refresh(app, v1(906, 95)) == [])  // and raises it again
@@ -63,7 +63,7 @@ func english() { UserDefaults.standard.setVolatileDomain(["language": "en"], for
     #expect(refresh(app, v1(90)) == [])
     #expect(refresh(app, v1(90), release(9, "v0", asset(9, "App-0.dmg", 450))) == [])
     #expect(refresh(app, v1(90), release(9, "v0", asset(9, "App-0.dmg", 460))) == [])
-    #expect(refresh(app, v1(90, 0), release(9, "v0", asset(9, "App-0.dmg", 410 + 1000))) == ["app reached \(1000.formatted()) downloads"])
+    #expect(refresh(app, v1(90, 0), release(9, "v0", asset(9, "App-0.dmg", 410 + 1000))) == ["app reached \(number(1000)) downloads"])
 }
 
 @MainActor @Test func ownMilestonesPerProject() throws {

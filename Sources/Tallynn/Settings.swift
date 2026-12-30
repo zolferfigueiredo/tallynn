@@ -149,6 +149,7 @@ extension AppDelegate {
         app.defaults.set(language.rawValue, forKey: "language")
         log.notice("language = \(language.rawValue, privacy: .public)")
         app.relabelSettings()
+        app.render()
     }
 
     func signedIn(_ login: String) {
@@ -342,7 +343,7 @@ struct SettingsView: View {
                 }
                 // 100 at most: GitHub's largest page, so each repository stays one request.
                 Picker(tr("releases_counted"), selection: Binding(get: { settings.releaseLimit }, set: { settings.setReleaseLimit($0) })) {
-                    ForEach([10, 25, 50, 100], id: \.self) { Text($0.formatted()).tag($0) }
+                    ForEach([10, 25, 50, 100], id: \.self) { Text(number($0)).tag($0) }
                 }
                 Picker(selection: Binding(get: { settings.separateFiles }, set: { settings.setSeparateFiles($0) })) {
                     Text(tr("mix")).tag(false)

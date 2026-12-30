@@ -12,7 +12,7 @@ nonisolated struct Milestone: Equatable {
 nonisolated func milestoneBody(_ reached: [Milestone], in language: Language = .current) -> String {
     let highest = Dictionary(grouping: reached) { [$0.project, $0.file ?? ""] }.values.compactMap { $0.max { $0.goal < $1.goal } }
     return highest.sorted { ($0.project, $0.file ?? "") < ($1.project, $1.file ?? "") }
-        .map { tr("milestone_reached", ["name": [$0.project, $0.file].compactMap { $0 }.joined(separator: " · "), "n": $0.goal.formatted()], in: language) }
+        .map { tr("milestone_reached", ["name": [$0.project, $0.file].compactMap { $0 }.joined(separator: " · "), "n": number($0.goal, in: language)], in: language) }
         .joined(separator: "\n")
 }
 
@@ -71,8 +71,6 @@ struct MilestonesView: View {
     @State private var adding = ""
 
     var body: some View {
-        // Read here so a new language redraws every string below.
-        let _ = settings.language
         let _ = settings.refreshes
         let app = settings.app
         Form {
@@ -106,7 +104,7 @@ struct MilestonesView: View {
                             .help(tr("remove"))
                             .accessibilityLabel(tr("remove"))
                         } label: {
-                            Text(goal.formatted()).monospacedDigit()
+                            Text(number(goal)).monospacedDigit()
                         }
                     }
                     HStack(spacing: 8) {
@@ -126,6 +124,7 @@ struct MilestonesView: View {
             }
         }
         .formStyle(.grouped)
+        .id(settings.language)  // a new language redraws every row, not only those with new numbers
         .toggleStyle(.switch)
         .frame(width: settingsWidth)
         .frame(maxHeight: 640)
@@ -162,15 +161,15 @@ struct MilestoneRow: View {
                     if let file = progress.file { Text(FileKind(file).label()).font(.caption).foregroundStyle(.secondary) }
                 }
                 Spacer()
-                Text(progress.downloads.formatted()).font(.headline).monospacedDigit()
+                Text(number(progress.downloads)).font(.headline).monospacedDigit()
             }
             if let next {
                 ProgressView(value: Double(progress.downloads), total: Double(next))
-                    .accessibilityLabel(tr("milestone_next", ["n": next.formatted()]))
+                    .accessibilityLabel(tr("milestone_next", ["n": number(next)]))
                 HStack {
-                    Text(tr("milestone_next", ["n": next.formatted()]))
+                    Text(tr("milestone_next", ["n": number(next)]))
                     Spacer()
-                    Text(tr("milestone_left", ["n": (next - progress.downloads).formatted()]))
+                    Text(tr("milestone_left", ["n": number(next - progress.downloads)]))
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -180,9 +179,9 @@ struct MilestoneRow: View {
             ForEach(progress.reached.reversed(), id: \.goal) { reached in
                 HStack(spacing: 5) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
-                    Text(reached.goal.formatted()).monospacedDigit()
+                    Text(number(reached.goal)).monospacedDigit()
                     Spacer()
-                    Text(reached.date.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? tr("milestone_before")).foregroundStyle(.secondary)
+                    Text(reached.date.map { $0.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app())) } ?? tr("milestone_before")).foregroundStyle(.secondary)
                 }
                 .font(.caption)
                 .accessibilityElement(children: .combine)
