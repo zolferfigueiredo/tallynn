@@ -27,9 +27,13 @@ private func forecast(_ track: Track, pattern: [Double] = flat, looked: Int = 60
     #expect(zip(steady.low, steady.expected).allSatisfy { $0 >= 0 && $0 < $1 } && zip(steady.high, steady.expected).allSatisfy { $0 > $1 })
 }
 
-@Test func recentDownloadsWeighMore() throws {
+@Test func theWholeWeekCountsAndTheLastDayMore() throws {
+    // Half from the last day, 96 or 24, and half from the week, 34 or 86 a day.
     let rising = try #require(forecast(track { $0 < 24 ? 4 : 1 })), falling = try #require(forecast(track { $0 < 24 ? 1 : 4 }))
-    #expect(rising.total > 60 && falling.total < 40)
+    #expect(abs(rising.total - 65) < 1 && abs(falling.total - 55) < 1)
+    let steady = try #require(forecast(track { _ in 2 })), late = try #require(forecast(track { $0 < 6 * 24 ? 2 : 0 }))
+    #expect(late.total < steady.total - 2)
+    #expect(forecast(track { $0 < 7 * 24 ? 2 : 50 }) == steady)  // more than a week ago
 }
 
 @Test func aNewReleaseFades() throws {
@@ -48,6 +52,9 @@ private func forecast(_ track: Track, pattern: [Double] = flat, looked: Int = 60
     let early = try #require(forecast(track(age: 0.25, downloads: 30) { _ in 5 }, looked: 6))
     let settled = try #require(forecast(track { _ in 5 }))
     #expect(early.early && !settled.early)
+    // Less than a week to go on: known since then, or not out for longer.
+    #expect(try #require(forecast(track(tracked: 6.9) { _ in 5 })).early && #require(forecast(track(age: 3) { _ in 5 })).early)
+    #expect(try !#require(forecast(track(tracked: 7) { _ in 5 })).early)
     #expect(early.deviation / early.total > settled.deviation / settled.total)
     #expect(outlook(track(age: 0.05) { _ in 5 }, pattern: flat, looked: 1, now: now, calendar: utc) == .tooLittle)
 }
@@ -84,26 +91,49 @@ private func forecast(_ track: Track, pattern: [Double] = flat, looked: Int = 60
 /// 8 times out of 10, says Forecast's note. Made up releases, each with its own trend, steady or in bursts, whose next
 /// day is known.
 @Test func theRangeHoldsAboutEightInTen() throws {
-    var dice = Dice(state: 42), inside = 0, all = 0
-    for rate in [0.3, 1, 4, 15] {
-        for (age, fades) in [(60.0, 0.85...1.1), (5.0, 0.55...1.05), (2.5, 0.4...1.0)] {
-            for bursts in [false, true] {
-                for _ in 0..<40 {
-                    let fade = Double.random(in: fades, using: &dice)
-                    func hour(_ ago: Double) -> Int {
-                        let mean = rate * pow(fade, -ago / 24)
-                        return bursts ? (Double.random(in: 0..<1, using: &dice) < 0.25 ? dice.poisson(mean * 4) : 0) : dice.poisson(min(mean, 200))
-                    }
-                    guard let forecast = forecast(track(age: age) { hour(Double($0)) }) else { continue }
-                    let real = Double((0..<24).reduce(0) { $0 + hour(-Double($1) - 1) })
-                    all += 1
-                    if real >= forecast.low[23].rounded(.down), real <= forecast.high[23].rounded(.up) { inside += 1 }
+    /// How many times it did, of `all`, for a rate by days from now.
+    func share(age: Double = 60, tracked: Double = 30, bursts: Bool = false, _ shape: (inout Dice) -> (Double) -> Double) -> Double {
+        var dice = Dice(state: 42), inside = 0, all = 0
+        for rate in [0.3, 1, 4, 15] {
+            for _ in 0..<100 {
+                let shape = shape(&dice)
+                func hour(_ ago: Double) -> Int {
+                    let mean = min(rate * shape(-ago / 24), 200)
+                    return bursts ? (Double.random(in: 0..<1, using: &dice) < 0.25 ? dice.poisson(mean * 4) : 0) : dice.poisson(mean)
                 }
+                guard let forecast = forecast(track(age: age, tracked: tracked) { hour(Double($0)) }) else { continue }
+                let real = Double((0..<24).reduce(0) { $0 + hour(-Double($1) - 1) })
+                all += 1
+                if real >= forecast.low[23].rounded(.down), real <= forecast.high[23].rounded(.up) { inside += 1 }
             }
         }
+        return Double(inside) / Double(all)
     }
-    let share = Double(inside) / Double(all)
-    #expect(all > 800 && share > 0.78 && share < 0.92, "\(share) of \(all)")
+    func fading(_ fades: ClosedRange<Double>) -> (inout Dice) -> (Double) -> Double {
+        { dice in
+            let fade = Double.random(in: fades, using: &dice)
+            return { pow(fade, $0) }
+        }
+    }
+    let shares = [
+        share { _ in { _ in 1 } }, share(bursts: true) { _ in { _ in 1 } }, share(tracked: 2) { _ in { _ in 1 } },
+        share(fading(0.85...1.1)), share(age: 5, fading(0.55...1.05)), share(age: 2.5, fading(0.4...1)), share(age: 2.5, bursts: true, fading(0.4...1)),
+        // A spike in the week, one that took off, and quieter weekends.
+        share { dice in
+            let at = Double.random(in: -7 ... -0.1, using: &dice), size = Double.random(in: 3...12, using: &dice)
+            return { $0 < at ? 1 : 1 + size * exp(at - $0) }
+        },
+        share { dice in
+            let at = Double.random(in: -6 ... -0.5, using: &dice), size = Double.random(in: 2...6, using: &dice)
+            return { $0 < at ? 1 : size }
+        },
+        share { dice in
+            let day = Double.random(in: 0..<7, using: &dice), weekend = Double.random(in: 0.35...0.7, using: &dice)
+            return { (day + $0 + 70).truncatingRemainder(dividingBy: 7) < 5 ? 1.15 : weekend }
+        },
+    ]
+    let average = shares.reduce(0, +) / Double(shares.count)
+    #expect(average > 0.78 && average < 0.87 && shares.allSatisfy { $0 > 0.68 }, "\(shares)")
 }
 
 @MainActor @Test func theStoreKeepsWhatAForecastNeeds() throws {
@@ -126,4 +156,28 @@ private func forecast(_ track: Track, pattern: [Double] = flat, looked: Int = 60
     #expect(found.tracks[1].steps.map(\.downloads) == [5])  // the two looks in one hour
     #expect(found.tracks[1].steps[0].since == start && found.tracks[1].steps[0].at == start + 1.2 * 3600)
     #expect(try store.tracks(of: "other/app") == nil)
+    // Hours with a refresh, of today and the six days before.
+    try look(6 * 24, release(1, "v1", asset(1, "App.dmg", 104), asset(2, "App.zip", 11)))
+    #expect(try store.tracks(of: "z/app", calendar: utc)?.looked == 4)
+    try look(7 * 24, release(1, "v1", asset(1, "App.dmg", 104), asset(2, "App.zip", 11)))
+    #expect(try store.tracks(of: "z/app", calendar: utc)?.looked == 2)
+}
+
+@MainActor @Test func aForecastLeadsWithTheNewDownloads() throws {
+    english()
+    func version(_ tag: String, _ downloads: Int, _ low: Double, _ expected: Double, _ high: Double) -> ForecastView.Version {
+        let all = { [Double](repeating: $0, count: 24) }
+        return .init(
+            track: Track(tag: tag, published: nil, tracked: now, downloads: downloads, steps: []),
+            outlook: .forecast(Forecast(expected: all(expected), low: all(low), high: all(high), deviation: 1, early: false)))
+    }
+    let view = ForecastView(settings: SettingsModel(app: appWithHistory()))
+    let little = ForecastView.Version(track: Track(tag: "v0", published: nil, tracked: now, downloads: 9, steps: []), outlook: .tooLittle)
+    let ranked = view.ranked([version("v1", 350, 1, 5.2, 11.4), little, version("v2", 214, 42.9, 58.8, 75.1)])
+    #expect(ranked.map(\.id) == ["v2", "v1"])
+    #expect(ranked[0].words == ("+59", "(42 to 76)", "214 now, about 273 then"))
+    // The note explains the range, so without one there's none.
+    #expect(view.note(ranked, now)?.contains("last 7 days") == true && view.note(ranked, now)?.contains("shaded range") == true)
+    #expect(view.note([], now) == nil)
+    #expect(Set(ForecastChart(versions: ranked, now: now).hours) == ["24 h ago", "Now", "In 24 h"])
 }

@@ -12,7 +12,7 @@ import Testing
 
 private func v1(_ dmg: Int, _ zip: Int = 0) -> GitHubRelease { release(1, "v1", asset(1, "App-1.dmg", dmg), asset(2, "App-1.zip", zip)) }
 
-private func english() { UserDefaults.standard.setVolatileDomain(["language": "en"], forName: UserDefaults.argumentDomain) }
+func english() { UserDefaults.standard.setVolatileDomain(["language": "en"], forName: UserDefaults.argumentDomain) }
 
 @MainActor @Test func aMilestoneIsAnnouncedOnce() throws {
     english()

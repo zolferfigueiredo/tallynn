@@ -224,8 +224,12 @@ struct HistoryRow: View {
     var chart: some View {
         let year = period == .year, days = period == .week || period == .month
         let unit: Calendar.Component = year ? .month : days ? .day : .weekOfYear
-        let numbered = period == .week
+        let numbered = period == .week, empty = points.allSatisfy { $0.downloads == 0 }
         return Chart {
+            if empty, let first = points.first {
+                // Without any height, zeros would be drawn halfway up.
+                PointMark(x: .value(tr("date"), first.date, unit: unit, calendar: .days), y: .value(tr("downloads"), 1)).opacity(0).accessibilityHidden(true)
+            }
             ForEach(points, id: \.date) { point in
                 if point.state == .unknown {
                     RectangleMark(x: .value(tr("date"), point.date, unit: unit, calendar: .days))
@@ -267,7 +271,7 @@ struct HistoryRow: View {
         }
         .chartYScale(range: .plotDimension(startPadding: 0, endPadding: numbered ? 14 : 0))  // room for the numbers
         .chartYAxis {
-            if !numbered { AxisMarks(values: .automatic(desiredCount: 3)) }
+            if empty, !numbered { AxisMarks(values: [0]) } else if !numbered { AxisMarks(values: .automatic(desiredCount: 3)) }
         }
         .frame(height: series == nil ? 70 : 100)
     }

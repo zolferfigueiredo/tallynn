@@ -433,7 +433,7 @@ nonisolated final class Store: @unchecked Sendable {
     }
 
     /// A project's releases, newest first, with their rises of the last weeks, as of the last look at it, and how many
-    /// hours had a look that day and the two before.
+    /// hours had a look that day and the six before.
     func tracks(of project: String, calendar: Calendar = .days) throws -> (tracks: [Track], looked: Int, now: Date)? {
         guard let (id, seen) = try rows("SELECT id, seen FROM project WHERE name = ?", project, read: { ($0.int(0), $0.date(1)) }).first, let seen
         else { return nil }
@@ -448,7 +448,7 @@ nonisolated final class Store: @unchecked Sendable {
             WHERE project = ? AND gone IS NULL GROUP BY release.id ORDER BY published DESC
             """, id
         ) { Track(tag: $0.text(1), published: $0.date(2), tracked: $0.date(3) ?? seen, downloads: $0.int(4), steps: steps[$0.int(0)] ?? []) }
-        let looks = try rows("SELECT hours FROM look WHERE project = ? AND day >= ?", id, day(seen - 2 * 86400, calendar: calendar)) { $0.int(0).nonzeroBitCount }
+        let looks = try rows("SELECT hours FROM look WHERE project = ? AND day >= ?", id, day(seen - 6 * 86400, calendar: calendar)) { $0.int(0).nonzeroBitCount }
         return (tracks, looks.reduce(0, +), seen)
     }
 

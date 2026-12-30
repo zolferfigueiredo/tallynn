@@ -24,7 +24,7 @@ nonisolated struct Forecast: Equatable {
     /// About 8 times out of 10 the real number is in between.
     let low: [Double], high: [Double]
     let deviation: Double
-    /// Out for less than a day, so a rougher one.
+    /// From less than 7 days, so a rougher one.
     let early: Bool
 
     var total: Double { expected.last ?? 0 }
@@ -57,12 +57,12 @@ nonisolated func dailyPattern(_ tracks: [Track], now: Date, calendar: Calendar =
     return hours.indices.map { ((hours[($0 + 23) % 24] + hours[$0] + hours[($0 + 1) % 24]) / 3 + mean) / (2 * mean) }
 }
 
-/// A release's next 24 hours: its recent rate, where a day ago weighs half as much as now, spread by the project's
-/// daily pattern, and fading as downloads do after a release comes out. `looked` is how many hours of the last days had
-/// a refresh.
+/// A release's next 24 hours from its last 7 days, or as many as it is known: half the last day's rate and half the
+/// whole time's, spread by the project's daily pattern, and fading as downloads usually do at its age. `looked` is how
+/// many hours of those days had a refresh.
 nonisolated func outlook(_ track: Track, pattern: [Double], looked: Int, now: Date, calendar: Calendar = .days) -> Outlook {
-    let hours = min(now.timeIntervalSince(track.tracked) / 3600, 14 * 24)
-    var recent = [Double](repeating: 0, count: 14 * 24)  // downloads by hours ago
+    let hours = min(now.timeIntervalSince(track.tracked) / 3600, 7 * 24)
+    var recent = [Double](repeating: 0, count: 7 * 24)  // downloads by hours ago
     for step in track.steps where step.at <= now + 60 {
         let from = now.timeIntervalSince(step.at) / 3600, to = max(from + 1 / 60, now.timeIntervalSince(max(step.since, track.tracked)) / 3600)
         for hour in Int(max(0, from))..<max(Int(max(0, from)), min(recent.count, Int(to.rounded(.up)))) {
@@ -70,9 +70,8 @@ nonisolated func outlook(_ track: Track, pattern: [Double], looked: Int, now: Da
         }
     }
     let age = track.published.map { now.timeIntervalSince($0) / 86400 } ?? .infinity
-    let early = age < 1 && hours < 24
-    let week = recent.prefix(7 * 24).reduce(0, +)
-    if early {
+    let justOut = age < 1 && hours < 24, week = recent.reduce(0, +)
+    if justOut {
         guard hours >= 3, week >= 3 else { return .tooLittle }
     } else {
         guard hours >= 24 else { return .tooLittle }
@@ -81,41 +80,38 @@ nonisolated func outlook(_ track: Track, pattern: [Double], looked: Int, now: Da
     }
 
     func usual(_ hoursFromNow: Double) -> Double { pattern[calendar.component(.hour, from: now + hoursFromNow * 3600)] }
-    var seen = 0.0, exposure = 0.0, lag = 0.0
-    for hour in 0..<min(recent.count, Int(hours.rounded(.up))) {
-        let weight = pow(0.5, Double(hour) / 24)
-        let part = weight * min(1, hours - Double(hour)) * usual(-Double(hour) - 0.5)
-        seen += weight * recent[hour]
-        exposure += part
-        lag += part * Double(hour) / 24
+    let fade = age < 3 ? 0.7 : age < 7 ? 0.85 : age < 30 ? 0.95 : 1  // how much of a day's rate is usually left the next
+    /// Downloads an hour, as of now.
+    func rate(_ latest: Int) -> Double {
+        var exposure = 0.0
+        for hour in 0..<min(latest, Int(hours.rounded(.up))) {
+            exposure += min(1, hours - Double(hour)) * usual(-Double(hour) - 0.5) * pow(fade, -(Double(hour) + 0.5) / 24)
+        }
+        return recent.prefix(latest).reduce(0, +) / exposure
     }
+    let lastDay = rate(24), all = rate(7 * 24), rate = (lastDay + all) / 2
+
     // Downloads come in bursts: how much more the 6-hour sums vary than chance alone would make them, starting from 1.5
     // while there are few.
-    let blocks = stride(from: 0, to: Int(min(hours, 7 * 24)) / 6 * 6, by: 6).map { recent[$0..<$0 + 6].reduce(0, +) }
+    let blocks = stride(from: 0, to: Int(hours) / 6 * 6, by: 6).map { recent[$0..<$0 + 6].reduce(0, +) }
     let mean = max(blocks.reduce(0, +), 0.5) / Double(max(1, blocks.count))
     let bursts = max(1, (blocks.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / mean + 1.5 * 4) / Double(blocks.count + 3))
-
-    // How much of a day's rate is left the next day: what is usual at its age, moved by what the last two days say as
-    // far as their downloads are enough to tell a trend from chance.
-    let usualFade = age < 3 ? 0.7 : age < 7 ? 0.85 : age < 30 ? 0.95 : 1, doubt = age < 7 ? 0.05 : 0.0225
-    let today = recent.prefix(24).reduce(0, +) + 0.5, yesterday = recent[24..<48].reduce(0, +) + 0.5
-    let trust = hours >= 48 ? doubt / (doubt + bursts * (1 / today + 1 / yesterday)) : 0
-    let fade = min(1.2, max(0.4, usualFade * pow(today / yesterday / usualFade, trust)))
-    let rate = seen / exposure * pow(fade, lag / exposure)
+    // How unsure the rate is: more with few downloads, when the last day was unlike the others, and while it fades fast.
+    let apart = (lastDay - all) / (2 * rate)
+    let unsure = bursts / (recent.prefix(24).reduce(0, +) + week + 1) + apart * apart + (age < 7 ? 0.1 : 0.05)
 
     var expected: [Double] = [], deviations: [Double] = [], sum = 0.0
     for hour in 0..<24 {
         let ahead = Double(hour) + 0.5
         sum += rate * pow(fade, ahead / 24) * usual(ahead)
         expected.append(sum)
-        let days = lag / exposure + ahead / 48
-        let unsure = bursts / (2 * seen + 1) + days * days * doubt * (1 - trust)
-        deviations.append((bursts * sum + sum * sum * unsure).squareRoot() * (early ? 1.6 : 1))
+        // 0.75 makes the range hold 8 times out of 10 in made up releases of many kinds.
+        deviations.append((bursts * sum + sum * sum * unsure).squareRoot() * 0.75 * (justOut ? 1.6 : 1))
     }
     return .forecast(
         Forecast(
-            expected: expected, low: zip(expected, deviations).map { max(0, $0 - 1.1 * $1) },
-            high: zip(expected, deviations).map { $0 + 1.1 * $1 }, deviation: deviations[23], early: early))
+            expected: expected, low: zip(expected, deviations).map { max(0, $0 - 1.25 * $1) },
+            high: zip(expected, deviations).map { $0 + 1.25 * $1 }, deviation: deviations[23], early: hours < 7 * 24))
 }
 
 /// The version expected to get the most downloads, or two that could: clear when it leads 8 times out of 10. nil when
@@ -139,6 +135,15 @@ struct ForecastView: View {
         var color = SeriesColor.other
         var id: String { track.tag }
         var forecast: Forecast? { if case .forecast(let forecast) = outlook { forecast } else { nil } }
+
+        /// "+59", its new downloads in the next 24 hours, "(42 to 76)", and "214 now, about 273 then".
+        var words: (gain: String, range: String, counts: String) {
+            let gain = Int((forecast?.total ?? 0).rounded()), low = Int(forecast?.low.last ?? 0), high = Int((forecast?.high.last ?? 0).rounded(.up))
+            return (
+                "+\(gain.formatted())", "(\(tr("forecast_range", ["from": low.formatted(), "to": high.formatted()])))",
+                tr("forecast_then", ["now": track.downloads.formatted(), "then": (track.downloads + gain).formatted()])
+            )
+        }
     }
 
     var body: some View {
@@ -146,7 +151,7 @@ struct ForecastView: View {
         let _ = settings.language
         let _ = settings.refreshes
         let (versions, now) = load()
-        let forecasts = versions.filter { $0.forecast != nil }.sorted { ($0.forecast?.total ?? 0) > ($1.forecast?.total ?? 0) }
+        let forecasts = ranked(versions)
         Form {
             Section {
                 if settings.project != nil { ProjectPicker(settings: settings) }
@@ -160,21 +165,31 @@ struct ForecastView: View {
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
                         if versions.count > 1 { headline(forecasts) }
-                        ForecastChart(versions: forecasts, now: now).padding(.top, 18)  // its labels stand above it
+                        ForecastChart(versions: forecasts, now: now)
                     }
                     .padding(.vertical, 4)
                     ForEach(forecasts) { row($0) }
                 }
                 let quiet = versions.filter { $0.outlook == .quiet }.map(\.track.tag), little = versions.filter { $0.outlook == .tooLittle }.map(\.track.tag)
                 if !forecasts.isEmpty, !little.isEmpty { others(tr("forecast_little"), little) }
-                if !quiet.isEmpty { others(tr("forecast_quiet"), quiet) }
+                if !quiet.isEmpty, quiet.count < versions.count { others(tr("forecast_quiet"), quiet) }
             } footer: {
-                Text(tr("forecast_note", ["time": now.formatted(date: .abbreviated, time: .shortened)])).foregroundStyle(.secondary)
+                if let note = note(forecasts, now) { Text(note).foregroundStyle(.secondary) }
             }
         }
         .formStyle(.grouped)
         .frame(width: settingsWidth)
         .frame(maxHeight: 640)
+    }
+
+    /// The ones with an estimate, the one expected to get the most new downloads first.
+    func ranked(_ versions: [Version]) -> [Version] {
+        versions.filter { $0.forecast != nil }.sorted { ($0.forecast?.total ?? 0) > ($1.forecast?.total ?? 0) }
+    }
+
+    /// What the chart's shaded range is, when there is one.
+    func note(_ forecasts: [Version], _ now: Date) -> String? {
+        forecasts.isEmpty ? nil : tr("forecast_note", ["time": now.formatted(date: .abbreviated, time: .shortened)])
     }
 
     /// The versions, newest first, as of the last look at the project.
@@ -186,7 +201,7 @@ struct ForecastView: View {
         var versions = found.tracks.map { Version(track: $0, outlook: outlook($0, pattern: pattern, looked: found.looked, now: found.now)) }
         // The colors go to the ones expected to get the most, but in the order of the versions, so they don't swap as
         // the estimates move.
-        let top = Set(versions.filter { $0.forecast != nil }.sorted { ($0.forecast?.total ?? 0) > ($1.forecast?.total ?? 0) }.prefix(SeriesColor.all.count).map(\.id))
+        let top = Set(ranked(versions).prefix(SeriesColor.all.count).map(\.id))
         var colors = SeriesColor.all.makeIterator()
         for index in versions.indices where top.contains(versions[index].id) { versions[index].color = colors.next() ?? SeriesColor.other }
         return (versions, found.now)
@@ -201,23 +216,21 @@ struct ForecastView: View {
     }
 
     func row(_ version: Version) -> some View {
-        let forecast = version.forecast, count = version.track.downloads
-        let range = tr(
-            "forecast_range",
-            [
-                "from": (count + Int(forecast?.low.last ?? 0)).formatted(),
-                "to": (count + Int((forecast?.high.last ?? 0).rounded(.up))).formatted(),
-            ])
+        let words = version.words
         return HStack(spacing: 8) {
             RoundedRectangle(cornerRadius: 2).fill(version.color).frame(width: 10, height: 10)
             VStack(alignment: .leading, spacing: 0) {
                 Text(version.track.tag).lineLimit(1).truncationMode(.middle)
-                Text(tr("forecast_now", ["n": count.formatted()])).font(.caption).foregroundStyle(.secondary)
+                Text(words.counts).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 0) {
-                Text(tr("forecast_about", ["n": (count + Int((forecast?.total ?? 0).rounded())).formatted()])).font(.headline).monospacedDigit()
-                Text(forecast?.early == true ? "\(tr("forecast_early")) · \(range)" : range).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(words.gain).font(.headline)
+                    Text(words.range).foregroundStyle(.secondary)
+                }
+                .monospacedDigit()
+                Text(tr(version.forecast?.early == true ? "forecast_early" : "estimate")).font(.caption).foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
@@ -271,21 +284,25 @@ struct ForecastChart: View {
             RuleMark(x: .value(tr("date"), now))
                 .foregroundStyle(Color.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1))
-                .annotation(position: .topLeading, spacing: 2) { Text(tr("recorded")).font(.caption).foregroundStyle(.secondary).padding(.trailing, 6) }
-                .annotation(position: .topTrailing, spacing: 2) { Text(tr("estimate")).font(.caption).foregroundStyle(.secondary).padding(.leading, 6) }
+                .annotation(position: .topLeading, spacing: 7) { Text(tr("recorded")).font(.caption).foregroundStyle(.secondary).padding(.trailing, 6) }
+                .annotation(position: .topTrailing, spacing: 7) { Text(tr("estimate")).font(.caption).foregroundStyle(.secondary).padding(.leading, 6) }
         }
         .chartXScale(domain: now - 86400...now + 86400)
         .chartXAxis {
-            AxisMarks(values: [-24, -12, 0, 12, 24].map { now + $0 * 3600 }) { value in
+            AxisMarks(values: [-12, 12].map { now + $0 * 3600 }) { _ in AxisGridLine() }
+            AxisMarks(values: [-24, 0, 24].map { now + $0 * 3600 }) { value in
                 AxisGridLine()
-                AxisValueLabel(
-                    format: .dateTime.hour().minute(), anchor: value.index == 0 ? .topLeading : value.index == 4 ? .topTrailing : .top)
+                AxisValueLabel(centered: false, anchor: [.topLeading, .top, .topTrailing][value.index], horizontalSpacing: 0) { Text(hours[value.index]) }
             }
         }
         .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
+        .chartYAxisLabel(tr("new_downloads"), spacing: 7)
         .frame(height: 190)
         .accessibilityLabel(tr("forecast"))
     }
+
+    /// The two ends of the axis and its middle: a clock would show the same time on all three.
+    var hours: [String] { [tr("hours_ago"), tr("now"), tr("hours_ahead")] }
 
     /// Its downloads since 24 hours ago, at each look that found some.
     func recorded(_ track: Track) -> [(date: Date, downloads: Double)] {

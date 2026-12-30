@@ -222,9 +222,14 @@ extension URL {
             try picture(HistoryView(settings: settings, period: period, back: back), "\(prefix)history-\(name)-\(mode)")
         }
         if !separate {
-            settings.exporting = true
-            try picture(HistoryView(settings: settings), "\(prefix)exporting")
+            let counts = app.defaults.object(forKey: "counts")
+            app.defaults.set(["harbor": 1], forKey: "counts")  // short enough to show the button below
+            for exporting in [false, true] {
+                settings.exporting = exporting
+                try picture(HistoryView(settings: settings), "\(prefix)export-button-\(exporting ? "working" : "idle")")
+            }
             settings.exporting = false
+            app.defaults.set(counts, forKey: "counts")
         }
         settings.picked = "harbor"
         app.setGoals(AppDelegate.usualGoals + [250], of: "you/harbor")
@@ -233,6 +238,13 @@ extension URL {
                 settings.picked = project
                 try picture(ForecastView(settings: settings), "\(prefix)forecast-\(name)")
             }
+            let store = app.store
+            app.store = try Store(in: nil)
+            let quiet = Store.Found(project: "acme/anchor", releases: [release(1, "v4.0.0", asset(1, "anchor-4.0.0.pkg", 12))], previous: [])
+            for hour in (0..<60).reversed() { try app.store.record([quiet], last: nil, at: .now - Double(hour) * 3600) }
+            settings.picked = "acme/anchor"
+            try picture(ForecastView(settings: settings), "\(prefix)forecast-quiet")
+            app.store = store
             settings.picked = "harbor"
         }
         if !separate { try picture(ExportOptionsView(options: ExportOptions(app: app)).frame(width: 440), "\(prefix)export-options") }
