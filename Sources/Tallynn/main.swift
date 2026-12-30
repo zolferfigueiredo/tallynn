@@ -51,6 +51,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var addedRepos: [String] {
         Set(defaults.stringArray(forKey: "addedRepos") ?? []).union(shownRepos.filter(isAdded)).sorted()
     }
+    /// The followed ones known to be private, so their lock shows before GitHub has answered, or when it doesn't.
+    var privateRepos: Set<String> {
+        get { Set(defaults.stringArray(forKey: "privateRepos") ?? []) }
+        set { defaults.set(newValue.sorted(), forKey: "privateRepos") }
+    }
     /// Something to count: a ticked repository of the user's while signed in, or an added public one.
     var counting: Bool { shownRepos.contains { token != nil || isAdded($0) } }
     /// Separate instead of Mix: each file on its own wherever a release or its history shows.
@@ -131,10 +136,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // Until GitHub has checked the CLI's login, a refresh would count the added repositories only, and the
             // user's own would drop out of the last counts.
             if counting, token != nil || signedOut {
-                let result = await fetchReleases(token: token, shown: shownRepos, limit: limit)
+                let (result, own) = await fetchReleases(token: token, shown: shownRepos, limit: limit)
                 // Signed in or out, another account signed in, or another number of releases picked while it asked:
                 // the answer is stale.
-                if token == self.token, limit == releaseLimit { apply(result) }
+                if token == self.token, limit == releaseLimit {
+                    if let own { rememberPrivate(own) }
+                    apply(result)
+                }
             }
             busy = false
             render()
@@ -165,6 +173,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if error == .signedOut { return disconnect(.signedOut) }
             problem = .failed
         }
+    }
+
+    func rememberPrivate(_ own: [Repo]) {
+        let shown = shownRepos
+        privateRepos = Set(own.filter { $0.private && shown.contains($0.name) }.map(\.name)).union(privateRepos.filter(isAdded))
     }
 
     func apply(_ result: Result<[String: [GitHubRelease]], Problem>) {

@@ -116,12 +116,17 @@ nonisolated let session: URLSession = {
 
 /// The shown repositories' releases: the user's own while signed in, and added ones. Any failure fails the whole
 /// refresh, so a repository that couldn't be read never looks like a drop; a shown one that was renamed or deleted
-/// just isn't listed any more.
-@concurrent nonisolated func fetchReleases(token: String?, shown: Set<String>, limit: Int) async -> Result<[String: [GitHubRelease]], Problem> {
+/// just isn't listed any more. With them, the user's own ones as listed on the way.
+@concurrent nonisolated func fetchReleases(
+    token: String?, shown: Set<String>, limit: Int
+) async -> (result: Result<[String: [GitHubRelease]], Problem>, own: [Repo]?) {
+    var own: [Repo]?
     do {
         var releases: [String: [GitHubRelease]] = [:]
         if let token {
-            for repo in try await fetchRepos(token: token) where shown.contains(repo.name) {
+            let listed = try await fetchRepos(token: token)
+            own = listed
+            for repo in listed where shown.contains(repo.name) {
                 releases[repo.name] = try await newestReleases(repo.fullName, limit: limit, token: token).map {
                     var release = $0
                     release.repoID = repo.id
@@ -136,9 +141,9 @@ nonisolated let session: URLSession = {
                 continue
             }
         }
-        return .success(releases)
+        return (.success(releases), own)
     } catch {
-        return .failure(error)
+        return (.failure(error), own)
     }
 }
 
