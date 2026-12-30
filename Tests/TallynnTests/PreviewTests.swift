@@ -75,7 +75,7 @@ struct Dice: RandomNumberGenerator {
                         assets: version.files.map { .init(id: $0.id, name: $0.name, downloadCount: $0.count, createdAt: version.born) })
                 }, previous: [])
         }
-        try app.store.record(found, last: last, at: look)
+        try app.store.record(found, last: last, at: look, goals: app.goals)
         last = look
     }
     let releases = Dictionary(grouping: versions, by: \.project).mapValues { versions in
@@ -112,9 +112,9 @@ extension URL {
     fileprivate func createDirectory() throws { try FileManager.default.createDirectory(at: self, withIntermediateDirectories: true) }
 }
 
-@MainActor private func picture(_ view: some View, _ name: String) throws {
+@MainActor private func render(_ view: some View, _ name: String) throws {
     for dark in [false, true] {
-        try picture(NSHostingView(rootView: view.background(Color(nsColor: .windowBackgroundColor))), name, dark: dark)
+        try picture(NSHostingView(rootView: view.background(Color(nsColor: .windowBackgroundColor)).environment(\.controlActiveState, .key)), name, dark: dark)
     }
 }
 
@@ -125,6 +125,11 @@ extension URL {
     UserDefaults.standard.setVolatileDomain(["language": language], forName: UserDefaults.argumentDomain)
     let app = try sampleApp()
     let settings = SettingsModel(app: app)
+    settings.notifications = true
+    let only = ProcessInfo.processInfo.environment["TALLYNN_ONLY"]
+    func picture(_ view: some View, _ name: String) throws {
+        if only.map(name.contains) != false { try render(view, name) }
+    }
     let prefix = language == "en" ? "" : "\(language)-"
     for separate in [false, true] {
         settings.separateFiles = separate
@@ -133,6 +138,9 @@ extension URL {
         for (period, back, name) in [(Period.week, 0, "week-this"), (.week, 1, "week-last"), (.month, 0, "30-days"), (.weeks, 0, "weeks-first"), (.year, 0, "12-months-first")] {
             try picture(HistoryView(settings: settings, period: period, back: back), "\(prefix)history-\(name)-\(mode)")
         }
+        settings.picked = "harbor"
+        app.setGoals(AppDelegate.usualGoals + [250], of: "you/harbor")
+        try picture(MilestonesView(settings: settings), "\(prefix)milestones-\(mode)")
         let recorded = try app.store.recordedDays(of: "you/harbor").union(app.store.recordedDays(of: "you/lantern"))
         for (period, name) in [(Period.week, "week-first-ever"), (.weeks, "weeks-last"), (.year, "12-months-last")] {
             let back = try #require(period.pages(recorded: recorded, until: .now).last)

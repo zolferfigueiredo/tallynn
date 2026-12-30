@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Where the history file is.
     let folder: URL
     lazy var store = openStore()
+    var post = notify
     var historyFailed = false  // the last refresh couldn't be written to it
     var problem: Problem?
     var busy = false
@@ -176,12 +177,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let releases = keepingLast(fetched.mapValues(releaseDownloads), previous: self.releases)
             let fresh = repoCounts(releases)
             let found = changes(previous: shownReleases, fresh: releases, since: lastRefresh)
-            recordHistory(fetched)  // before the last counts are replaced, which it compares with
+            let reached = recordHistory(fetched)  // before the last counts are replaced, which it compares with
             defaults.set(fresh, forKey: "counts")
             defaults.set(try? JSONEncoder().encode(releases), forKey: "releases")
             defaults.set(Date.now, forKey: "lastRefresh")
             if token != nil { problem = nil }  // signed out, the menu keeps offering to sign in
-            if !found.isEmpty { notify(found) }
+            let news = [milestoneBody(reached), notificationBody(found)].filter { !$0.isEmpty }
+            if !news.isEmpty { post(news.joined(separator: "\n")) }
             log.notice("counts: \(fresh.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "), privacy: .public), total \(total(releases)), changes \(found.count)")
         case .failure(.signedOut):
             log.notice("GitHub no longer accepts the GitHub CLI's token")

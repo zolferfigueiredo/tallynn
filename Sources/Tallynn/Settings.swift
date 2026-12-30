@@ -1,13 +1,18 @@
 import AppKit
 import SwiftUI
 
-/// One window with General (Language, Refresh rate, Total, signing in, repositories), History and About tabs, in the
-/// toolbar like System Settings.
+/// One window with General (Language, Refresh rate, Total, signing in, repositories), History, Milestones and About
+/// tabs, in the toolbar like System Settings.
 var settingsWindow: NSWindow?
 
-enum SettingsTab: Int { case general, history, about }
+enum SettingsTab: Int, CaseIterable {
+    case general, history, milestones, about
 
-/// Both tabs' width, so switching tabs only changes the height.
+    var key: String { ["general", "history", "milestones", "about_tab"][rawValue] }
+    var symbol: String { ["gearshape", "chart.bar.xaxis", "flag", "info.circle"][rawValue] }
+}
+
+/// Every tab's width, so switching tabs only changes the height.
 let settingsWidth: CGFloat = 480
 
 extension AppDelegate {
@@ -24,19 +29,19 @@ extension AppDelegate {
         let settings = SettingsModel(app: self)
         let general = NSHostingController(rootView: SettingsView(settings: settings))
         general.sizingOptions = .preferredContentSize  // the window takes the page's size
-        general.title = tr("general")
         let history = NSHostingController(rootView: HistoryView(settings: settings))
         history.sizingOptions = .preferredContentSize
-        history.title = tr("history")
+        let milestones = NSHostingController(rootView: MilestonesView(settings: settings))
+        milestones.sizingOptions = .preferredContentSize
         let about = NSViewController()
         about.view = aboutPage()
-        about.title = tr("about_tab")
         about.preferredContentSize = NSSize(width: settingsWidth, height: about.view.fittingSize.height)
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
-        for (page, symbol) in [(general as NSViewController, "gearshape"), (history, "chart.bar.xaxis"), (about, "info.circle")] {
+        for (tab, page) in zip(SettingsTab.allCases, [general as NSViewController, history, milestones, about]) {
+            page.title = tr(tab.key)
             let item = NSTabViewItem(viewController: page)
-            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: page.title)
+            item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: page.title)
             tabs.addTabViewItem(item)
         }
         tabs.selectedTabViewItemIndex = tab.rawValue
@@ -57,9 +62,9 @@ extension AppDelegate {
     /// page is SwiftUI and follows on its own.
     func relabelSettings() {
         guard let window = settingsWindow, let tabs = window.contentViewController as? NSTabViewController else { return }
-        for (item, key) in zip(tabs.tabViewItems, ["general", "history", "about_tab"]) {
-            item.label = tr(key)
-            item.viewController?.title = tr(key)
+        for (item, tab) in zip(tabs.tabViewItems, SettingsTab.allCases) {
+            item.label = tr(tab.key)
+            item.viewController?.title = tr(tab.key)
         }
         let about = tabs.tabViewItems[SettingsTab.about.rawValue].viewController
         about?.view = aboutPage()
@@ -88,6 +93,7 @@ extension AppDelegate {
     var addingNow = false
     var language = Language.current
     var refreshes = 0  // read by what shows the history, to read it again
+    var picked: String?  // the project Milestones shows, once one is picked
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored var signingIn: Task<Void, Never>?
 
@@ -119,6 +125,11 @@ extension AppDelegate {
     }
 
     func historyChanged() { refreshes += 1 }
+
+    var countedRepos: [String] { (app.shownReleases ?? [:]).keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
+
+    /// The one picked, while it's still counted, else the first.
+    var project: String? { picked.flatMap { countedRepos.contains($0) ? $0 : nil } ?? countedRepos.first }
 
     func loadTotal() { (totalInMenuBar, totalInList) = app.places }
 

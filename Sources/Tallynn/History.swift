@@ -88,7 +88,7 @@ struct HistoryView: View {
         let _ = settings.refreshes
         let now = Date.now
         let store = settings.app.store
-        let repos = (settings.app.shownReleases?.keys).map { $0.sorted { $0.localizedStandardCompare($1) == .orderedAscending } } ?? []
+        let repos = settings.countedRepos
         let names = Dictionary(uniqueKeysWithValues: repos.map { ($0, settings.app.fullName($0)) })
         let recorded = names.mapValues { (try? store.recordedDays(of: $0)) ?? [] }
         let pages = period.pages(recorded: recorded.values.reduce(into: []) { $0.formUnion($1) }, until: now)
