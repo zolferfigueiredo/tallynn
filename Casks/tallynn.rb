@@ -1,7 +1,7 @@
 # Installs the DMG of release v<version>. CI keeps version equal to the app's, so a version bump bumps it too.
 # The app updates itself, so brew upgrade leaves it alone, and Gatekeeper checks its notarization.
 cask "tallynn" do
-  version "0.8.3"
+  version "0.9.0"
   sha256 :no_check
 
   url "https://github.com/zolferfigueiredo/tallynn/releases/download/v#{version}/Tallynn-#{version}.dmg"
@@ -17,6 +17,7 @@ cask "tallynn" do
   uninstall quit: "com.zolfer.tallynn"
 
   zap trash: [
+    "~/Library/Application Support/Tallynn",
     "~/Library/Caches/com.zolfer.tallynn",
     "~/Library/HTTPStorages/com.zolfer.tallynn",
     "~/Library/Preferences/com.zolfer.tallynn.plist",

@@ -1,0 +1,100 @@
+{
+  "version": "0.9.0",
+  "date": "2026-12-30",
+  "de": [
+    "Der Verlauf lässt sich jetzt blättern: diese Woche, letzte Woche und jede davor, dazu Seiten mit 12 Wochen und 12 Monaten, bis zu 5 Jahre zurück.",
+    "Neu im Tab „Allgemein“: Getrennt zeigt jede Datei eines Releases einzeln, im Menü und im Verlauf. Zusammen zählt sie wie bisher als eine Zahl.",
+    "Der neue Tab „Prognose“ schätzt, wie viele Downloads jede Version in den nächsten 24 Stunden bekommt und welche vorn liegt.",
+    "Der neue Tab „Meilensteine“ meldet, wenn ein Repository 100, 500, 1.000, 5.000 oder 10.000 Downloads erreicht, oder eine eigene Zahl.",
+    "Der Verlauf lässt sich als CSV oder JSON exportieren.",
+    "Abmelden, ein nicht gefundenes Repository oder ein gelöschtes Release verfälschen den Verlauf nicht mehr."
+  ],
+  "en": [
+    "History now has pages: this week, last week and every week before, plus 12 weeks or 12 months at a time, up to 5 years back.",
+    "New on the General tab: Separate shows each file of a release on its own, in the menu and in History. Mix adds them up, as before.",
+    "The new Forecast tab estimates how many downloads each version gets in the next 24 hours, and which gets the most.",
+    "The new Milestones tab tells you when a repository reaches 100, 500, 1,000, 5,000 or 10,000 downloads, or a number of your own.",
+    "The history can be exported as CSV or JSON.",
+    "Signing out, a repository that can't be found or a deleted release no longer spoils the history."
+  ],
+  "es": [
+    "El historial ahora tiene páginas: esta semana, la anterior y todas las de antes, además de 12 semanas o 12 meses cada vez, hasta 5 años atrás.",
+    "Nuevo en la pestaña General: Por separado muestra cada archivo de una versión, en el menú y en el historial. Juntos los suma, como hasta ahora.",
+    "La nueva pestaña Previsión estima cuántas descargas tendrá cada versión en las próximas 24 horas y cuál tendrá más.",
+    "La nueva pestaña Hitos te avisa cuando un repositorio llega a 100, 500, 1000, 5000 o 10 000 descargas, o a un número que tú elijas.",
+    "El historial se puede exportar como CSV o JSON.",
+    "Cerrar sesión, un repositorio que no se encuentra o una versión eliminada ya no estropean el historial."
+  ],
+  "fr": [
+    "L’historique a maintenant des pages : cette semaine, la semaine dernière et toutes les précédentes, ainsi que 12 semaines ou 12 mois à la fois, jusqu’à 5 ans en arrière.",
+    "Nouveau dans l’onglet Général : Séparés montre chaque fichier d’une version, dans le menu et l’historique. Ensemble les additionne, comme avant.",
+    "Le nouvel onglet Prévision estime les téléchargements de chaque version dans les 24 prochaines heures et celle qui en aura le plus.",
+    "Le nouvel onglet Paliers vous prévient quand un dépôt atteint 100, 500, 1 000, 5 000 ou 10 000 téléchargements, ou un nombre de votre choix.",
+    "L’historique peut être exporté en CSV ou en JSON.",
+    "Une déconnexion, un dépôt introuvable ou une version supprimée ne faussent plus l’historique."
+  ],
+  "it": [
+    "La cronologia ora ha delle pagine: questa settimana, la scorsa e tutte le precedenti, oltre a 12 settimane o 12 mesi alla volta, fino a 5 anni indietro.",
+    "Novità nella scheda Generali: Separati mostra ogni file di una versione, nel menu e nella cronologia. Insieme li somma, come prima.",
+    "La nuova scheda Previsione stima quanti download avrà ogni versione nelle prossime 24 ore e quale ne avrà di più.",
+    "La nuova scheda Traguardi ti avvisa quando un repository raggiunge 100, 500, 1.000, 5.000 o 10.000 download, o un numero scelto da te.",
+    "La cronologia si può esportare in CSV o JSON.",
+    "Uscire dall’account, un repository non trovato o una versione eliminata non rovinano più la cronologia."
+  ],
+  "ja": [
+    "履歴をページごとに見られるようになりました。今週、先週、それ以前の各週に加え、12週間または12か月ずつ、最長5年前まで戻れます。",
+    "「一般」タブの新しい「分ける」は、リリースのファイルをメニューと履歴で1つずつ表示します。「まとめる」はこれまで通り合計します。",
+    "新しい「予測」タブは、今後24時間の各バージョンのダウンロード数と、最も多くなるバージョンを推定します。",
+    "新しい「節目」タブは、リポジトリが100、500、1,000、5,000、10,000ダウンロード、または自分で決めた数に届くと知らせます。",
+    "履歴をCSVまたはJSONで書き出せます。",
+    "サインアウト、見つからないリポジトリ、削除されたリリースで履歴が崩れなくなりました。"
+  ],
+  "ko": [
+    "기록을 페이지로 볼 수 있습니다. 이번 주, 지난주와 그 이전의 모든 주, 그리고 12주 또는 12개월씩 최대 5년 전까지 볼 수 있습니다.",
+    "일반 탭의 새 옵션 ‘나누기’는 릴리스의 파일을 메뉴와 기록에서 하나씩 보여 줍니다. ‘합치기’는 이전처럼 모두 더합니다.",
+    "새 예측 탭은 앞으로 24시간 동안 각 버전의 다운로드 수와 가장 많을 버전을 추정합니다.",
+    "새 이정표 탭은 저장소의 다운로드가 100, 500, 1,000, 5,000, 10,000회 또는 직접 정한 수에 이르면 알려 줍니다.",
+    "기록을 CSV 또는 JSON으로 내보낼 수 있습니다.",
+    "로그아웃하거나 저장소를 찾을 수 없거나 릴리스가 삭제되어도 더 이상 기록이 망가지지 않습니다."
+  ],
+  "pl": [
+    "Historia ma teraz strony: ten tydzień, poprzedni i wszystkie wcześniejsze, a także po 12 tygodni lub 12 miesięcy, do 5 lat wstecz.",
+    "Nowość na karcie Ogólne: Osobno pokazuje każdy plik wydania z osobna, w menu i w historii. Razem sumuje je jak dotąd.",
+    "Nowa karta Prognoza szacuje, ile pobrań dostanie każda wersja w ciągu najbliższych 24 godzin i która dostanie najwięcej.",
+    "Nowa karta Kamienie milowe powiadamia, gdy repozytorium osiągnie 100, 500, 1000, 5000 lub 10 000 pobrań albo wybraną przez Ciebie liczbę.",
+    "Historię można wyeksportować jako CSV lub JSON.",
+    "Wylogowanie, nieznalezione repozytorium ani usunięte wydanie nie psują już historii."
+  ],
+  "pt": [
+    "O histórico agora tem páginas: esta semana, a passada e todas as anteriores, além de 12 semanas ou 12 meses por vez, até 5 anos atrás.",
+    "Novo na aba Geral: Separados mostra cada arquivo de uma versão, no menu e no histórico. Juntos soma todos, como antes.",
+    "A nova aba Previsão estima quantos downloads cada versão terá nas próximas 24 horas e qual terá mais.",
+    "A nova aba Marcos avisa quando um repositório chega a 100, 500, 1.000, 5.000 ou 10.000 downloads, ou a um número escolhido por você.",
+    "O histórico pode ser exportado como CSV ou JSON.",
+    "Sair da conta, um repositório não encontrado ou uma versão excluída não estragam mais o histórico."
+  ],
+  "ru": [
+    "Историю теперь можно листать: эта неделя, прошлая и все предыдущие, а также по 12 недель или 12 месяцев, до 5 лет назад.",
+    "Новое на вкладке «Основные»: «Раздельно» показывает каждый файл релиза отдельно, в меню и в истории. «Вместе» складывает их, как раньше.",
+    "Новая вкладка «Прогноз» оценивает, сколько загрузок получит каждая версия в ближайшие 24 часа и какая получит больше всех.",
+    "Новая вкладка «Рубежи» сообщает, когда репозиторий достигает 100, 500, 1000, 5000 или 10 000 загрузок либо выбранного вами числа.",
+    "Историю можно экспортировать в CSV или JSON.",
+    "Выход из аккаунта, ненайденный репозиторий или удалённый релиз больше не портят историю."
+  ],
+  "uk": [
+    "Історію тепер можна гортати: цей тиждень, минулий і всі попередні, а також по 12 тижнів або 12 місяців, до 5 років тому.",
+    "Нове на вкладці «Загальні»: «Окремо» показує кожен файл релізу окремо, у меню та в історії. «Разом» додає їх, як і раніше.",
+    "Нова вкладка «Прогноз» оцінює, скільки завантажень отримає кожна версія в найближчі 24 години і яка отримає найбільше.",
+    "Нова вкладка «Рубежі» повідомляє, коли репозиторій досягає 100, 500, 1000, 5000 або 10 000 завантажень чи вибраного вами числа.",
+    "Історію можна експортувати в CSV або JSON.",
+    "Вихід з облікового запису, незнайдений репозиторій або видалений реліз більше не псують історію."
+  ],
+  "zh": [
+    "历史记录现在可以翻页：本周、上周以及之前的每一周，还可以每次查看 12 周或 12 个月，最早可追溯 5 年。",
+    "“通用”标签页新增选项：“分开”会在菜单和历史记录中逐个显示版本的文件，“合并”则像以前一样把它们相加。",
+    "新的“预测”标签页会估算每个版本在未来 24 小时内的下载量，以及哪个版本最多。",
+    "新的“里程碑”标签页会在仓库达到 100、500、1,000、5,000、10,000 次下载或您自定的数字时通知您。",
+    "历史记录可以导出为 CSV 或 JSON。",
+    "退出登录、找不到仓库或版本被删除不会再弄乱历史记录。"
+  ]
+}

@@ -430,7 +430,10 @@ extension AppDelegate {
     /// Returns the milestones to tell about, none while they can't be saved, as they would be told again.
     func recordHistory(_ fetched: [String: [GitHubRelease]], at now: Date = .now) -> [Milestone] {
         var reached: [Milestone] = []
-        if !store.saved { store = openStore() }
+        if !store.saved {
+            let again = openStore()
+            if again.saved { store = again }
+        }
         let previous = shownReleases
         do {
             reached = try store.record(

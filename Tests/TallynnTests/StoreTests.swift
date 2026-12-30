@@ -142,12 +142,28 @@ extension Store {
     #expect(app.historyFailed)
     #expect(app.counts == ["app": 104])
     #expect(try app.store.days(of: "z/app") == ["2026-12-20": 40, day(.now): 4])
+    app.apply(.success(["app": [release(1, "v1", asset(1, "App.dmg", 105))]]))
+    #expect(try app.store.days(of: "z/app") == ["2026-12-20": 40, day(.now): 5])
     #expect(try Data(contentsOf: file) == broken)
-    // Once the file can be written again, what was missed is in the next rise.
     try FileManager.default.removeItem(at: file)
     app.apply(.success(["app": [release(1, "v1", asset(1, "App.dmg", 106))]]))
     #expect(!app.historyFailed && app.store.saved)
     #expect(try app.store.days(of: "z/app")["2026-12-20"] == 40)
+}
+
+@MainActor @Test func whatAnUnavailableFileMissedIsInTheNextRise() throws {
+    let folder = temporaryFolder(), file = folder.appending(path: Store.file), aside = folder.appending(path: "aside")
+    let first = appWithHistory(folder: folder)
+    first.apply(.success(["app": [release(1, "v1", asset(1, "App.dmg", 102))]]))
+    try FileManager.default.moveItem(at: file, to: aside)
+    try Data("not a database".utf8).write(to: file)
+    let app = AppDelegate(defaults: first.defaults, folder: folder)
+    app.apply(.success(["app": [release(1, "v1", asset(1, "App.dmg", 104))]]))
+    #expect(app.historyFailed)
+    try FileManager.default.removeItem(at: file)
+    try FileManager.default.moveItem(at: aside, to: file)
+    app.apply(.success(["app": [release(1, "v1", asset(1, "App.dmg", 105))]]))
+    #expect(try !app.historyFailed && app.store.days(of: "z/app") == ["2026-12-20": 40, day(.now): 5])
 }
 
 @MainActor @Test func aFileOfANewerVersionIsLeftAlone() throws {
