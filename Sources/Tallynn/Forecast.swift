@@ -158,9 +158,9 @@ struct ForecastView: View {
                         Text(tr("forecast_little_text")).font(.callout).foregroundStyle(.secondary)
                     }
                 } else {
-                    VStack(alignment: .leading, spacing: 28) {  // the chart's labels stand above it
+                    VStack(alignment: .leading, spacing: 10) {
                         if versions.count > 1 { headline(forecasts) }
-                        ForecastChart(versions: forecasts, now: now)
+                        ForecastChart(versions: forecasts, now: now).padding(.top, 18)  // its labels stand above it
                     }
                     .padding(.vertical, 4)
                     ForEach(forecasts) { row($0) }

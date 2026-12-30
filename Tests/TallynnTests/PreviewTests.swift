@@ -201,10 +201,13 @@ extension URL {
             let toolbar = try #require(window.toolbar)
             print("TOOLBAR", language, tab, toolbar.items.count, toolbar.visibleItems?.count ?? -1, window.frame.size)
             for dark in [false, true] {
-                window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+                NSApplication.shared.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+                window.layoutIfNeeded()
+                RunLoop.main.run(until: .now + 0.2)
                 try save(#require(window.contentView?.superview), "\(prefix)settings-\(tab)", dark: dark)
             }
             window.contentViewController = nil
+            NSApplication.shared.appearance = nil
         }
     }
     for separate in [false, true] {
