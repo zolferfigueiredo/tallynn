@@ -18,16 +18,21 @@ nonisolated func latestVersion(from data: Data) -> String? {
 /// A version with a "-" is a beta of the version before it: 0.7.0-widgets-beta.1, then 0.7.0-widgets-beta.2, then 0.7.0.
 nonisolated func isBeta(_ version: String) -> Bool { version.contains("-") }
 
-/// A beta looks for newer betas too, unless About's "Check for beta releases" is off. A release never does.
-nonisolated var checksBetas: Bool {
-    isBeta(appVersion) && (UserDefaults.standard.object(forKey: "checkBetas") as? Bool ?? true)
+/// The first beta someone runs turns on About's "Check for beta releases". From then on every version has the switch and
+/// goes by it, a final one too. Whoever never ran a beta has no switch and is never offered one.
+nonisolated func rememberBeta(_ version: String = appVersion, in defaults: UserDefaults) {
+    if isBeta(version), !hasRunABeta(defaults) { defaults.set(true, forKey: "checkBetas") }
 }
 
+nonisolated func hasRunABeta(_ defaults: UserDefaults) -> Bool { defaults.object(forKey: "checkBetas") != nil }
+
 /// The version in the newest release's latest.json, and that file for its notes, or nil when GitHub can't be reached.
-/// Drafts and pre-releases never count as latest, so a beta that looks for betas reads the list of releases instead, to
-/// find the next beta as well as the release, then that release's own latest.json, whose notes include the betas'.
-@concurrent nonisolated func latestRelease() async -> (version: String, json: Data?)? {
-    if checksBetas {
+/// Drafts and pre-releases never count as latest, so with About's switch on the list of releases is read instead, to
+/// find the next beta as well as the next final version, then its own latest.json.
+@concurrent nonisolated func latestRelease(
+    betas: Bool = UserDefaults.standard.bool(forKey: "checkBetas"), fetch: @Sendable (URL) async -> Data? = fetch
+) async -> (version: String, json: Data?)? {
+    if betas {
         guard let list = await fetch(URL(string: "https://api.github.com/repos/zolferfigueiredo/tallynn/releases")!),
             let version = newestVersion(inReleases: list)
         else { return nil }
@@ -39,7 +44,7 @@ nonisolated var checksBetas: Bool {
     return (version, json)
 }
 
-@concurrent nonisolated private func fetch(_ url: URL) async -> Data? {
+@concurrent nonisolated func fetch(_ url: URL) async -> Data? {
     let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
     guard let (data, response) = try? await session.data(for: request),
         (response as? HTTPURLResponse)?.statusCode == 200

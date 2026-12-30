@@ -28,7 +28,7 @@ extension AppDelegate {
         let betaLabel = NSTextField(labelWithString: tr("check_betas"))
         let betaSwitch = NSSwitch()
         betaSwitch.controlSize = .mini
-        betaSwitch.state = defaults.object(forKey: "checkBetas") as? Bool ?? true ? .on : .off
+        betaSwitch.state = defaults.bool(forKey: "checkBetas") ? .on : .off
         betaSwitch.target = self
         betaSwitch.action = #selector(betasToggled(_:))
         let betas = NSStackView(views: [betaLabel, betaSwitch])
@@ -41,7 +41,7 @@ extension AppDelegate {
         site.contentTintColor = .linkColor
         let liked = NSTextField(labelWithString: tr("liked"))
         let coffee = NSButton(title: tr("coffee"), target: self, action: #selector(openCoffee))
-        let beta = isBeta(number)
+        let beta = hasRunABeta(defaults)
         let page = NSStackView(views: [logo, name, by, versionLine] + (beta ? [betas] : []) + [check, line, site, liked, coffee])
         page.orientation = .vertical
         page.spacing = 4

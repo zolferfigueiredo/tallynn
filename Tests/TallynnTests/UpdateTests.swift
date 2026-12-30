@@ -23,6 +23,48 @@ import Testing
     #expect(isBeta("0.7.0-widgets-beta.1") && !isBeta("0.7.0"))
 }
 
+/// What `version` is offered when GitHub has these two.
+@MainActor private func offer(to version: String, _ app: AppDelegate, final: String, beta: String) async -> String? {
+    let found = await latestRelease(betas: app.defaults.bool(forKey: "checkBetas")) { url in
+        Data((url.path.hasSuffix("/releases") ? #"[{"tag_name": "v\#(beta)"}, {"tag_name": "v\#(final)"}]"# : #"{"version": "\#(final)"}"#).utf8)
+    }
+    return found.flatMap { isNewer($0.version, than: version) ? $0.version : nil }
+}
+
+@MainActor private func betaSwitch(_ app: AppDelegate) -> NSSwitch? {
+    _ = NSApplication.shared  // the page shows the app's icon
+    func find(_ view: NSView) -> NSSwitch? { view as? NSSwitch ?? view.subviews.lazy.compactMap(find).first }
+    return find(app.aboutPage())
+}
+
+@MainActor @Test func theBetaSwitchStaysAfterTheFinalVersion() async {
+    let app = AppDelegate(defaults: temporaryDefaults(), folder: temporaryFolder())
+    rememberBeta("0.9.0-history-beta.1", in: app.defaults)
+    #expect(betaSwitch(app)?.state == .on)
+    #expect(await offer(to: "0.9.0-history-beta.1", app, final: "0.9.0", beta: "0.9.0-history-beta.2") == "0.9.0")
+    // The final version keeps it on, and is offered the next beta.
+    rememberBeta("0.9.0", in: app.defaults)
+    #expect(betaSwitch(app)?.state == .on)
+    #expect(await offer(to: "0.9.0", app, final: "0.9.0", beta: "1.0.0-badges-beta.1") == "1.0.0-badges-beta.1")
+    // Turned off, it stays off and in sight, in final versions and betas.
+    let off = betaSwitch(app)
+    off?.state = .off
+    off.map(app.betasToggled)
+    for version in ["0.9.0", "0.9.0-history-beta.1"] {
+        rememberBeta(version, in: app.defaults)
+        #expect(betaSwitch(app)?.state == .off)
+        #expect(await offer(to: version, app, final: "0.9.1", beta: "1.0.0-badges-beta.1") == "0.9.1")
+    }
+}
+
+@MainActor @Test func whoeverNeverRanABetaIsNeverOfferedOne() async {
+    let app = AppDelegate(defaults: temporaryDefaults(), folder: temporaryFolder())
+    rememberBeta("0.8.3", in: app.defaults)
+    #expect(betaSwitch(app) == nil)
+    #expect(await offer(to: "0.8.3", app, final: "0.8.3", beta: "0.9.0-history-beta.1") == nil)
+    #expect(await offer(to: "0.8.3", app, final: "0.9.0", beta: "1.0.0-badges-beta.1") == "0.9.0")
+}
+
 @Test func checkIsDueAfterItsInterval() {
     let now = Date(timeIntervalSince1970: 1_000_000)
     #expect(updateCheckIsDue(last: nil, every: 604800, now: now))

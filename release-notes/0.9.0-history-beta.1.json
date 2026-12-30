@@ -9,7 +9,8 @@
     "Der Verlauf lässt sich als CSV oder JSON exportieren.",
     "Abmelden, ein nicht gefundenes Repository oder ein gelöschtes Release verfälschen den Verlauf nicht mehr.",
     "Unter macOS 26 und neuer verwenden Menü und Fenster jetzt das aktuelle macOS-Design.",
-    "Datumsangaben erscheinen jetzt in der für Tallynn gewählten Sprache, im Format deiner Region."
+    "Datumsangaben erscheinen jetzt in der für Tallynn gewählten Sprache, im Format deiner Region.",
+    "Wer einmal eine Beta genutzt hat, behält „Nach Betaversionen suchen“ im Tab „Über“ in jeder späteren Version, so wie zuletzt eingestellt."
   ],
   "en": [
     "History now has pages: this week, last week and every week before, plus 12 weeks or 12 months at a time, up to 5 years back.",
@@ -19,7 +20,8 @@
     "The history can be exported as CSV or JSON.",
     "Signing out, a repository that can't be found or a deleted release no longer spoils the history.",
     "On macOS 26 and later, the menu and windows now use the current macOS look.",
-    "Dates are now written in the language picked for Tallynn, in your region's format."
+    "Dates are now written in the language picked for Tallynn, in your region's format.",
+    "Once you have run a beta, “Check for beta releases” stays on the About tab in every later version, the way you leave it."
   ],
   "es": [
     "El historial ahora tiene páginas: esta semana, la anterior y todas las de antes, además de 12 semanas o 12 meses cada vez, hasta 5 años atrás.",
@@ -29,7 +31,8 @@
     "El historial se puede exportar como CSV o JSON.",
     "Cerrar sesión, un repositorio que no se encuentra o una versión eliminada ya no estropean el historial.",
     "En macOS 26 y posteriores, el menú y las ventanas usan ahora el aspecto actual de macOS.",
-    "Las fechas aparecen ahora en el idioma elegido para Tallynn, con el formato de tu región."
+    "Las fechas aparecen ahora en el idioma elegido para Tallynn, con el formato de tu región.",
+    "Si has usado una beta, «Buscar versiones beta» se queda en la pestaña Acerca de en todas las versiones posteriores, tal como la dejes."
   ],
   "fr": [
     "L’historique a maintenant des pages : cette semaine, la semaine dernière et toutes les précédentes, ainsi que 12 semaines ou 12 mois à la fois, jusqu’à 5 ans en arrière.",
@@ -39,7 +42,8 @@
     "L’historique peut être exporté en CSV ou en JSON.",
     "Une déconnexion, un dépôt introuvable ou une version supprimée ne faussent plus l’historique.",
     "Sous macOS 26 et versions ultérieures, le menu et les fenêtres adoptent désormais l’apparence actuelle de macOS.",
-    "Les dates s’affichent désormais dans la langue choisie pour Tallynn, au format de votre région."
+    "Les dates s’affichent désormais dans la langue choisie pour Tallynn, au format de votre région.",
+    "Une fois que vous avez utilisé une bêta, « Rechercher les versions bêta » reste dans l’onglet À propos de toutes les versions suivantes, tel que vous l’avez réglé."
   ],
   "it": [
     "La cronologia ora ha delle pagine: questa settimana, la scorsa e tutte le precedenti, oltre a 12 settimane o 12 mesi alla volta, fino a 5 anni indietro.",
@@ -49,7 +53,8 @@
     "La cronologia si può esportare in CSV o JSON.",
     "Uscire dall’account, un repository non trovato o una versione eliminata non rovinano più la cronologia.",
     "Su macOS 26 e versioni successive, il menu e le finestre usano ora l’aspetto attuale di macOS.",
-    "Le date sono ora nella lingua scelta per Tallynn, nel formato della tua regione."
+    "Le date sono ora nella lingua scelta per Tallynn, nel formato della tua regione.",
+    "Dopo aver usato una beta, “Cerca versioni beta” resta nella scheda Info in tutte le versioni successive, come lo lasci tu."
   ],
   "ja": [
     "履歴をページごとに見られるようになりました。今週、先週、それ以前の各週に加え、12週間または12か月ずつ、最長5年前まで戻れます。",
@@ -59,7 +64,8 @@
     "履歴をCSVまたはJSONで書き出せます。",
     "サインアウト、見つからないリポジトリ、削除されたリリースで履歴が崩れなくなりました。",
     "macOS 26 以降では、メニューとウインドウが現在の macOS のデザインで表示されます。",
-    "日付が、Tallynn で選んだ言語と、お使いの地域の形式で表示されるようになりました。"
+    "日付が、Tallynn で選んだ言語と、お使いの地域の形式で表示されるようになりました。",
+    "一度ベータ版を使うと、「情報」タブの「ベータ版を確認」は以降のすべてのバージョンに残り、設定もそのまま引き継がれます。"
   ],
   "ko": [
     "기록을 페이지로 볼 수 있습니다. 이번 주, 지난주와 그 이전의 모든 주, 그리고 12주 또는 12개월씩 최대 5년 전까지 볼 수 있습니다.",
@@ -69,7 +75,8 @@
     "기록을 CSV 또는 JSON으로 내보낼 수 있습니다.",
     "로그아웃하거나 저장소를 찾을 수 없거나 릴리스가 삭제되어도 더 이상 기록이 망가지지 않습니다.",
     "macOS 26 이상에서는 메뉴와 창이 현재 macOS의 디자인으로 표시됩니다.",
-    "이제 날짜가 Tallynn에서 선택한 언어와 사용 중인 지역의 형식으로 표시됩니다."
+    "이제 날짜가 Tallynn에서 선택한 언어와 사용 중인 지역의 형식으로 표시됩니다.",
+    "베타 버전을 한 번이라도 사용하면 정보 탭의 ‘베타 버전 확인’이 이후 모든 버전에 남고, 설정도 그대로 유지됩니다."
   ],
   "pl": [
     "Historia ma teraz strony: ten tydzień, poprzedni i wszystkie wcześniejsze, a także po 12 tygodni lub 12 miesięcy, do 5 lat wstecz.",
@@ -79,7 +86,8 @@
     "Historię można wyeksportować jako CSV lub JSON.",
     "Wylogowanie, nieznalezione repozytorium ani usunięte wydanie nie psują już historii.",
     "W macOS 26 i nowszych menu i okna wyglądają teraz tak, jak obecny macOS.",
-    "Daty są teraz w języku wybranym dla Tallynn, w formacie Twojego regionu."
+    "Daty są teraz w języku wybranym dla Tallynn, w formacie Twojego regionu.",
+    "Po użyciu wersji beta przełącznik „Sprawdzaj wersje beta” pozostaje na karcie Informacje we wszystkich kolejnych wersjach, tak jak go ustawisz."
   ],
   "pt": [
     "O histórico agora tem páginas: esta semana, a passada e todas as anteriores, além de 12 semanas ou 12 meses por vez, até 5 anos atrás.",
@@ -89,7 +97,8 @@
     "O histórico pode ser exportado como CSV ou JSON.",
     "Sair da conta, um repositório não encontrado ou uma versão excluída não estragam mais o histórico.",
     "No macOS 26 e posteriores, o menu e as janelas agora usam o visual atual do macOS.",
-    "As datas agora aparecem no idioma escolhido para o Tallynn, no formato da sua região."
+    "As datas agora aparecem no idioma escolhido para o Tallynn, no formato da sua região.",
+    "Depois de usar uma versão beta, “Buscar versões beta” continua na aba Sobre em todas as versões seguintes, do jeito que você deixar."
   ],
   "ru": [
     "Историю теперь можно листать: эта неделя, прошлая и все предыдущие, а также по 12 недель или 12 месяцев, до 5 лет назад.",
@@ -99,7 +108,8 @@
     "Историю можно экспортировать в CSV или JSON.",
     "Выход из аккаунта, ненайденный репозиторий или удалённый релиз больше не портят историю.",
     "В macOS 26 и новее меню и окна теперь выглядят так, как принято в текущей macOS.",
-    "Даты теперь пишутся на языке, выбранном для Tallynn, в формате вашего региона."
+    "Даты теперь пишутся на языке, выбранном для Tallynn, в формате вашего региона.",
+    "Если вы хоть раз запускали бета-версию, переключатель «Проверять бета-версии» остаётся на вкладке «О программе» во всех следующих версиях, как вы его оставите."
   ],
   "uk": [
     "Історію тепер можна гортати: цей тиждень, минулий і всі попередні, а також по 12 тижнів або 12 місяців, до 5 років тому.",
@@ -109,7 +119,8 @@
     "Історію можна експортувати в CSV або JSON.",
     "Вихід з облікового запису, незнайдений репозиторій або видалений реліз більше не псують історію.",
     "У macOS 26 і новіших меню та вікна тепер мають актуальний вигляд macOS.",
-    "Дати тепер пишуться мовою, вибраною для Tallynn, у форматі вашого регіону."
+    "Дати тепер пишуться мовою, вибраною для Tallynn, у форматі вашого регіону.",
+    "Якщо ви хоч раз запускали бета-версію, перемикач «Перевіряти бета-версії» лишається на вкладці «Про програму» в усіх наступних версіях, як ви його залишите."
   ],
   "zh": [
     "历史记录现在可以翻页：本周、上周以及之前的每一周，还可以每次查看 12 周或 12 个月，最早可追溯 5 年。",
@@ -119,6 +130,7 @@
     "历史记录可以导出为 CSV 或 JSON。",
     "退出登录、找不到仓库或版本被删除不会再弄乱历史记录。",
     "在 macOS 26 及更高版本上，菜单和窗口现在采用当前 macOS 的外观。",
-    "日期现在以为 Tallynn 选择的语言显示，并采用您所在地区的格式。"
+    "日期现在以为 Tallynn 选择的语言显示，并采用您所在地区的格式。",
+    "只要用过测试版，“关于”标签页中的“检查测试版”就会在之后的每个版本中保留，并保持您的设置。"
   ]
 }
