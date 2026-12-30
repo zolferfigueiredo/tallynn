@@ -23,24 +23,24 @@ struct Dice: RandomNumberGenerator {
     }
 }
 
-/// An app with three invented projects and two years of history, in memory.
+/// An app with four invented projects and two years of history, in memory.
 @MainActor private func sampleApp() throws -> AppDelegate {
     let defaults = temporaryDefaults()
     defaults.set("you", forKey: "login")
-    defaults.set(["harbor", "lantern", "acme/compass"], forKey: "shownRepos")
+    defaults.set(["harbor", "lantern", "acme/compass", "acme/anchor"], forKey: "shownRepos")
     let app = AppDelegate(defaults: defaults, folder: temporaryFolder())
     app.store = try Store(in: nil, old: ["you/lantern": ["2024-03-02": 3]])
     var dice = Dice(state: 7)
     let now = Date.now, day = 86400.0
 
     struct File { let id: Int, name: String, daily: Double; var count = 0 }
-    struct Version { let id: Int, tag: String, project: String, born: Date; var files: [File] }
+    struct Version { let id: Int, tag: String, project: String, born: Date, ticked: Date; var files: [File] }
     var versions: [Version] = []
-    func add(_ project: String, _ tag: String, _ age: Double, _ files: [(String, Double)]) {
+    func add(_ project: String, _ tag: String, _ age: Double, _ files: [(String, Double)], ticked: Double = .infinity) {
         let id = versions.count + 1
         versions.append(
             Version(
-                id: id, tag: "v" + tag, project: project, born: now - age * day,
+                id: id, tag: "v" + tag, project: project, born: now - age * day, ticked: ticked.isFinite ? now - ticked * day : .distantPast,
                 files: files.enumerated().map { File(id: id * 100 + $0.offset, name: $0.element.0.replacingOccurrences(of: "#", with: tag), daily: $0.element.1) }))
     }
     let harbor = [
@@ -54,7 +54,9 @@ struct Dice: RandomNumberGenerator {
     add("lantern", "2.0.0", 400, [("Lantern-#.dmg", 0)])
     add("lantern", "2.1.0", 40, [("Lantern-#.dmg", 7)])
     add("lantern", "2.2.0", 9, [("Lantern-#.dmg", 8)])
-    add("acme/compass", "0.9.0", 0.3, [("compass-#-macos.zip", 6)])
+    add("acme/compass", "0.9.0", 0.3, [("compass-#-macos.zip", 30)])
+
+    add("acme/anchor", "4.0.0", 90, [("anchor-#.pkg", 3)], ticked: 0.2)
 
     var looks = (0..<760).reversed().map { now - Double($0 + 2) * day }.filter { !(20...33).contains((now - $0.timeIntervalSince1970).timeIntervalSince1970 / day) }
     looks += (0..<48).reversed().map { now - Double($0) * 3600 }
@@ -66,7 +68,7 @@ struct Dice: RandomNumberGenerator {
             let span = min(look.timeIntervalSince(last ?? look), look.timeIntervalSince(versions[v].born)) / day
             for f in versions[v].files.indices { versions[v].files[f].count += dice.poisson(versions[v].files[f].daily * span * (0.4 + exp(-age / 6))) }
         }
-        let found = Dictionary(grouping: versions.filter { $0.born < look }, by: \.project).map { project, versions in
+        let found = Dictionary(grouping: versions.filter { max($0.born, $0.ticked) < look }, by: \.project).map { project, versions in
             Store.Found(
                 project: app.fullName(project),
                 releases: versions.sorted { $0.born > $1.born }.map { version in
@@ -140,6 +142,13 @@ extension URL {
         }
         settings.picked = "harbor"
         app.setGoals(AppDelegate.usualGoals + [250], of: "you/harbor")
+        if !separate {
+            for (project, name) in [("harbor", "clear-leader"), ("lantern", "close"), ("acme/compass", "early"), ("acme/anchor", "not-enough")] {
+                settings.picked = project
+                try picture(ForecastView(settings: settings), "\(prefix)forecast-\(name)")
+            }
+            settings.picked = "harbor"
+        }
         try picture(MilestonesView(settings: settings), "\(prefix)milestones-\(mode)")
         let recorded = try app.store.recordedDays(of: "you/harbor").union(app.store.recordedDays(of: "you/lantern"))
         for (period, name) in [(Period.week, "week-first-ever"), (.weeks, "weeks-last"), (.year, "12-months-last")] {

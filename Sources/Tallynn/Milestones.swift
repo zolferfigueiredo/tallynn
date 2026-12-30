@@ -126,7 +126,7 @@ struct MilestonesView: View {
     }
 }
 
-/// Picks the project that Milestones shows.
+/// Picks the project that Forecast and Milestones show.
 struct ProjectPicker: View {
     let settings: SettingsModel
 

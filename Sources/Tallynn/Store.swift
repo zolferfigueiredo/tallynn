@@ -52,14 +52,15 @@ final class Store {
     // A file and a release have GitHub's own ids: a renamed file keeps its, one uploaded again gets a new one.
     // `count` is GitHub's last answer, `peak` the highest. A look has a bit for each hour of its day with a refresh:
     // without one, no downloads is no zero. A milestone's file is '' for the whole project, and its date NULL when it was
-    // passed before Tallynn could see it. old_day has the downloads no file is known for.
+    // passed before Tallynn could see it. hour has a release's rises for the forecast, for 35 days. old_day has the downloads no file is known for.
     private func create(_ old: [String: [String: Int]]) throws {
         try transaction {
             for table in [
                 "project(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, seen INTEGER)",
-                "release(id INTEGER PRIMARY KEY, project INTEGER NOT NULL, tag TEXT NOT NULL, published INTEGER)",
+                "release(id INTEGER PRIMARY KEY, project INTEGER NOT NULL, tag TEXT NOT NULL, published INTEGER, tracked INTEGER NOT NULL)",
                 "file(id INTEGER PRIMARY KEY, release INTEGER NOT NULL, name TEXT NOT NULL, series TEXT NOT NULL, count INTEGER NOT NULL, peak INTEGER NOT NULL, listed INTEGER NOT NULL)",
                 "day(file INTEGER NOT NULL, day TEXT NOT NULL, rise INTEGER NOT NULL, count INTEGER NOT NULL, since INTEGER, at INTEGER NOT NULL, PRIMARY KEY(file, day)) WITHOUT ROWID",
+                "hour(release INTEGER NOT NULL, hour INTEGER NOT NULL, rise INTEGER NOT NULL, since INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(release, hour)) WITHOUT ROWID",
                 "look(project INTEGER NOT NULL, day TEXT NOT NULL, hours INTEGER NOT NULL, PRIMARY KEY(project, day)) WITHOUT ROWID",
                 "milestone(project INTEGER NOT NULL, file TEXT NOT NULL, goal INTEGER NOT NULL, reached INTEGER, PRIMARY KEY(project, file, goal)) WITHOUT ROWID",
                 "old_day(project INTEGER NOT NULL, day TEXT NOT NULL, rise INTEGER NOT NULL, PRIMARY KEY(project, day)) WITHOUT ROWID",
@@ -95,6 +96,7 @@ final class Store {
             }
             let oldest = day(months(Self.years * 12, until: now, calendar: calendar).first ?? now, calendar: calendar)
             for table in ["day", "old_day", "look"] { try run("DELETE FROM \(table) WHERE day < ?", oldest) }
+            try run("DELETE FROM hour WHERE hour < ?", Int(now.timeIntervalSince1970) / 3600 - 35 * 24)
         }
         return reached
     }
@@ -115,8 +117,9 @@ final class Store {
 
         for release in found.releases {
             try run(
-                "INSERT INTO release VALUES(?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET tag = excluded.tag, published = excluded.published",
-                release.id, project, release.tagName, release.publishedAt)
+                "INSERT INTO release VALUES(?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET tag = excluded.tag, published = excluded.published",
+                release.id, project, release.tagName, release.publishedAt, release.publishedAt.flatMap { out in last.map { isNew(out, since: $0) } == true ? out : nil } ?? now)
+            var rises = 0
             let files = release.assets.filter { counted($0.name) }
             // That version kept a release's downloads but not its files': the ones since are the file's when there is
             // only one, else the project's.
@@ -143,10 +146,18 @@ final class Store {
                 }
                 new[series, default: 0] += rise
                 new["", default: 0] += rise
+                rises += rise
             }
             if files.count > 1, missed > 0 {
                 try addOldDay(project, today, missed)
                 new["", default: 0] += missed
+                rises += missed
+            }
+            if rises > 0, let last {
+                try run(
+                    """
+                    INSERT INTO hour VALUES(?, ?, ?, ?, ?) ON CONFLICT(release, hour) DO UPDATE SET rise = rise + excluded.rise, at = excluded.at
+                    """, release.id, Int(now.timeIntervalSince1970) / 3600, rises, last, now)
             }
         }
         for (id, file) in known where file.listed && !listed.contains(id) { try run("UPDATE file SET listed = 0 WHERE id = ?", id) }
@@ -245,6 +256,26 @@ final class Store {
             WHERE project.name = ? GROUP BY series ORDER BY SUM(peak) DESC, series
             """, project
         ) { $0.text(0) }
+    }
+
+    /// A project's releases, newest first, with their rises of the last weeks, as of the last look at it, and how many
+    /// hours had a look that day and the two before.
+    func tracks(of project: String, calendar: Calendar = .days) throws -> (tracks: [Track], looked: Int, now: Date)? {
+        guard let (id, seen) = try rows("SELECT id, seen FROM project WHERE name = ?", project, read: { ($0.int(0), $0.date(1)) }).first, let seen
+        else { return nil }
+        var steps: [Int: [Track.Step]] = [:]
+        try each("SELECT release, since, at, rise FROM hour JOIN release ON release.id = hour.release WHERE project = ?", id) {
+            guard let since = $0.date(1), let at = $0.date(2) else { return }
+            steps[$0.int(0), default: []].append(.init(since: since, at: at, downloads: $0.int(3)))
+        }
+        let tracks = try rows(
+            """
+            SELECT release.id, tag, published, tracked, SUM(count) FROM release JOIN file ON file.release = release.id
+            WHERE project = ? AND listed = 1 GROUP BY release.id ORDER BY published DESC
+            """, id
+        ) { Track(tag: $0.text(1), published: $0.date(2), tracked: $0.date(3) ?? seen, downloads: $0.int(4), steps: steps[$0.int(0)] ?? []) }
+        let looks = try rows("SELECT hours FROM look WHERE project = ? AND day >= ?", id, day(seen - 2 * 86400, calendar: calendar)) { $0.int(0).nonzeroBitCount }
+        return (tracks, looks.reduce(0, +), seen)
     }
 
     struct Progress {

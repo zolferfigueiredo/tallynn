@@ -1,0 +1,129 @@
+import Foundation
+import Testing
+@testable import Tallynn
+
+private let now = date("2026-12-30")
+private let flat = [Double](repeating: 1, count: 24)
+
+/// Downloads by hours ago, as hourly looks find them.
+private func track(_ tag: String = "v1", age: Double = 60, tracked: Double = 30, downloads: Int = 1000, _ rate: (Int) -> Int) -> Track {
+    let hours = Int(min(age, tracked) * 24)
+    return Track(
+        tag: tag, published: now - age * 86400, tracked: now - min(age, tracked) * 86400, downloads: downloads,
+        steps: (0..<min(hours, 35 * 24)).compactMap { ago in
+            let count = rate(ago)
+            return count > 0 ? .init(since: now - Double(ago + 1) * 3600, at: now - Double(ago) * 3600, downloads: count) : nil
+        })
+}
+
+private func forecast(_ track: Track, pattern: [Double] = flat, looked: Int = 60) -> Forecast? {
+    if case .forecast(let forecast) = outlook(track, pattern: pattern, looked: looked, now: now, calendar: utc) { forecast } else { nil }
+}
+
+@Test func aSteadyReleaseGoesOnTheSame() throws {
+    let steady = try #require(forecast(track { _ in 2 }))
+    #expect(abs(steady.total - 48) < 1)
+    #expect(steady.expected.count == 24 && zip(steady.expected, steady.expected.dropFirst()).allSatisfy { $0 <= $1 })
+    #expect(zip(steady.low, steady.expected).allSatisfy { $0 >= 0 && $0 < $1 } && zip(steady.high, steady.expected).allSatisfy { $0 > $1 })
+}
+
+@Test func recentDownloadsWeighMore() throws {
+    let rising = try #require(forecast(track { $0 < 24 ? 4 : 1 })), falling = try #require(forecast(track { $0 < 24 ? 1 : 4 }))
+    #expect(rising.total > 60 && falling.total < 40)
+}
+
+@Test func aNewReleaseFades() throws {
+    let new = try #require(forecast(track(age: 2.5) { $0 < 24 ? 5 : 8 })), old = try #require(forecast(track { $0 < 24 ? 5 : 8 }))
+    #expect(new.total < 24 * 5 && new.total < old.total)
+}
+
+@Test func tooLittleQuietAndEarly() throws {
+    // Known for less than a day.
+    #expect(outlook(track(tracked: 0.5) { _ in 5 }, pattern: flat, looked: 12, now: now, calendar: utc) == .tooLittle)
+    // The Mac was asleep for most of the last days.
+    #expect(outlook(track { _ in 5 }, pattern: flat, looked: 5, now: now, calendar: utc) == .tooLittle)
+    #expect(outlook(track { $0 > 8 * 24 ? 5 : 0 }, pattern: flat, looked: 60, now: now, calendar: utc) == .quiet)
+    #expect(outlook(track { _ in 0 }, pattern: flat, looked: 60, now: now, calendar: utc) == .quiet)
+    // Out for 6 hours, so everything it has is known, but little.
+    let early = try #require(forecast(track(age: 0.25, downloads: 30) { _ in 5 }, looked: 6))
+    let settled = try #require(forecast(track { _ in 5 }))
+    #expect(early.early && !settled.early)
+    #expect(early.deviation / early.total > settled.deviation / settled.total)
+    #expect(outlook(track(age: 0.05) { _ in 5 }, pattern: flat, looked: 1, now: now, calendar: utc) == .tooLittle)
+}
+
+@Test func theDaysPatternShiftsTheHours() throws {
+    // Only from 12 to 24 o'clock, UTC. It is noon now, so the next 12 hours get nearly all.
+    let busy = track { ago in utc.component(.hour, from: now - (Double(ago) + 0.5) * 3600) >= 12 ? 4 : 0 }
+    let pattern = dailyPattern([busy], now: now, calendar: utc)
+    #expect(pattern[18] > 1.3 && pattern[6] < 0.7)
+    #expect(abs(pattern.reduce(0, +) - 24) < 0.001)
+    let next = try #require(forecast(busy, pattern: pattern))
+    #expect(next.expected[11] > next.total * 0.65)
+    #expect(dailyPattern([track(tracked: 3) { _ in 4 }], now: now, calendar: utc) == flat)  // no week yet
+    #expect(dailyPattern([track { $0 % 24 == 0 ? 1 : 0 }], now: now, calendar: utc) == flat)  // too few
+}
+
+@Test func aGapInTheLooksChangesNoTotal() throws {
+    // The same 48 a day, but seen once in 12 hours.
+    let seldom = Track(
+        tag: "v1", published: nil, tracked: now - 30 * 86400, downloads: 1000,
+        steps: (0..<60).map { .init(since: now - Double($0 + 1) * 43200, at: now - Double($0) * 43200, downloads: 24) })
+    #expect(abs(try #require(forecast(seldom)).total - 48) < 2)
+}
+
+@Test func aLeaderIsClearOrTooCloseToCall() throws {
+    let strong = try #require(forecast(track { _ in 9 })), weak = try #require(forecast(track { _ in 1 }))
+    let near = try #require(forecast(track { $0 % 10 == 0 ? 2 : 1 }))
+    #expect(leader([("v1", weak), ("v2", strong)]) == .clear("v2"))
+    #expect(leader([("v1", weak), ("v2", near)]) == .close("v2", "v1"))
+    #expect(leader([("v1", weak)]) == .clear("v1"))
+    #expect(leader([]) == nil)
+}
+
+/// 8 times out of 10, says Forecast's note. Made up releases, each with its own trend, steady or in bursts, whose next
+/// day is known.
+@Test func theRangeHoldsAboutEightInTen() throws {
+    var dice = Dice(state: 42), inside = 0, all = 0
+    for rate in [0.3, 1, 4, 15] {
+        for (age, fades) in [(60.0, 0.85...1.1), (5.0, 0.55...1.05), (2.5, 0.4...1.0)] {
+            for bursts in [false, true] {
+                for _ in 0..<40 {
+                    let fade = Double.random(in: fades, using: &dice)
+                    func hour(_ ago: Double) -> Int {
+                        let mean = rate * pow(fade, -ago / 24)
+                        return bursts ? (Double.random(in: 0..<1, using: &dice) < 0.25 ? dice.poisson(mean * 4) : 0) : dice.poisson(min(mean, 200))
+                    }
+                    guard let forecast = forecast(track(age: age) { hour(Double($0)) }) else { continue }
+                    let real = Double((0..<24).reduce(0) { $0 + hour(-Double($1) - 1) })
+                    all += 1
+                    if real >= forecast.low[23].rounded(.down), real <= forecast.high[23].rounded(.up) { inside += 1 }
+                }
+            }
+        }
+    }
+    let share = Double(inside) / Double(all)
+    #expect(all > 800 && share > 0.78 && share < 0.92, "\(share) of \(all)")
+}
+
+@MainActor @Test func theStoreKeepsWhatAForecastNeeds() throws {
+    let store = try Store(in: nil)
+    let start = date("2026-12-28")
+    func look(_ hour: Double, _ releases: GitHubRelease...) throws {
+        try store.record([.init(project: "z/app", releases: releases, previous: [])], last: nil, at: start + hour * 3600, calendar: utc)
+    }
+    try look(0, release(1, "v1", asset(1, "App.dmg", 100), asset(2, "App.zip", 10)))
+    try look(1, release(1, "v1", asset(1, "App.dmg", 103), asset(2, "App.zip", 11)))
+    try look(1.2, release(1, "v1", asset(1, "App.dmg", 104), asset(2, "App.zip", 11)))
+    let v2 = GitHubRelease(
+        id: 2, tagName: "v2", draft: false, publishedAt: start + 1.5 * 3600, assets: [.init(id: 3, name: "App.dmg", downloadCount: 7, createdAt: start)])
+    try look(2, v2, release(1, "v1", asset(1, "App.dmg", 104), asset(2, "App.zip", 11)))
+    let found = try #require(try store.tracks(of: "z/app", calendar: utc))
+    #expect(found.now == start + 2 * 3600 && found.looked == 3)
+    #expect(found.tracks.map(\.tag) == ["v2", "v1"] && found.tracks.map(\.downloads) == [7, 115])
+    #expect(found.tracks[0].tracked == start + 1.5 * 3600 && found.tracks[1].tracked == start)
+    #expect(found.tracks[0].steps.map(\.downloads) == [7])
+    #expect(found.tracks[1].steps.map(\.downloads) == [5])  // the two looks in one hour
+    #expect(found.tracks[1].steps[0].since == start && found.tracks[1].steps[0].at == start + 1.2 * 3600)
+    #expect(try store.tracks(of: "other/app") == nil)
+}

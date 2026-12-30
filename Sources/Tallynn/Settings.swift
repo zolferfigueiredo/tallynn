@@ -1,15 +1,15 @@
 import AppKit
 import SwiftUI
 
-/// One window with General (Language, Refresh rate, Total, signing in, repositories), History, Milestones and About
-/// tabs, in the toolbar like System Settings.
+/// One window with General (Language, Refresh rate, Total, signing in, repositories), History, Forecast, Milestones
+/// and About tabs, in the toolbar like System Settings.
 var settingsWindow: NSWindow?
 
 enum SettingsTab: Int, CaseIterable {
-    case general, history, milestones, about
+    case general, history, forecast, milestones, about
 
-    var key: String { ["general", "history", "milestones", "about_tab"][rawValue] }
-    var symbol: String { ["gearshape", "chart.bar.xaxis", "flag", "info.circle"][rawValue] }
+    var key: String { ["general", "history", "forecast", "milestones", "about_tab"][rawValue] }
+    var symbol: String { ["gearshape", "chart.bar.xaxis", "chart.line.uptrend.xyaxis", "flag", "info.circle"][rawValue] }
 }
 
 /// Every tab's width, so switching tabs only changes the height.
@@ -31,6 +31,8 @@ extension AppDelegate {
         general.sizingOptions = .preferredContentSize  // the window takes the page's size
         let history = NSHostingController(rootView: HistoryView(settings: settings))
         history.sizingOptions = .preferredContentSize
+        let forecast = NSHostingController(rootView: ForecastView(settings: settings))
+        forecast.sizingOptions = .preferredContentSize
         let milestones = NSHostingController(rootView: MilestonesView(settings: settings))
         milestones.sizingOptions = .preferredContentSize
         let about = NSViewController()
@@ -38,7 +40,7 @@ extension AppDelegate {
         about.preferredContentSize = NSSize(width: settingsWidth, height: about.view.fittingSize.height)
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
-        for (tab, page) in zip(SettingsTab.allCases, [general as NSViewController, history, milestones, about]) {
+        for (tab, page) in zip(SettingsTab.allCases, [general as NSViewController, history, forecast, milestones, about]) {
             page.title = tr(tab.key)
             let item = NSTabViewItem(viewController: page)
             item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: page.title)
@@ -93,7 +95,7 @@ extension AppDelegate {
     var addingNow = false
     var language = Language.current
     var refreshes = 0  // read by what shows the history, to read it again
-    var picked: String?  // the project Milestones shows, once one is picked
+    var picked: String?  // the project Forecast and Milestones show, once one is picked
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored var signingIn: Task<Void, Never>?
 
