@@ -128,6 +128,25 @@ import Testing
     #expect(notificationBody(changes(previous: previous, fresh: fresh)) == "big v51 +1 (1)")
 }
 
+@Test func anOldReleaseBackAmongTheNewestIsntNew() {
+    let last = Date(timeIntervalSince1970: 1_800_000_000)
+    let previous = ["big": [Release(tag: "v3", downloads: 5), Release(tag: "v2", downloads: 9)]]
+    let old = Release(tag: "v1", downloads: 500, published: last - 86400)
+    #expect(changes(previous: previous, fresh: ["big": [Release(tag: "v2", downloads: 9), old]], since: last).isEmpty)
+    let new = Release(tag: "v4", downloads: 7, published: last + 60)
+    #expect(changes(previous: previous, fresh: ["big": [new]], since: last) == [Change(repo: "big", tag: "v4", old: 0, new: 7)])
+}
+
+@Test func aDraftNeverCounts() throws {
+    let json = """
+        [{"tag_name": "v1", "draft": true, "published_at": null, "assets": [{"name": "App.dmg", "download_count": 0}]},
+         {"tag_name": "v1", "draft": false, "published_at": "2026-12-20T10:00:00Z", "assets": [{"name": "App.dmg", "download_count": 100}]}]
+        """
+    let releases = releaseDownloads(published(try decode(Data(json.utf8))))
+    #expect(releases == [Release(tag: "v1", downloads: 100, published: try Date("2026-12-20T10:00:00Z", strategy: .iso8601))])
+    #expect(changes(previous: ["app": releases], fresh: ["app": releases]).isEmpty)
+}
+
 @Test func aDropInAReleaseIsAChange() {
     let found = changes(
         previous: ["claudiostat": [Release(tag: "v1", downloads: 430)]],

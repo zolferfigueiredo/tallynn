@@ -15,14 +15,14 @@ nonisolated func day(_ date: Date, calendar: Calendar = .current) -> String {
     return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
 }
 
-/// Adds a refresh's new downloads to each repository's day, and forgets days before the last 12 months and
-/// repositories no longer counted. Downloads made while Tallynn wasn't running land on the day of its next refresh.
+/// Adds a refresh's new downloads to each repository's day, and forgets days before the last 12 months. A repository
+/// unticked, signed out of or not found keeps its days. Downloads made while Tallynn wasn't running land on the day of its next refresh.
 // ponytail: only rises count, so a count GitHub lowers and raises again is counted twice.
 nonisolated func recording(
-    _ changes: [Change], counted: Set<String>, at date: Date, in history: History,
+    _ changes: [Change], at date: Date, in history: History,
     calendar: Calendar = .current
 ) -> History {
-    var history = history.filter { counted.contains($0.key) }
+    var history = history
     for change in changes where change.new > change.old {
         history[change.repo, default: [:]][day(date, calendar: calendar), default: 0] += change.new - change.old
     }
@@ -55,8 +55,8 @@ nonisolated func daily(_ downloads: [String: Int], days: Int, until date: Date, 
 extension AppDelegate {
     var history: History { defaults.dictionary(forKey: "history") as? History ?? [:] }
 
-    func record(_ found: [Change], counted: Set<String>) {
-        let history = recording(found, counted: counted, at: .now, in: self.history)
+    func record(_ found: [Change]) {
+        let history = recording(found, at: .now, in: self.history)
         defaults.set(history, forKey: "history")
         (settingsWindow?.delegate as? SettingsModel)?.history = history
     }

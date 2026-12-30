@@ -163,14 +163,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let shown = shownRepos
             let releases = keepingLast(fetched.filter { shown.contains($0.key) }, previous: self.releases)
             let fresh = repoCounts(releases)
-            let found = changes(previous: shownReleases, fresh: releases)
+            let found = changes(previous: shownReleases, fresh: releases, since: lastRefresh)
             defaults.set(fresh, forKey: "counts")
             defaults.set(try? JSONEncoder().encode(releases), forKey: "releases")
             defaults.set(Date.now, forKey: "lastRefresh")
             if token != nil { problem = nil }  // signed out, the menu keeps offering to sign in
             if !found.isEmpty {
                 notify(found)
-                record(found, counted: Set(releases.keys))
+                record(found)
             }
             log.notice("counts: \(fresh.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "), privacy: .public), total \(total(releases)), changes \(found.count)")
         case .failure(.signedOut):

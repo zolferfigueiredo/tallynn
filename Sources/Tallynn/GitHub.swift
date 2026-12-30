@@ -20,6 +20,8 @@ nonisolated struct GitHubRelease: Decodable, Sendable {
         let downloadCount: Int
     }
     let tagName: String
+    let draft: Bool?
+    let publishedAt: Date?
     let assets: [Asset]
 }
 
@@ -28,6 +30,7 @@ nonisolated private struct User: Decodable { let login: String }
 nonisolated func decode<T: Decodable>(_ data: Data) throws -> T {
     let decoder = JSONDecoder()
     decoder.keyDecodingStrategy = .convertFromSnakeCase
+    decoder.dateDecodingStrategy = .iso8601
     return try decoder.decode(T.self, from: data)
 }
 
@@ -102,7 +105,7 @@ nonisolated let session: URLSession = {
 @concurrent nonisolated func newestReleases(_ fullName: String, limit: Int, token: String?) async throws(Problem) -> [Release] {
     let (data, _) = try await get(URL(string: "https://api.github.com/repos/\(fullName)/releases?per_page=\(limit)")!, token: token)
     guard let releases: [GitHubRelease] = try? decode(data) else { throw .failed }
-    return releaseDownloads(releases)
+    return releaseDownloads(published(releases))
 }
 
 /// The shown repositories' releases: the user's own while signed in, and added ones. Any failure fails the whole

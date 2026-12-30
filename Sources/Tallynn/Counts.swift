@@ -14,6 +14,7 @@ nonisolated struct Change: Equatable, Sendable {
 nonisolated struct Release: Codable, Equatable, Sendable {
     let tag: String
     let downloads: Int
+    var published: Date?
 }
 
 /// A project file people download: any asset but checksums, signatures and the metadata updaters fetch
@@ -28,10 +29,15 @@ nonisolated func counted(_ name: String) -> Bool {
     return !skipped.contains { name.hasSuffix($0) } && !name.contains("checksum") && !name.contains("sha256sums")
 }
 
+/// GitHub lists drafts to those who can push. Only they can download one, and it can carry a published release's tag.
+nonisolated func published(_ releases: [GitHubRelease]) -> [GitHubRelease] { releases.filter { $0.draft != true } }
+
 /// Each release's downloads, in GitHub's order (newest first). A release whose assets are all left out stays, with 0.
 nonisolated func releaseDownloads(_ releases: [GitHubRelease]) -> [Release] {
     releases.map { release in
-        Release(tag: release.tagName, downloads: release.assets.filter { counted($0.name) }.reduce(0) { $0 + $1.downloadCount })
+        Release(
+            tag: release.tagName, downloads: release.assets.filter { counted($0.name) }.reduce(0) { $0 + $1.downloadCount },
+            published: release.publishedAt)
     }
 }
 
@@ -54,16 +60,23 @@ nonisolated func total(_ releases: [String: [Release]]) -> Int {
 
 /// Each release whose downloads changed since the last refresh, newest first within each repository. A repository
 /// with no last releases is a baseline: just ticked, or the first refresh after signing in. A release that's new
-/// starts from 0, and one no longer counted (pushed out by newer ones, or deleted) isn't a change.
-nonisolated func changes(previous: [String: [Release]]?, fresh: [String: [Release]]) -> [Change] {
+/// starts from 0, and one no longer counted (pushed out by newer ones, or deleted) isn't a change. Neither is one
+/// published before `last`, the last refresh: it's back among the newest because a newer one was deleted.
+nonisolated func changes(previous: [String: [Release]]?, fresh: [String: [Release]], since last: Date? = nil) -> [Change] {
     fresh.sorted { $0.key < $1.key }.flatMap { repo, releases -> [Change] in
         guard let before = previous?[repo] else { return [] }
         return releases.compactMap { release in
-            let old = before.first { $0.tag == release.tag }?.downloads ?? 0
+            let known = before.first { $0.tag == release.tag }
+            if known == nil, let last, let published = release.published, !isNew(published, since: last) { return nil }
+            let old = known?.downloads ?? 0
             return old == release.downloads ? nil : Change(repo: repo, tag: release.tag, old: old, new: release.downloads)
         }
     }
 }
+
+/// Whether something GitHub dates `date` came after the refresh at `last`. The 10 minutes cover a Mac's clock that runs
+/// ahead, and GitHub's list lagging behind a release just published.
+nonisolated func isNew(_ date: Date, since last: Date) -> Bool { date > last - 600 }
 
 /// "tallynn v0.6.1 +2 (18)", one line per release, with that release's downloads.
 nonisolated func notificationBody(_ changes: [Change]) -> String {
