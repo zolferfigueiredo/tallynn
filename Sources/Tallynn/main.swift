@@ -52,6 +52,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     /// Something to count: a ticked repository of the user's while signed in, or an added public one.
     var counting: Bool { shownRepos.contains { token != nil || isAdded($0) } }
+    /// Separate instead of Mix: each file on its own wherever a release or its history shows.
+    var separateFiles: Bool { defaults.bool(forKey: "separateFiles") }
     /// How many of each repository's newest releases are counted.
     var releaseLimit: Int { defaults.integer(forKey: "releaseLimit") }
     var places: (menuBar: Bool, list: Bool) {

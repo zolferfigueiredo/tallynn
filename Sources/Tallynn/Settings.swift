@@ -81,6 +81,7 @@ extension AppDelegate {
     var totalInList = false
     var interval = 10
     var releaseLimit = 50
+    var separateFiles = false
     var notifications = true
     var adding = ""
     var addFailed = false
@@ -99,6 +100,7 @@ extension AppDelegate {
         loadTotal()
         interval = app.defaults.integer(forKey: "interval")
         releaseLimit = app.releaseLimit
+        separateFiles = app.separateFiles
         notifications = app.defaults.bool(forKey: "notifications")
         historyChanged()
         if app.token != nil { return signedIn(app.defaults.string(forKey: "login") ?? "GitHub") }
@@ -253,6 +255,12 @@ extension AppDelegate {
         app.setReleaseLimit(limit)
     }
 
+    func setSeparateFiles(_ on: Bool) {
+        separateFiles = on
+        app.defaults.set(on, forKey: "separateFiles")
+        log.notice("separateFiles = \(on)")
+    }
+
     func toggle(_ repo: String, _ on: Bool) {
         if on { shown.insert(repo) } else { shown.remove(repo) }
         app.show(repo, on)
@@ -304,6 +312,13 @@ struct SettingsView: View {
                 // 100 at most: GitHub's largest page, so each repository stays one request.
                 Picker(tr("releases_counted"), selection: Binding(get: { settings.releaseLimit }, set: { settings.setReleaseLimit($0) })) {
                     ForEach([10, 25, 50, 100], id: \.self) { Text($0.formatted()).tag($0) }
+                }
+                Picker(selection: Binding(get: { settings.separateFiles }, set: { settings.setSeparateFiles($0) })) {
+                    Text(tr("mix")).tag(false)
+                    Text(tr("separate")).tag(true)
+                } label: {
+                    Text(tr("files"))
+                    Text(tr("files_note"))
                 }
                 Toggle(tr("notifications"), isOn: Binding(get: { settings.notifications }, set: { settings.setNotifications($0) }))
             }

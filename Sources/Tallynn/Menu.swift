@@ -103,12 +103,16 @@ extension AppDelegate {
     }
 
     /// A repository's releases with downloads, newest first, each with its count in grey on the right, the most
-    /// downloaded's in a badge as in the repository's row. Clicking one opens its page on GitHub, with its files.
+    /// downloaded's in a badge as in the repository's row, and in Separate its files with downloads under it. Clicking
+    /// one opens its page on GitHub, with its files.
     func versionsMenu(_ releases: [Release], repo: String) -> NSMenu? {
         let shown = releases.filter { $0.downloads > 0 }
         guard let top = shown.map(\.downloads).max() else { return nil }
         let menu = NSMenu()
         let login = defaults.string(forKey: "login")
+        // ponytail: every project's rows are made as the menu opens; make them as each submenu opens if a project with
+        // thousands of files slows that down.
+        let files = separateFiles ? (try? store.files(of: fullName(repo))) ?? [:] : [:]
         for release in shown {
             let entry = NSMenuItem(title: release.tag, action: #selector(openRelease), keyEquivalent: "")
             entry.target = self
@@ -117,6 +121,14 @@ extension AppDelegate {
                 name: release.tag, latest: nil, top: release.downloads, column: CountRow.badgeWidth(top),
                 indent: 16, badge: release.downloads == top)
             menu.addItem(entry)
+            for file in files[release.tag] ?? [] {
+                let row = NSMenuItem(title: file.name, action: #selector(openRelease), keyEquivalent: "")
+                row.target = self
+                row.representedObject = entry.representedObject
+                row.view = CountRow(
+                    name: file.name, latest: nil, top: file.downloads, column: CountRow.badgeWidth(top), indent: 32, badge: false)
+                menu.addItem(row)
+            }
         }
         return menu
     }

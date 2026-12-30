@@ -167,6 +167,23 @@ final class Store {
         return days
     }
 
+    struct FileCount: Equatable {
+        let name: String
+        let downloads: Int
+    }
+
+    /// The files with downloads that GitHub listed last, by their release's tag.
+    func files(of project: String) throws -> [String: [FileCount]] {
+        var files: [String: [FileCount]] = [:]
+        try each(
+            """
+            SELECT tag, file.name, count FROM file JOIN release ON release.id = file.release JOIN project ON project.id = release.project
+            WHERE project.name = ? AND listed = 1 AND count > 0 ORDER BY file.name
+            """, project
+        ) { files[$0.text(0), default: []].append(FileCount(name: $0.text(1), downloads: $0.int(2))) }
+        return files
+    }
+
     // MARK: SQLite
 
     struct Row {

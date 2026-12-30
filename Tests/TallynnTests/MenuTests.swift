@@ -53,3 +53,19 @@ func totalReadsInItsBadge(_ name: NSAppearance.Name) throws {
     let enabled = try totalRow(in: .darkAqua, enabled: true).tiffRepresentation
     #expect(try totalRow(in: .darkAqua, item: HoveredItem(), enabled: true).tiffRepresentation != enabled)
 }
+
+@MainActor @Test func separateListsEachReleasesFilesAndMixIsAsBefore() throws {
+    let app = appWithHistory()
+    let v2 = release(2, "v2", asset(3, "App-2.exe", 4), asset(4, "App-2.dmg", 6), asset(5, "App-2.zip", 0), asset(6, "SHA256SUMS", 9))
+    app.apply(.success(["app": [v2, release(1, "v1", asset(1, "App-1.dmg", 102))]]))
+    func rows() -> [String] {
+        let menu = app.versionsMenu(app.releases["app"] ?? [], repo: "app")
+        return (menu?.items ?? []).compactMap { $0.view as? CountRow }.map { "\(Int($0.indent)) \($0.name) \($0.top)\($0.badge ? " badge" : "")" }
+    }
+    let mixed = ["16 v2 10", "16 v1 102 badge"]
+    #expect(rows() == mixed)
+    app.defaults.set(true, forKey: "separateFiles")
+    #expect(rows() == ["16 v2 10", "32 App-2.dmg 6", "32 App-2.exe 4", "16 v1 102 badge", "32 App-1.dmg 102"])
+    app.defaults.set(false, forKey: "separateFiles")
+    #expect(rows() == mixed)
+}
