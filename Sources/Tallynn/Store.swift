@@ -77,8 +77,6 @@ final class Store {
         }
     }
 
-    // MARK: Recording
-
     struct Found {
         let project: String
         let releases: [GitHubRelease]
@@ -221,8 +219,6 @@ final class Store {
         try run("INSERT INTO old_day VALUES(?, ?, ?) ON CONFLICT(project, day) DO UPDATE SET rise = rise + excluded.rise", project, day, rise)
     }
 
-    // MARK: Reading
-
     /// A project's new downloads by day and file, from one day up to but not including another.
     func rises(of project: String, from: String = "", before: String = "9999", limit: Int = -1) throws -> [Rise] {
         try rows(
@@ -336,8 +332,6 @@ final class Store {
         ) { files[$0.text(0), default: []].append(FileCount(name: $0.text(1), downloads: $0.int(2))) }
         return files
     }
-
-    // MARK: SQLite
 
     struct Row {
         fileprivate let statement: OpaquePointer?

@@ -27,6 +27,17 @@ extension AppDelegate {
             return window.makeKeyAndOrderFront(nil)
         }
         let settings = SettingsModel(app: self)
+        let window = makeSettings(tab, settings)
+        window.delegate = settings
+        settings.window = window
+        settings.start()
+        window.center()
+        window.makeKeyAndOrderFront(nil)
+        window.makeFirstResponder(nil)  // or AppKit leaves the cursor in the add-repository field
+        settingsWindow = window
+    }
+
+    func makeSettings(_ tab: SettingsTab, _ settings: SettingsModel) -> NSWindow {
         let general = NSHostingController(rootView: SettingsView(settings: settings))
         general.sizingOptions = .preferredContentSize  // the window takes the page's size
         let history = NSHostingController(rootView: HistoryView(settings: settings))
@@ -51,13 +62,7 @@ extension AppDelegate {
         window.styleMask = [.titled, .closable]
         window.toolbarStyle = .preference
         window.isReleasedWhenClosed = false
-        window.delegate = settings
-        settings.window = window
-        settings.start()
-        window.center()
-        window.makeKeyAndOrderFront(nil)
-        window.makeFirstResponder(nil)  // or AppKit leaves the cursor in the add-repository field
-        settingsWindow = window
+        return window
     }
 
     /// The tab names and the About page are AppKit, built once, so a new language rebuilds them. The General

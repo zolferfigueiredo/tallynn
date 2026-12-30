@@ -52,7 +52,7 @@ struct Dice: RandomNumberGenerator {
     add("harbor", "1.2.0", 20, harbor)
     add("harbor", "1.3.0", 3, harbor.map { ($0.0, $0.1 * 2.4) })
     add("lantern", "2.0.0", 400, [("Lantern-#.dmg", 0)])
-    add("lantern", "2.1.0", 40, [("Lantern-#.dmg", 7)])
+    add("lantern", "2.1.0", 40, [("Lantern-#.dmg", 12)])
     add("lantern", "2.2.0", 9, [("Lantern-#.dmg", 8)])
     add("acme/compass", "0.9.0", 0.3, [("compass-#-macos.zip", 30)])
 
@@ -89,25 +89,80 @@ struct Dice: RandomNumberGenerator {
     return app
 }
 
-@MainActor private func picture(_ view: NSView, _ name: String, dark: Bool) throws {
+@MainActor private func draw(_ view: NSView, _ name: String, dark: Bool) throws {
     let window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
     window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
     window.contentView = view
     window.layoutIfNeeded()
     RunLoop.main.run(until: .now + 0.4)  // SwiftUI lays charts out a moment later
-    let size = view.fittingSize
+    let size = view.fittingSize == .zero ? view.frame.size : view.fittingSize
     window.setContentSize(size)
     window.layoutIfNeeded()
     RunLoop.main.run(until: .now + 0.2)
+    try save(view, name, dark: dark)
+}
+
+@MainActor private func save(_ view: NSView, _ name: String, dark: Bool) throws {
+    let size = view.bounds.size
     let image = try #require(
         NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: Int(size.width) * 2, pixelsHigh: Int(size.height) * 2, bitsPerSample: 8, samplesPerPixel: 4,
             hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
     image.size = size
-    window.effectiveAppearance.performAsCurrentDrawingAppearance { view.cacheDisplay(in: view.bounds, to: image) }
+    view.effectiveAppearance.performAsCurrentDrawingAppearance { view.cacheDisplay(in: view.bounds, to: image) }
     try #require(folder).createDirectory()
     try #require(image.representation(using: .png, properties: [:])).write(to: #require(folder).appending(path: "\(name)-\(dark ? "dark" : "light").png"))
+}
+
+/// The menu with one project's submenu beside it. Its rows are the app's own; macOS draws the panel and the plain
+/// items, which can't be done off the screen, so those are only sketched here.
+@MainActor private func menuSheet(_ app: AppDelegate) throws -> NSView {
+    let menu = NSMenu()
+    app.menuNeedsUpdate(menu)
+    let sub = try #require(menu.items.compactMap(\.submenu).first { $0.items.contains { $0.title == "v1.3.0" } })
+    let sheet = NSView()
+    var x: CGFloat = 16, height: CGFloat = 0
+    for menu in [menu, sub] {
+        let width = max(220, menu.items.compactMap { $0.view?.frame.width }.max() ?? 0)
+        let rows = menu.items.map { item -> (NSView, CGFloat) in
+            if let view = item.view { return (view, view.frame.height) }
+            if item.isSeparatorItem {
+                let line = NSBox()
+                line.boxType = .separator
+                return (line, 11)
+            }
+            let label = NSTextField(labelWithString: "\(item.state == .on ? "✓ " : "    ")\(item.title)\(item.submenu == nil ? "" : "  ›")")
+            label.font = .menuFont(ofSize: 0)
+            label.textColor = item.isEnabled ? .labelColor : .disabledControlTextColor
+            return (label, 22)
+        }
+        let box = NSBox(frame: NSRect(x: x, y: 0, width: width, height: rows.reduce(12) { $0 + $1.1 }))
+        box.boxType = .custom
+        box.cornerRadius = 10
+        box.contentViewMargins = .zero
+        box.borderColor = .separatorColor
+        box.fillColor = .windowBackgroundColor
+        var y = box.frame.height - 6
+        for (row, height) in rows {
+            y -= height
+            let place = NSView(frame: NSRect(x: 0, y: y, width: width, height: height))  // a menu item puts its view back at 0
+            row.frame = NSRect(x: row is NSBox ? 14 : 0, y: row is NSBox ? 5 : 0, width: row is NSBox ? width - 28 : width, height: row is NSBox ? 1 : height)
+            place.addSubview(row)
+            box.addSubview(place)
+        }
+        sheet.addSubview(box)
+        x += width + 12
+        height = max(height, box.frame.height)
+    }
+    sheet.frame = NSRect(x: 0, y: 0, width: x + 4, height: height + 32)
+    for box in sheet.subviews { box.frame.origin.y = sheet.frame.height - 16 - box.frame.height }
+    let back = NSBox(frame: sheet.bounds)
+    back.boxType = .custom
+    back.borderWidth = 0
+    back.fillColor = .underPageBackgroundColor
+    sheet.addSubview(back, positioned: .below, relativeTo: nil)
+    return sheet
 }
 
 extension URL {
@@ -116,7 +171,7 @@ extension URL {
 
 @MainActor private func render(_ view: some View, _ name: String) throws {
     for dark in [false, true] {
-        try picture(NSHostingView(rootView: view.background(Color(nsColor: .windowBackgroundColor)).environment(\.controlActiveState, .key)), name, dark: dark)
+        try draw(NSHostingView(rootView: view.background(Color(nsColor: .windowBackgroundColor)).environment(\.controlActiveState, .key)), name, dark: dark)
     }
 }
 
@@ -128,15 +183,37 @@ extension URL {
     let app = try sampleApp()
     let settings = SettingsModel(app: app)
     settings.notifications = true
-    let only = ProcessInfo.processInfo.environment["TALLYNN_ONLY"]
+    let only = ProcessInfo.processInfo.environment["TALLYNN_ONLY"]?.split(separator: ",")
+    func wanted(_ name: String) -> Bool { only?.contains { name.contains($0) } != false }
     func picture(_ view: some View, _ name: String) throws {
-        if only.map(name.contains) != false { try render(view, name) }
+        if wanted(name) { try render(view, name) }
     }
     let prefix = language == "en" ? "" : "\(language)-"
+    settings.loadTotal()
+    settings.step = .signedIn("you")
+    settings.shown = app.shownRepos
+    settings.repos = app.shownRepos.sorted().map { Repo(name: $0, fullName: $0, private: $0 == "lantern", fork: false) }
+    if wanted("settings") {
+        for tab in SettingsTab.allCases {
+            let window = app.makeSettings(tab, settings)
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: .now + 0.4)
+            let toolbar = try #require(window.toolbar)
+            print("TOOLBAR", language, tab, toolbar.items.count, toolbar.visibleItems?.count ?? -1, window.frame.size)
+            for dark in [false, true] {
+                window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+                try save(#require(window.contentView?.superview), "\(prefix)settings-\(tab)", dark: dark)
+            }
+            window.contentViewController = nil
+        }
+    }
     for separate in [false, true] {
         settings.separateFiles = separate
         app.defaults.set(separate, forKey: "separateFiles")
         let mode = separate ? "separate" : "mix"
+        if wanted("menu") {
+            for dark in [false, true] { try draw(menuSheet(app), "\(prefix)menu-\(mode)", dark: dark) }
+        }
         for (period, back, name) in [(Period.week, 0, "week-this"), (.week, 1, "week-last"), (.month, 0, "30-days"), (.weeks, 0, "weeks-first"), (.year, 0, "12-months-first")] {
             try picture(HistoryView(settings: settings, period: period, back: back), "\(prefix)history-\(name)-\(mode)")
         }
