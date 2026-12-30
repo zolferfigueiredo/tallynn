@@ -56,7 +56,7 @@ final class Store {
             for table in [
                 "project(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, seen INTEGER)",
                 "release(id INTEGER PRIMARY KEY, project INTEGER NOT NULL, tag TEXT NOT NULL, published INTEGER)",
-                "file(id INTEGER PRIMARY KEY, release INTEGER NOT NULL, name TEXT NOT NULL, count INTEGER NOT NULL, peak INTEGER NOT NULL, listed INTEGER NOT NULL)",
+                "file(id INTEGER PRIMARY KEY, release INTEGER NOT NULL, name TEXT NOT NULL, series TEXT NOT NULL, count INTEGER NOT NULL, peak INTEGER NOT NULL, listed INTEGER NOT NULL)",
                 "day(file INTEGER NOT NULL, day TEXT NOT NULL, rise INTEGER NOT NULL, count INTEGER NOT NULL, since INTEGER, at INTEGER NOT NULL, PRIMARY KEY(file, day)) WITHOUT ROWID",
                 "old_day(project INTEGER NOT NULL, day TEXT NOT NULL, rise INTEGER NOT NULL, PRIMARY KEY(project, day)) WITHOUT ROWID",
             ] { try run("CREATE TABLE \(table)") }
@@ -116,14 +116,16 @@ final class Store {
                 let count = file.downloadCount
                 if let old = known[file.id] {
                     if old != (file.name, count, max(old.peak, count), true) {
-                        try run("UPDATE file SET name = ?, count = ?, peak = ?, listed = 1 WHERE id = ?", file.name, count, max(old.peak, count), file.id)
+                        try run(
+                            "UPDATE file SET name = ?, series = ?, count = ?, peak = ?, listed = 1 WHERE id = ?",
+                            file.name, series(file.name, tag: release.tagName), count, max(old.peak, count), file.id)
                     }
                     if old.count != count { try add(max(0, count - old.peak), to: file.id, count: count, since: last, at: now, today: today) }
                 } else {
                     // A file that is new since the last look had none then. Any other is a quiet baseline.
                     let born = max(file.createdAt ?? .distantPast, release.publishedAt ?? .distantPast)
                     let rise = before != nil ? (files.count == 1 ? missed : 0) : last.map { isNew(born, since: $0) } == true ? count : 0
-                    try run("INSERT INTO file VALUES(?, ?, ?, ?, ?, 1)", file.id, release.id, file.name, count, count)
+                    try run("INSERT INTO file VALUES(?, ?, ?, ?, ?, ?, 1)", file.id, release.id, file.name, series(file.name, tag: release.tagName), count, count)
                     try add(rise, to: file.id, count: count, since: rise > 0 ? last : nil, at: now, today: today)
                 }
             }
