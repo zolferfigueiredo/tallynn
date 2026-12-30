@@ -119,7 +119,7 @@ struct MilestonesView: View {
                 } header: {
                     Text(tr("milestones"))
                 } footer: {
-                    Text(tr("milestones_note")).foregroundStyle(.secondary)
+                    Text(tr("milestones_note")).sectionNote()
                 }
             } else {
                 Text(tr("milestones_empty")).foregroundStyle(.secondary)

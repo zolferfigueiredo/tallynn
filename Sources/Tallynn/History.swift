@@ -121,7 +121,7 @@ struct HistoryView: View {
             } header: {
                 StateKey(states: points.values.joined().map(\.state))
             } footer: {
-                Text(tr("history_note")).foregroundStyle(.secondary)
+                Text(tr("history_note")).sectionNote()
             }
             if (try? store.projects())?.isEmpty == false {
                 Section {

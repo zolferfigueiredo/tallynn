@@ -174,7 +174,7 @@ struct ForecastView: View {
                 if !forecasts.isEmpty, !little.isEmpty { others(tr("forecast_little"), little) }
                 if !quiet.isEmpty, quiet.count < versions.count { others(tr("forecast_quiet"), quiet) }
             } footer: {
-                if let note = note(forecasts, now) { Text(note).foregroundStyle(.secondary) }
+                if let note = note(forecasts, now) { Text(note).sectionNote() }
             }
         }
         .formStyle(.grouped)
@@ -250,6 +250,9 @@ struct ForecastChart: View {
     let versions: [ForecastView.Version]
     let now: Date
 
+    /// Or in the app's own window the chart's scale grows to fit the labels, though they are above it.
+    let above = AnnotationOverflowResolution(x: .disabled, y: .disabled)
+
     var body: some View {
         Chart {
             ForEach(versions) { version in
@@ -284,8 +287,8 @@ struct ForecastChart: View {
             RuleMark(x: .value(tr("date"), now))
                 .foregroundStyle(Color.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1))
-                .annotation(position: .topLeading, spacing: 7) { Text(tr("recorded")).font(.caption).foregroundStyle(.secondary).padding(.trailing, 6) }
-                .annotation(position: .topTrailing, spacing: 7) { Text(tr("estimate")).font(.caption).foregroundStyle(.secondary).padding(.leading, 6) }
+                .annotation(position: .topLeading, spacing: 7, overflowResolution: above) { Text(tr("recorded")).font(.caption).foregroundStyle(.secondary).padding(.trailing, 6) }
+                .annotation(position: .topTrailing, spacing: 7, overflowResolution: above) { Text(tr("estimate")).font(.caption).foregroundStyle(.secondary).padding(.leading, 6) }
         }
         .chartXScale(domain: now - 86400...now + 86400)
         .chartXAxis {

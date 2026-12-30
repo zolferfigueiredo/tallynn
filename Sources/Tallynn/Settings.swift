@@ -314,6 +314,15 @@ extension AppDelegate {
     }
 }
 
+extension View {
+    /// A note under a section, in line with the text above it. In the app's own window a grouped Form sets a footer
+    /// larger and at the right, which the previews don't show.
+    func sectionNote() -> some View {
+        font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 10)
+    }
+}
+
 struct SettingsView: View {
     let settings: SettingsModel
 
@@ -457,7 +466,7 @@ struct SettingsView: View {
                 .help(tr("reload"))
             }
         } footer: {
-            if settings.repos?.isEmpty == false { Text(tr("tick")).foregroundStyle(.secondary) }
+            if settings.repos?.isEmpty == false { Text(tr("tick")).sectionNote() }
         }
     }
 
