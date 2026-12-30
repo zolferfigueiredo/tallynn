@@ -26,7 +26,10 @@ BIN=$(swift build "${RELEASE_OPTS[@]}" "${SWIFT_OPTS[@]}" --show-bin-path)
 
 rm -rf dist/dmg
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN/Tallynn" "$APP/Contents/MacOS/"
+# SwiftPM marks the app as built with the macOS 14 SDK, so macOS 26 and later draw it in their old look: smaller
+# switches, older buttons. Marked with the SDK it was built with, it gets System Settings' look.
+vtool -set-build-version macos "$(/usr/libexec/PlistBuddy -c 'Print LSMinimumSystemVersion' Info.plist)" "$(xcrun --show-sdk-version)" \
+    -replace -output "$APP/Contents/MacOS/Tallynn" "$BIN/Tallynn"
 cp Info.plist "$APP/Contents/"
 # Compiled, not run with swift: in a fresh virtual Mac, swift can end without an error and without drawing anything.
 draw() { swiftc -module-cache-path "$WORK/modules" -o "$WORK/$1" "Icon/$1.swift" && "$WORK/$1" "$2"; }

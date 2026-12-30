@@ -315,11 +315,12 @@ extension AppDelegate {
 }
 
 extension View {
-    /// A note under a section, in line with the text above it. In the app's own window a grouped Form sets a footer
-    /// larger and at the right, which the previews don't show.
+    /// A note under a section, in line with the text above it. A grouped Form sets a footer at the right, and before
+    /// macOS 26 larger and starting at the box's edge.
     func sectionNote() -> some View {
-        font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 10)
+        let inset: CGFloat = if #available(macOS 26, *) { 0 } else { 10 }
+        return font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, inset)
     }
 }
 
