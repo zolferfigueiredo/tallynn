@@ -37,6 +37,18 @@ extension AppDelegate {
         (settingsWindow?.delegate as? SettingsModel)?.historyChanged()
     }
 
+    /// Projects go on under other names, with the milestones set for each, unless its new name has its own. All leave
+    /// their old names first, as two may have swapped them.
+    func moveGoals(_ moves: [Store.Move]) {
+        guard !moves.isEmpty else { return }
+        let goals = defaults.dictionary(forKey: "milestones") as? [String: [Int]] ?? [:], left = Set(moves.map(\.from))
+        defaults.set(
+            goals.filter { !left.contains($0.key) }.merging(moves.compactMap { move in goals[move.from].map { (move.to, $0) } }) { own, _ in own },
+            forKey: "milestones")
+        let quiet = Set(defaults.stringArray(forKey: "quietMilestones") ?? [])
+        defaults.set(quiet.subtracting(left).union(moves.filter { quiet.contains($0.from) }.map(\.to)).sorted(), forKey: "quietMilestones")
+    }
+
     func announcesMilestones(of project: String) -> Bool { defaults.stringArray(forKey: "quietMilestones")?.contains(project) != true }
 
     func setAnnouncesMilestones(_ on: Bool, of project: String) {

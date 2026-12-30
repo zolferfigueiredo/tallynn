@@ -14,13 +14,24 @@ import Testing
     ("tool-v1.0-linux-arm64", "v1.0", "tool-linux-arm64"),
     ("tool-linux-v1.0", "v1.0", "tool-linux"),
     ("Browser-64-win64.exe", "v64", "Browser-win64.exe"),
-    ("app-1.10.0.zip", "v1.1", "app.zip"),  // another version than the tag's
+    ("app-1.10.0.zip", "v1.1", "app-1.10.0.zip"),  // another version than the tag's
+    ("app-ubuntu-22.04.deb", "v3", "app-ubuntu-22.04.deb"),  // a system's
     ("1.0.zip", "v1.0", "*.zip"),
     ("app-python3.11.zip", "nightly", "app-python3.11.zip"),
     ("app-x86_64.zip", "nightly", "app-x86_64.zip"),
 ])
 func theSameFileOfEachReleaseIsOne(_ name: String, _ tag: String, _ expected: String) {
     #expect(seriesName(name, tag: tag) == expected)
+}
+
+@Test(arguments: [
+    (["app-ubuntu-20.04.deb", "app-ubuntu-22.04.deb"], "v1.2.0"),
+    (["app-1.2.0-macos-13.0.zip", "app-1.2.0-macos-14.0.zip"], "v1.2.0"),
+    (["app-python-3.11.whl", "app-python-3.12.whl"], "v3.11"),
+    (["App.zip", "App-1.2.0.zip", "App-v1.2.0.zip"], "v1.2.0"),
+])
+func twoFilesOfAReleaseAreNeverOne(_ names: [String], _ tag: String) {
+    #expect(Set(seriesNames(names, tag: tag).values).count == names.count)
 }
 
 @Test(arguments: [

@@ -72,14 +72,14 @@ import Testing
 
 @Test func forksAreLeftOutAndSortedLikeFinder() throws {
     let json = """
-        [{"name": "weej", "full_name": "z/weej", "private": false, "fork": false},
+        [{"id": 7, "name": "weej", "full_name": "z/weej", "private": false, "fork": false},
          {"name": "someone-else", "full_name": "z/someone-else", "private": false, "fork": true},
          {"name": "app10", "full_name": "z/app10", "private": true, "fork": false},
          {"name": "App2", "full_name": "z/App2", "private": false, "fork": false}]
         """
     let repos: [Repo] = try decode(Data(json.utf8))
     #expect(sourceRepos(repos).map(\.name) == ["App2", "app10", "weej"])
-    #expect(sourceRepos(repos)[1].private)
+    #expect(sourceRepos(repos)[1].private && sourceRepos(repos)[2].id == 7)
 }
 
 @Test func anEmptyAnswerKeepsTheLastReleases() {

@@ -12,6 +12,7 @@ nonisolated struct Repo: Decodable, Equatable, Sendable {
     let fullName: String
     let `private`: Bool
     let fork: Bool
+    var id: Int?
 }
 
 nonisolated struct GitHubRelease: Decodable, Sendable {
@@ -26,6 +27,8 @@ nonisolated struct GitHubRelease: Decodable, Sendable {
     let draft: Bool?
     let publishedAt: Date?
     let assets: [Asset]
+    /// Its repository's own id, which GitHub only gives with the user's.
+    var repoID: Int?
 }
 
 nonisolated private struct User: Decodable { let login: String }
@@ -119,7 +122,11 @@ nonisolated let session: URLSession = {
         var releases: [String: [GitHubRelease]] = [:]
         if let token {
             for repo in try await fetchRepos(token: token) where shown.contains(repo.name) {
-                releases[repo.name] = try await newestReleases(repo.fullName, limit: limit, token: token)
+                releases[repo.name] = try await newestReleases(repo.fullName, limit: limit, token: token).map {
+                    var release = $0
+                    release.repoID = repo.id
+                    return release
+                }
             }
         }
         for path in shown where isAdded(path) {

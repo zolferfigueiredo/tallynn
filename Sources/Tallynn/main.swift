@@ -195,6 +195,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func adopt(_ token: String, login: String) {
+        // The days that versions before 0.9 kept name the user's repositories without an owner: this one, whenever they
+        // get into the history file.
+        if defaults.object(forKey: "historyLogin") == nil { defaults.set(defaults.string(forKey: "login") ?? login, forKey: "historyLogin") }
         // Another account's picks and counts mean nothing here; its first refresh is then a baseline.
         if let previous = defaults.string(forKey: "login"), previous != login {
             defaults.set([String](), forKey: "shownRepos")

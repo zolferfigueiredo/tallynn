@@ -11,12 +11,17 @@ nonisolated func seriesName(_ name: String, tag: String) -> String {
         let before = version.contains(".") ? "(?<![0-9])(?<![0-9]\\.)" : "(?<![0-9A-Za-z])(?<![0-9]\\.)"
         rest = rest.replacing("\(before)[vV]?\(NSRegularExpression.escapedPattern(for: version))(?![0-9]|\\.[0-9])", with: "")
     }
-    if rest == name, let found = name.range(of: "(?<![0-9A-Za-z])(?<![0-9]\\.)[vV]?[0-9]+(\\.[0-9]+)+", options: .regularExpression) {
-        rest.removeSubrange(found)
-    }
     guard rest != name else { return name }
     rest = rest.replacing("[-_.+]+([-_.+])", with: "$1").replacing("^[-_+]+|[-_.+]+$", with: "")
     return rest.hasPrefix(".") ? "*\(rest)" : rest
+}
+
+/// What each of a release's files is across versions. Two that would be one, like "App.zip" next to "App-1.2.0.zip", keep
+/// their own names.
+nonisolated func seriesNames(_ names: [String], tag: String) -> [String: String] {
+    let short = Dictionary(names.map { ($0, seriesName($0, tag: tag)) }, uniquingKeysWith: { name, _ in name })
+    let files = Dictionary(grouping: short.keys) { short[$0] }
+    return Dictionary(uniqueKeysWithValues: short.map { ($0, files[$1]?.count == 1 && (short[$1] == nil || $0 == $1) ? $1 : $0) })
 }
 
 /// "1.2.0" for a release tagged "v1.2.0" or "app@1.2.0".

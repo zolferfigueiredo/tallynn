@@ -92,14 +92,38 @@ private func english() { UserDefaults.standard.setVolatileDomain(["language": "e
     #expect(try app.store.progress(of: "z/app")[0].reached.last?.goal == 150)
 }
 
-@MainActor @Test func nothingIsAnnouncedWhileItCantBeSaved() throws {
+@MainActor @Test func nothingIsAnnouncedUntilItCanBeSaved() throws {
     english()
-    let folder = temporaryFolder()
+    let folder = temporaryFolder(), file = folder.appending(path: Store.file)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    try Data("not a database".utf8).write(to: folder.appending(path: Store.file))
+    try Data("not a database".utf8).write(to: file)
     let app = appWithHistory(folder: folder)
     #expect(refresh(app, v1(450)) == [])
     #expect(refresh(app, v1(501)) == [])
+    try FileManager.default.removeItem(at: file)
+    #expect(refresh(app, v1(502)) == ["app reached 500 downloads"])
+    #expect(refresh(app, v1(503)) == [])
+}
+
+@MainActor @Test func namesThatChangeHandsTakeTheirMilestonesAlong() throws {
+    let app = appWithHistory()
+    func look(_ apps: [String: Int]) {
+        app.defaults.set(Array(apps.keys), forKey: "shownRepos")
+        app.apply(.success(Dictionary(uniqueKeysWithValues: apps.map { ($0.key, [release($0.value, "v1", asset($0.value, "App.dmg", 5))]) })))
+    }
+    look(["o/a": 1, "o/b": 2])
+    app.setGoals([111], of: "o/a")
+    app.setAnnouncesMilestones(false, of: "o/a")
+    app.setGoals([222], of: "o/b")
+    look(["o/b": 1, "o/a": 2])
+    #expect(app.goals(of: "o/b") == [111] && !app.announcesMilestones(of: "o/b"))
+    #expect(app.goals(of: "o/a") == [222] && app.announcesMilestones(of: "o/a"))
+    // Another one gets a name whose project isn't shown, and that one's come back with it.
+    look(["o/c": 3])
+    look(["o/b": 3])
+    #expect(app.goals(of: "o/b") == AppDelegate.usualGoals && app.announcesMilestones(of: "o/b"))
+    look(["o/b": 3, "o/d": 1])
+    #expect(app.goals(of: "o/d") == [111] && !app.announcesMilestones(of: "o/d"))
 }
 
 @Test func oneLineEachWithTheHighest() {

@@ -49,18 +49,20 @@ final class Store {
 
     deinit { sqlite3_close_v2(db) }
 
-    // A file and a release have GitHub's own ids: a renamed file keeps its, one uploaded again gets a new one.
-    // `count` is GitHub's last answer, `peak` the highest. A look has a bit for each hour of its day with a refresh:
-    // without one, no downloads is no zero. A milestone's file is '' for the whole project, and its date NULL when it was
-    // passed before Tallynn could see it. hour has a release's rises for the forecast, for 35 days. old_day has the
-    // downloads no file is known for.
+    // A file and a release have GitHub's own ids: a renamed file keeps its, one uploaded again gets a new one. So has a
+    // project in `github`, once the user's own was seen signed in: GitHub gives no id with an added one's releases.
+    // `count` is GitHub's last answer, `peak` the highest, `gone` the last look that had the file, once one doesn't. A
+    // day's rise is late when the file was left out of the looks before it, so it is no download of that day. A look has
+    // a bit for each hour of its day with a refresh: without one, no downloads is no zero. A milestone's file is '' for
+    // the whole project, and its date NULL when it was passed before Tallynn could see it. hour has a release's rises for
+    // the forecast, for 35 days. old_day has the downloads no file is known for.
     private func create(_ old: [String: [String: Int]]) throws {
         try transaction {
             for table in [
-                "project(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, seen INTEGER)",
+                "project(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, seen INTEGER, github INTEGER)",
                 "release(id INTEGER PRIMARY KEY, project INTEGER NOT NULL, tag TEXT NOT NULL, published INTEGER, tracked INTEGER NOT NULL)",
-                "file(id INTEGER PRIMARY KEY, release INTEGER NOT NULL, name TEXT NOT NULL, series TEXT NOT NULL, count INTEGER NOT NULL, peak INTEGER NOT NULL, listed INTEGER NOT NULL)",
-                "day(file INTEGER NOT NULL, day TEXT NOT NULL, rise INTEGER NOT NULL, count INTEGER NOT NULL, since INTEGER, at INTEGER NOT NULL, PRIMARY KEY(file, day)) WITHOUT ROWID",
+                "file(id INTEGER PRIMARY KEY, release INTEGER NOT NULL, name TEXT NOT NULL, series TEXT NOT NULL, count INTEGER NOT NULL, peak INTEGER NOT NULL, gone INTEGER)",
+                "day(file INTEGER NOT NULL, day TEXT NOT NULL, late INTEGER NOT NULL, rise INTEGER NOT NULL, count INTEGER NOT NULL, since INTEGER, at INTEGER NOT NULL, PRIMARY KEY(file, day, late)) WITHOUT ROWID",
                 "hour(release INTEGER NOT NULL, hour INTEGER NOT NULL, rise INTEGER NOT NULL, since INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(release, hour)) WITHOUT ROWID",
                 "look(project INTEGER NOT NULL, day TEXT NOT NULL, hours INTEGER NOT NULL, PRIMARY KEY(project, day)) WITHOUT ROWID",
                 "milestone(project INTEGER NOT NULL, file TEXT NOT NULL, goal INTEGER NOT NULL, reached INTEGER, PRIMARY KEY(project, file, goal)) WITHOUT ROWID",
@@ -82,35 +84,148 @@ final class Store {
         let releases: [GitHubRelease]
         /// The refresh before, nil after a quiet baseline.
         let previous: [Release]?
+        /// Set while refreshes couldn't be saved.
+        var unsaved: Unsaved?
+
+        fileprivate var github: Int? { releases.first?.repoID }
+        fileprivate var ids: String { releases.map { String($0.id) }.joined(separator: ",") }
     }
 
-    /// What a refresh found, all of it or nothing, and the milestones it got to. `last` is the refresh before it.
-    @discardableResult
-    func record(_ found: [Found], last: Date?, at now: Date, calendar: Calendar = .days, goals: (String) -> [Int] = { _ in [] }) throws -> [Milestone] {
+    typealias Move = (from: String, to: String)
+
+    /// What a project had before the first refresh that couldn't be saved: the next one that is counts from there.
+    struct Unsaved: Codable, Equatable {
+        let at: Date
+        let releases: [Release]
+    }
+
+    struct Recorded {
+        /// The milestones it got to.
         var reached: [Milestone] = []
+        /// The projects that couldn't be saved. The others were.
+        var failed: [String: any Error] = [:]
+    }
+
+    /// What a refresh found, for each project all of it or nothing. `last` is the refresh before it. `moved` hears of the
+    /// projects that go on under another name, all at once, before any `goals` are asked for.
+    @discardableResult
+    func record(
+        _ found: [Found], last: Date?, at now: Date, calendar: Calendar = .days, goals: (String) -> [Int] = { _ in [] },
+        moved: ([Move]) -> Void = { _ in }
+    ) throws -> Recorded {
+        var recorded = Recorded()
         try transaction {
-            let hour = calendar.component(.hour, from: now)
+            do {
+                moved(try transaction("SAVEPOINT part") { try carryOver(found) })
+            } catch {
+                for found in found where try otherName(of: found) != nil { recorded.failed[found.project] = error }
+            }
             for found in found {
-                reached += try record(found, last: last, at: now, today: day(now, calendar: calendar), hour: hour, goals: goals(found.project))
+                do {
+                    try transaction("SAVEPOINT part") {
+                        recorded.reached += try record(found, last: last, at: now, calendar: calendar, goals: goals(found.project))
+                    }
+                } catch {
+                    recorded.failed[found.project] = error
+                }
             }
             let oldest = day(months(Self.years * 12, until: now, calendar: calendar).first ?? now, calendar: calendar)
             for table in ["day", "old_day", "look"] { try run("DELETE FROM \(table) WHERE day < ?", oldest) }
             try run("DELETE FROM hour WHERE hour < ?", Int(now.timeIntervalSince1970) / 3600 - 35 * 24)
         }
-        return reached
+        return recorded
     }
 
-    private func record(_ found: Found, last: Date?, at now: Date, today: String, hour: Int, goals: [Int]) throws -> [Milestone] {
+    /// GitHub's ids outlive a new name or owner: what is known by them goes on under the name they came with now. The
+    /// names are freed first, as another project may have taken one. A project whose name is now another's is set aside
+    /// whole, under a name GitHub doesn't allow, until its own repository is seen again.
+    private func carryOver(_ found: [Found]) throws -> [Move] {
+        // Counted without its id, a repository goes on with what its name had. Once the id says it's another one, the
+        // releases listed leave, and the rest is the old one's.
+        for here in found {
+            guard let github = here.github else { continue }
+            let theirs = "SELECT id FROM project WHERE github != ?1 AND id IN (SELECT project FROM release WHERE id IN (\(here.ids)))"
+            guard let id = try rows(theirs, github, read: { $0.int(0) }).first else { continue }
+            try run(
+                "INSERT INTO project(name, seen, github) SELECT ?1, seen, ?2 FROM project WHERE id = ?3 AND NOT EXISTS (SELECT 1 FROM project WHERE github = ?2)",
+                "//\(github)", github, id)
+            try run("UPDATE release SET project = (SELECT id FROM project WHERE github = ?1) WHERE id IN (\(here.ids)) AND project IN (\(theirs))", github)
+        }
+        var moves: [(id: Int, from: String, to: String)] = []
+        for here in found {
+            guard let (id, name) = try otherName(of: here) else { continue }
+            if let there = found.first(where: { $0.project.caseInsensitiveCompare(name) == .orderedSame }) {
+                // One shown under both its names stays where it is.
+                if !Set(there.releases.map(\.id)).isDisjoint(with: here.releases.map(\.id)) { continue }
+                // Another project has the old name, and is recorded there already: only the releases leave.
+                if try !rows("SELECT 1 FROM release WHERE project = ? AND id IN (\(there.ids))", id, read: { $0.int(0) }).isEmpty {
+                    try run("UPDATE release SET project = ? WHERE id IN (\(here.ids))", try self.id(of: here.project))
+                    continue
+                }
+            }
+            moves.append((id, name, here.project))
+        }
+        for move in moves { try run("UPDATE project SET name = ? WHERE id = ?", "/\(move.id)", move.id) }
+        var aside: [Move] = []
+        for here in found {
+            // By the ids of both, else by the releases: none that this name had is among the ones listed with a moved one.
+            let another = try rows(
+                """
+                SELECT id FROM project WHERE name = ?1 AND CASE WHEN github IS NOT NULL AND ?2 IS NOT NULL THEN github != ?2
+                ELSE ?3 AND EXISTS (SELECT 1 FROM release WHERE project = project.id)
+                AND NOT EXISTS (SELECT 1 FROM release WHERE project = project.id AND id IN (\(here.ids))) END
+                """, here.project, here.github, moves.contains { $0.to == here.project } ? 1 : 0
+            ) { $0.int(0) }
+            for id in another {
+                aside.append((here.project, "\(here.project) (\(id))"))
+                try run("UPDATE project SET name = ? WHERE id = ?", aside.last?.to, id)
+            }
+        }
+        for move in moves {
+            if let there = try rows("SELECT id FROM project WHERE name = ? AND id != ?", move.to, move.id, read: { $0.int(0) }).first {
+                for sql in [
+                    """
+                    UPDATE file SET gone = seen FROM release JOIN project ON project.id = release.project WHERE release.id = file.release
+                    AND project.id IN (?1, ?2) AND gone IS NULL AND seen < (SELECT max(seen) FROM project WHERE id IN (?1, ?2))
+                    """,
+                    "UPDATE release SET project = ?2 WHERE project = ?1",
+                    "INSERT INTO look SELECT ?2, day, hours FROM look WHERE project = ?1 ON CONFLICT DO UPDATE SET hours = hours | excluded.hours",
+                    "INSERT INTO old_day SELECT ?2, day, rise FROM old_day WHERE project = ?1 ON CONFLICT DO UPDATE SET rise = rise + excluded.rise",
+                    "INSERT INTO milestone SELECT ?2, file, goal, reached FROM milestone WHERE project = ?1 ON CONFLICT DO UPDATE SET reached = min(reached, excluded.reached)",
+                    "UPDATE project SET seen = (SELECT max(seen) FROM project WHERE id IN (?1, ?2)), github = (SELECT max(github) FROM project WHERE id IN (?1, ?2)) WHERE id = ?2",
+                    "DELETE FROM look WHERE project = ?1", "DELETE FROM old_day WHERE project = ?1",
+                    "DELETE FROM milestone WHERE project = ?1", "DELETE FROM project WHERE id = ?1",
+                ] { try run(sql, move.id, there) }
+            } else {
+                try run("UPDATE project SET name = ? WHERE id = ?", move.to, move.id)
+            }
+        }
+        return moves.map { ($0.from, $0.to) } + aside
+    }
+
+    /// The project that is this repository, or has its releases, under another name.
+    private func otherName(of found: Found) throws -> (id: Int, name: String)? {
+        try rows(
+            "SELECT id, name FROM project WHERE name != ?1 AND (github = ?2 OR id IN (SELECT project FROM release WHERE id IN (\(found.ids)))) LIMIT 1", found.project,
+            found.github
+        ) { ($0.int(0), $0.text(1)) }.first
+    }
+
+    private func record(_ found: Found, last: Date?, at now: Date, calendar: Calendar, goals: [Int]) throws -> [Milestone] {
+        // Shown under two names, and recorded under the other.
+        if try otherName(of: found) != nil { return [] }
+        let today = day(now, calendar: calendar)
         let project = try id(of: found.project)
         let seen = try rows("SELECT seen FROM project WHERE id = ?", project) { $0.date(0) }.first ?? nil
-        var known: [Int: (name: String, count: Int, peak: Int, listed: Bool)] = [:]
-        try each("SELECT file.id, file.name, count, peak, listed FROM file JOIN release ON release.id = file.release WHERE project = ?", project) {
-            known[$0.int(0)] = ($0.text(1), $0.int(2), $0.int(3), $0.int(4) == 1)
+        var known: [Int: (name: String, series: String, count: Int, peak: Int, gone: Date?)] = [:]
+        try each("SELECT file.id, file.name, series, count, peak, gone FROM file JOIN release ON release.id = file.release WHERE project = ?", project) {
+            known[$0.int(0)] = ($0.text(1), $0.text(2), $0.int(3), $0.int(4), $0.date(5))
         }
-        // GitHub sometimes answers with an empty list for a project that has releases.
-        if found.releases.isEmpty, !known.isEmpty { return [] }
         // The first refresh after updating still has the version before's last look.
-        let last = seen ?? (found.previous == nil ? nil : last)
+        let last = seen ?? found.unsaved?.at ?? (found.previous == nil ? nil : last)
+        let earlier = seen == nil ? found.unsaved?.releases ?? found.previous : nil
+        // GitHub sometimes answers with an empty list for a project that has releases.
+        if found.releases.isEmpty, !known.isEmpty || earlier?.isEmpty == false { return [] }
         var listed: Set<Int> = []
         var new: [String: Int] = [:]  // downloads by file across versions, '' for the project's
 
@@ -118,31 +233,41 @@ final class Store {
             try run(
                 "INSERT INTO release VALUES(?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET tag = excluded.tag, published = excluded.published",
                 release.id, project, release.tagName, release.publishedAt, release.publishedAt.flatMap { out in last.map { isNew(out, since: $0) } == true ? out : nil } ?? now)
-            var rises = 0
+            var rises = 0, since = last, wasAway = false
             let files = release.assets.filter { counted($0.name) }
+            let series = seriesNames(files.map(\.name), tag: release.tagName)
             // That version kept a release's downloads but not its files': the ones since are the file's when there is
             // only one, else the project's.
-            let before = seen == nil ? found.previous?.first { $0.tag == release.tagName }?.downloads : nil
+            let before = earlier?.first { $0.tag == release.tagName }?.downloads
             let missed = before.map { max(0, files.reduce(0) { $0 + $1.downloadCount } - $0) } ?? 0
             for file in files {
                 listed.insert(file.id)
-                let count = file.downloadCount, series = seriesName(file.name, tag: release.tagName)
+                let count = file.downloadCount, series = series[file.name] ?? file.name
+                // Not in the look before this one, or its project was left out for a whole day: what came since isn't
+                // today's.
+                let gone = known[file.id]?.gone, from = gone ?? last
+                let late = gone.map { day($0, calendar: calendar) < today } ?? (found.previous == nil && last.map { skipsADay($0, today, calendar) } == true)
                 var rise = 0
                 if let old = known[file.id] {
-                    if old != (file.name, count, max(old.peak, count), true) {
+                    if old != (file.name, series, count, max(old.peak, count), nil) {
                         try run(
-                            "UPDATE file SET name = ?, series = ?, count = ?, peak = ?, listed = 1 WHERE id = ?",
+                            "UPDATE file SET name = ?, series = ?, count = ?, peak = ?, gone = NULL WHERE id = ?",
                             file.name, series, count, max(old.peak, count), file.id)
                     }
                     rise = max(0, count - old.peak)
-                    if old.count != count { try add(rise, to: file.id, count: count, since: last, at: now, today: today) }
+                    if old.count != count { try add(rise, to: file.id, late: late, count: count, since: from, at: now, today: today) }
                 } else {
                     // A file that is new since the last look had none then. Any other is a quiet baseline.
                     let born = max(file.createdAt ?? .distantPast, release.publishedAt ?? .distantPast)
                     rise = before != nil ? (files.count == 1 ? missed : 0) : last.map { isNew(born, since: $0) } == true ? count : 0
-                    try run("INSERT INTO file VALUES(?, ?, ?, ?, ?, ?, 1)", file.id, release.id, file.name, series, count, count)
-                    try add(rise, to: file.id, count: count, since: rise > 0 ? last : nil, at: now, today: today)
+                    try run("INSERT INTO file VALUES(?, ?, ?, ?, ?, ?, NULL)", file.id, release.id, file.name, series, count, count)
+                    try add(rise, to: file.id, late: late && rise > 0, count: count, since: rise > 0 ? last : nil, at: now, today: today)
                 }
+                if late {
+                    wasAway = true
+                    continue
+                }
+                if rise > 0, let from, let before = since { since = min(from, before) }
                 new[series, default: 0] += rise
                 new["", default: 0] += rise
                 rises += rise
@@ -152,21 +277,24 @@ final class Store {
                 new["", default: 0] += missed
                 rises += missed
             }
-            if rises > 0, let last {
+            // The forecast starts over: nothing says when the downloads made while it was away came.
+            if wasAway { try run("UPDATE release SET tracked = ? WHERE id = ?", now, release.id) }
+            if rises > 0, let since {
                 try run(
                     """
                     INSERT INTO hour VALUES(?, ?, ?, ?, ?) ON CONFLICT(release, hour) DO UPDATE SET rise = rise + excluded.rise, at = excluded.at
-                    """, release.id, Int(now.timeIntervalSince1970) / 3600, rises, last, now)
+                    """, release.id, Int(now.timeIntervalSince1970) / 3600, rises, since, now)
             }
         }
-        for (id, file) in known where file.listed && !listed.contains(id) { try run("UPDATE file SET listed = 0 WHERE id = ?", id) }
+        for (id, file) in known where file.gone == nil && !listed.contains(id) { try run("UPDATE file SET gone = ? WHERE id = ?", seen, id) }
         try run(
-            "INSERT INTO look VALUES(?, ?, ?) ON CONFLICT(project, day) DO UPDATE SET hours = hours | excluded.hours", project, today, 1 << hour)
-        try run("UPDATE project SET seen = ? WHERE id = ?", now, project)
+            "INSERT INTO look VALUES(?, ?, ?) ON CONFLICT(project, day) DO UPDATE SET hours = hours | excluded.hours", project, today,
+            1 << calendar.component(.hour, from: now))
+        try run("UPDATE project SET seen = ?, github = COALESCE(github, ?) WHERE id = ?", now, found.github, project)
         let reached = try note(goals, of: project, new: new, at: now)
         // Quiet after a baseline: the first refresh after updating, after ticking or signing in, or with another number
-        // of releases counted.
-        return seen == nil || found.previous == nil ? [] : reached.map { Milestone(project: found.project, file: $0.file, goal: $0.goal) }
+        // of releases counted. One that couldn't be saved was that baseline.
+        return seen == nil && found.unsaved == nil || found.previous == nil ? [] : reached.map { Milestone(project: found.project, file: $0.file, goal: $0.goal) }
     }
 
     /// Notes the goals passed and not noted yet, for the project and each of its files, and returns the ones that `new`
@@ -207,25 +335,25 @@ final class Store {
         return try rows("SELECT id FROM project WHERE name = ?", project) { $0.int(0) }[0]
     }
 
-    private func add(_ rise: Int, to file: Int, count: Int, since: Date?, at now: Date, today: String) throws {
+    private func add(_ rise: Int, to file: Int, late: Bool, count: Int, since: Date?, at now: Date, today: String) throws {
         try run(
             """
-            INSERT INTO day VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(file, day) DO UPDATE
+            INSERT INTO day VALUES(?, ?, ?, ?, ?, ?, ?) ON CONFLICT(file, day, late) DO UPDATE
             SET rise = rise + excluded.rise, count = excluded.count, since = COALESCE(since, excluded.since), at = excluded.at
-            """, file, today, rise, count, since, now)
+            """, file, today, late ? 1 : 0, rise, count, since, now)
     }
 
     private func addOldDay(_ project: Int, _ day: String, _ rise: Int) throws {
         try run("INSERT INTO old_day VALUES(?, ?, ?) ON CONFLICT(project, day) DO UPDATE SET rise = rise + excluded.rise", project, day, rise)
     }
 
-    /// A project's new downloads by day and file, from one day up to but not including another.
+    /// A project's new downloads by day and file, from one day up to but not including another. Late ones have no day.
     func rises(of project: String, from: String = "", before: String = "9999", limit: Int = -1) throws -> [Rise] {
         try rows(
             """
             SELECT day.day, series, SUM(rise) FROM day JOIN file ON file.id = day.file JOIN release ON release.id = file.release
             JOIN project ON project.id = release.project
-            WHERE project.name = ?1 AND day.day >= ?2 AND day.day < ?3 AND rise > 0 GROUP BY day.day, series
+            WHERE project.name = ?1 AND day.day >= ?2 AND day.day < ?3 AND rise > 0 AND late = 0 GROUP BY day.day, series
             UNION ALL SELECT day, NULL, rise FROM old_day JOIN project ON project.id = old_day.project
             WHERE project.name = ?1 AND day >= ?2 AND day < ?3 LIMIT ?4
             """, project, from, before, limit
@@ -262,19 +390,23 @@ final class Store {
         }
         try each(
             """
-            SELECT day.day, tag, file.name, day.count, rise, at, since FROM day JOIN file ON file.id = day.file
+            SELECT day.day, tag, file.name, day.count, rise, at, since, late FROM day JOIN file ON file.id = day.file
             JOIN release ON release.id = file.release JOIN project ON project.id = release.project
-            WHERE project.name = ? ORDER BY day.day, published, file.name
+            WHERE project.name = ? ORDER BY day.day, published, file.name, late DESC
             """, project
         ) {
             let day = $0.text(0), tag = $0.text(1), version = versionNumber(tag), at = $0.date(5), since = $0.int(4) > 0 ? $0.date(6) : nil
-            let next = since.flatMap { calendar.date(byAdding: .day, value: 1, to: $0) }.map { Tallynn.day($0, calendar: calendar) }
             try row(
                 ExportRow(
                     repository: project, release: tag, version: version.isEmpty ? tag : version, asset: $0.text(2), day: day, downloadCount: $0.int(3),
                     newDownloads: $0.int(4), observedAt: at, previousObservedAt: since,
-                    source: next.map { $0 < day } == true ? .reconstructed : .observed))
+                    source: $0.int(7) == 1 || since.map { skipsADay($0, day, calendar) } == true ? .reconstructed : .observed))
         }
+    }
+
+    /// No look on at least one whole day before `day`.
+    private func skipsADay(_ since: Date, _ day: String, _ calendar: Calendar) -> Bool {
+        calendar.date(byAdding: .day, value: 1, to: since).map { Tallynn.day($0, calendar: calendar) < day } == true
     }
 
     /// A project's releases, newest first, with their rises of the last weeks, as of the last look at it, and how many
@@ -283,14 +415,14 @@ final class Store {
         guard let (id, seen) = try rows("SELECT id, seen FROM project WHERE name = ?", project, read: { ($0.int(0), $0.date(1)) }).first, let seen
         else { return nil }
         var steps: [Int: [Track.Step]] = [:]
-        try each("SELECT release, since, at, rise FROM hour JOIN release ON release.id = hour.release WHERE project = ?", id) {
+        try each("SELECT release, since, at, rise FROM hour JOIN release ON release.id = hour.release WHERE project = ? AND at >= tracked", id) {
             guard let since = $0.date(1), let at = $0.date(2) else { return }
             steps[$0.int(0), default: []].append(.init(since: since, at: at, downloads: $0.int(3)))
         }
         let tracks = try rows(
             """
             SELECT release.id, tag, published, tracked, SUM(count) FROM release JOIN file ON file.release = release.id
-            WHERE project = ? AND listed = 1 GROUP BY release.id ORDER BY published DESC
+            WHERE project = ? AND gone IS NULL GROUP BY release.id ORDER BY published DESC
             """, id
         ) { Track(tag: $0.text(1), published: $0.date(2), tracked: $0.date(3) ?? seen, downloads: $0.int(4), steps: steps[$0.int(0)] ?? []) }
         let looks = try rows("SELECT hours FROM look WHERE project = ? AND day >= ?", id, day(seen - 2 * 86400, calendar: calendar)) { $0.int(0).nonzeroBitCount }
@@ -327,7 +459,7 @@ final class Store {
         try each(
             """
             SELECT tag, file.name, count FROM file JOIN release ON release.id = file.release JOIN project ON project.id = release.project
-            WHERE project.name = ? AND listed = 1 AND count > 0 ORDER BY file.name
+            WHERE project.name = ? AND gone IS NULL AND count > 0 ORDER BY file.name
             """, project
         ) { files[$0.text(0), default: []].append(FileCount(name: $0.text(1), downloads: $0.int(2))) }
         return files
@@ -378,13 +510,18 @@ final class Store {
         }
     }
 
-    private func transaction(_ body: () throws -> Void) throws {
-        try run("BEGIN IMMEDIATE")
+    /// All of it or nothing. "SAVEPOINT part" is a part of another one, which can go on without it.
+    @discardableResult
+    private func transaction<T>(_ begin: String = "BEGIN IMMEDIATE", _ body: () throws -> T) throws -> T {
+        let part = begin != "BEGIN IMMEDIATE"
+        try run(begin)
         do {
-            try body()
-            try run("COMMIT")
+            let result = try body()
+            try run(part ? "RELEASE part" : "COMMIT")
+            return result
         } catch {
-            try? run("ROLLBACK")
+            try? run(part ? "ROLLBACK TO part" : "ROLLBACK")
+            if part { try? run("RELEASE part") }
             throw error
         }
     }
@@ -393,8 +530,10 @@ final class Store {
 extension AppDelegate {
     /// A project as the history knows it, "owner/repo", also for the user's own, so another account's of the same name
     /// is another project.
-    func fullName(_ repo: String) -> String {
-        guard !isAdded(repo), let login = defaults.string(forKey: "login") else { return repo }
+    func fullName(_ repo: String) -> String { fullName(repo, login: defaults.string(forKey: "login")) }
+
+    private func fullName(_ repo: String, login: String?) -> String {
+        guard !isAdded(repo), let login else { return repo }
         return "\(login)/\(repo)"
     }
 
@@ -412,7 +551,8 @@ extension AppDelegate {
     func openStore() -> Store {
         // Earlier versions wrote the days by the Mac's own calendar.
         let old = (defaults.dictionary(forKey: "history") as? [String: [String: Int]] ?? [:]).mapValues { gregorianDays($0) }
-        let named = Dictionary(old.map { (fullName($0.key), $0.value) }, uniquingKeysWith: { $0.merging($1, uniquingKeysWith: +) })
+        let login = defaults.string(forKey: "historyLogin") ?? defaults.string(forKey: "login")
+        let named = Dictionary(old.map { (fullName($0.key, login: login), $0.value) }, uniquingKeysWith: { $0.merging($1, uniquingKeysWith: +) })
         do {
             return try Store(in: folder, old: named)
         } catch {
@@ -421,25 +561,43 @@ extension AppDelegate {
         }
     }
 
+    /// By full name.
+    var unsaved: [String: Store.Unsaved] {
+        get { (try? JSONDecoder().decode([String: Store.Unsaved].self, from: defaults.data(forKey: "unsaved") ?? Data())) ?? [:] }
+        set { if newValue != unsaved { defaults.set(newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue), forKey: "unsaved") } }
+    }
+
     /// Returns the milestones to tell about, none while they can't be saved, as they would be told again.
     func recordHistory(_ fetched: [String: [GitHubRelease]], at now: Date = .now) -> [Milestone] {
-        var reached: [Milestone] = []
         if !store.saved {
             let again = openStore()
             if again.saved { store = again }
         }
-        let previous = shownReleases
+        let previous = shownReleases, last = lastRefresh
+        var unsaved = unsaved, recorded = Store.Recorded()
+        let found = fetched.map { Store.Found(project: fullName($0.key), releases: $0.value, previous: previous?[$0.key], unsaved: unsaved[fullName($0.key)]) }
         do {
-            reached = try store.record(
-                fetched.map { Store.Found(project: fullName($0.key), releases: $0.value, previous: previous?[$0.key]) }, last: lastRefresh, at: now,
-                goals: goals)
-            historyFailed = !store.saved
+            recorded = try store.record(found, last: last, at: now, goals: goals, moved: moveGoals)
         } catch {
-            historyFailed = true
-            log.error("history not saved: \(String(describing: error), privacy: .public)")
+            for found in found { recorded.failed[found.project] = error }
         }
+        for (name, error) in recorded.failed {
+            log.error("history of \(name, privacy: .public) not saved: \(String(describing: error), privacy: .public)")
+        }
+        historyFailed = !store.saved || !recorded.failed.isEmpty
+        for (repo, releases) in fetched {
+            let name = fullName(repo)
+            let before = unsaved[name] ?? last.flatMap { last in previous?[repo].map { Store.Unsaved(at: last, releases: $0) } }
+            // An empty answer for one that has releases saves nothing either.
+            if !store.saved || recorded.failed[name] != nil || releases.isEmpty && before?.releases.isEmpty == false {
+                unsaved[name] = before ?? .init(at: now, releases: releaseDownloads(releases))
+            } else {
+                unsaved[name] = nil
+            }
+        }
+        self.unsaved = unsaved
         (settingsWindow?.delegate as? SettingsModel)?.historyChanged()
-        return historyFailed ? [] : announced(reached)
+        return store.saved ? announced(recorded.reached) : []
     }
 }
 
