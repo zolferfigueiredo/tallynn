@@ -101,6 +101,7 @@ extension AppDelegate {
     var releaseLimit = 50
     var separateFiles = false
     var notifications = true
+    var usageData = true
     /// What's typed in Repositories' field.
     private(set) var adding = ""
     /// Its matches in the order they had as it was typed, so a row doesn't jump from under the pointer once followed.
@@ -127,6 +128,7 @@ extension AppDelegate {
         releaseLimit = app.releaseLimit
         separateFiles = app.separateFiles
         notifications = app.defaults.bool(forKey: "notifications")
+        usageData = app.sendsUsageData
         historyChanged()
         if app.token != nil { return signedIn(app.defaults.string(forKey: "login") ?? "GitHub") }
         guard signingIn == nil else { return }
@@ -323,6 +325,11 @@ extension AppDelegate {
         log.notice("notifications = \(on)")
     }
 
+    func setUsageData(_ on: Bool) {
+        usageData = on
+        app.setUsageData(on)
+    }
+
     func setInterval(_ minutes: Int) {
         interval = minutes
         app.setInterval(minutes)
@@ -414,6 +421,10 @@ struct SettingsView: View {
                     Text(tr("files_note"))
                 }
                 Toggle(tr("notifications"), isOn: Binding(get: { settings.notifications }, set: { settings.setNotifications($0) }))
+                Toggle(isOn: Binding(get: { settings.usageData }, set: { settings.setUsageData($0) })) {
+                    Text(tr("usage_data"))
+                    Text(tr("usage_data_note"))
+                }
             }
             // Where the total shows. Both can be off.
             Section(tr("total")) {
