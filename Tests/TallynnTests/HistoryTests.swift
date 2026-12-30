@@ -17,12 +17,13 @@ private func bars(_ period: Period, _ downloads: [String: Int], recorded: [Strin
         edges: period.edges(back: back, until: date(now), calendar: calendar), until: date(now), calendar: calendar)
 }
 
-@Test func thirtyDaysAreAsBefore() {
+@Test func thirtyDaysShowTheOnesNotRecorded() {
     let downloads = ["2026-12-21": 3, "2026-12-20": 4, "2026-12-14": 5, "2026-11-22": 6, "2026-11-21": 7]
     let month = bars(.month, downloads, until: "2026-12-21")
     #expect(month.count == 30)
     #expect(month.reduce(0) { $0 + $1.downloads } == 18)  // 21 November is a day too old
-    #expect(month.allSatisfy { $0.state == .recorded })
+    #expect(month.filter { $0.state == .recorded }.map(\.downloads) == [6, 5, 4, 3])
+    #expect(month.filter { $0.state == .unknown }.count == 26)
     #expect(Period.month.pages(recorded: Set(downloads.keys), until: date("2026-12-21"), calendar: utc) == [0])
 }
 
@@ -75,6 +76,18 @@ private func bars(_ period: Period, _ downloads: [String: Int], recorded: [Strin
     let recorded = try store.recordedDays(of: "z/app")
     #expect(recorded.sorted() == ["2022-06-01", "2023-06-01", "2024-06-01", "2025-06-01", "2026-06-01", "2026-12-30"])
     #expect(Period.year.pages(recorded: recorded, until: date("2026-12-30"), calendar: utc) == [0, 1, 2, 3, 4])
+}
+
+@MainActor @Test func aRepositoryOfOnesOwnAddedWhileSignedOutHasItsHistory() throws {
+    let app = appWithHistory(), files = [release(1, "v1", asset(1, "App.dmg", 102))]
+    app.disconnect(.signedOut)
+    app.show("z/app", true)
+    app.apply(.success(["z/app": files]))
+    app.apply(.success(["z/app": files]))
+    let settings = SettingsModel(app: app)
+    #expect(settings.countedRepos == ["z/app"] && app.shortName("z/app") == "z/app")
+    let points = try #require(HistoryView(settings: settings, period: .month).load().points["z/app"])
+    #expect(points.last?.state == .recorded)
 }
 
 @MainActor @Test func separateFilesAddUpToMix() throws {

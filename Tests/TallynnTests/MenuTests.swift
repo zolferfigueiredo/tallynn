@@ -58,14 +58,36 @@ func totalReadsInItsBadge(_ name: NSAppearance.Name) throws {
     let app = appWithHistory()
     let v2 = release(2, "v2", asset(3, "App-2.exe", 4), asset(4, "App-2.dmg", 6), asset(5, "App-2.zip", 0), asset(6, "SHA256SUMS", 9))
     app.apply(.success(["app": [v2, release(1, "v1", asset(1, "App-1.dmg", 102))]]))
-    func rows() -> [String] {
-        let menu = app.versionsMenu(app.releases["app"] ?? [], repo: "app")
-        return (menu?.items ?? []).compactMap { $0.view as? CountRow }.map { "\(Int($0.indent)) \($0.name) \($0.top)\($0.badge ? " badge" : "")" }
+    /// The repository's submenu, made only once it opens.
+    func rows() throws -> [String] {
+        let menu = NSMenu()
+        app.menuNeedsUpdate(menu)
+        let submenu = try #require(menu.items.first { $0.title == "app" }?.submenu)
+        #expect(submenu.items.isEmpty && submenu.delegate === app)
+        app.menuNeedsUpdate(submenu)
+        return submenu.items.compactMap { $0.view as? CountRow }.map { "\(Int($0.indent)) \($0.name) \($0.top)\($0.badge ? " badge" : "")" }
     }
     let mixed = ["16 v2 10", "16 v1 102 badge"]
-    #expect(rows() == mixed)
+    #expect(try rows() == mixed)
     app.defaults.set(true, forKey: "separateFiles")
-    #expect(rows() == ["16 v2 10", "32 App-2.dmg 6", "32 App-2.exe 4", "16 v1 102 badge", "32 App-1.dmg 102"])
+    #expect(try rows() == ["16 v2 10", "32 App-2.dmg 6", "32 App-2.exe 4", "16 v1 102 badge", "32 App-1.dmg 102"])
     app.defaults.set(false, forKey: "separateFiles")
-    #expect(rows() == mixed)
+    #expect(try rows() == mixed)
+    // Nothing downloaded, nothing to open.
+    app.apply(.success(["app": [release(1, "v1", asset(1, "App-1.dmg", 0))]]))
+    let menu = NSMenu()
+    app.menuNeedsUpdate(menu)
+    #expect(menu.items.first { $0.title == "app" }?.hasSubmenu == false)
+}
+
+/// Growing while it opens moves the page up, under the toolbar.
+@MainActor @Test(arguments: SettingsTab.allCases) func settingsOpensAtItsPagesSize(tab: SettingsTab) throws {
+    let suite = "tallynn-test-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let app = AppDelegate(defaults: defaults, folder: .temporaryDirectory.appending(path: suite))
+    defer { try? FileManager.default.removeItem(at: app.folder) }
+    let window = app.makeSettings(tab, SettingsModel(app: app))
+    let page = try #require((window.contentViewController as? NSTabViewController)?.tabViewItems[tab.rawValue].viewController)
+    #expect(window.contentView?.frame.size == page.preferredContentSize)
 }

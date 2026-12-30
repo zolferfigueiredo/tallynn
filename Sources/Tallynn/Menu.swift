@@ -9,9 +9,11 @@ extension AppDelegate {
         return false
     }
 
-    // Rebuilt on every open, so counts and the login and Dock states are always current.
+    // Rebuilt on every open, so counts and the login and Dock states are always current. A repository's submenu is made
+    // when it opens itself: its title is the repository's.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        if !menu.title.isEmpty { return addVersions(to: menu, repo: menu.title) }
         @discardableResult
         func add(_ title: String, _ action: Selector? = nil, on: Bool = false, enabled: Bool = true, key: String = "") -> NSMenuItem {
             let entry = NSMenuItem(title: title, action: action, keyEquivalent: key)
@@ -47,7 +49,10 @@ extension AppDelegate {
             let indent: CGFloat = login || docked ? 30 : 16
             for row in rows {
                 let entry = add(row.repo)  // the title still serves type-select and VoiceOver
-                entry.submenu = versionsMenu(releases[row.repo] ?? [], repo: row.repo)
+                if row.top > 0 {
+                    entry.submenu = NSMenu(title: row.repo)
+                    entry.submenu?.delegate = self
+                }
                 entry.view = CountRow(
                     name: row.repo, latest: row.latest == row.top ? nil : row.latest, top: row.top,
                     column: column, indent: indent)
@@ -105,13 +110,10 @@ extension AppDelegate {
     /// A repository's releases with downloads, newest first, each with its count in grey on the right, the most
     /// downloaded's in a badge as in the repository's row, and in Separate its files with downloads under it. Clicking
     /// one opens its page on GitHub, with its files.
-    func versionsMenu(_ releases: [Release], repo: String) -> NSMenu? {
-        let shown = releases.filter { $0.downloads > 0 }
-        guard let top = shown.map(\.downloads).max() else { return nil }
-        let menu = NSMenu()
+    func addVersions(to menu: NSMenu, repo: String) {
+        let shown = (shownReleases?[repo] ?? []).filter { $0.downloads > 0 }
+        let top = shown.map(\.downloads).max() ?? 0
         let login = defaults.string(forKey: "login")
-        // ponytail: every project's rows are made as the menu opens; make them as each submenu opens if a project with
-        // thousands of files slows that down.
         let files = separateFiles ? (try? store.files(of: fullName(repo))) ?? [:] : [:]
         for release in shown {
             let entry = NSMenuItem(title: release.tag, action: #selector(openRelease), keyEquivalent: "")
@@ -130,7 +132,6 @@ extension AppDelegate {
                 menu.addItem(row)
             }
         }
-        return menu
     }
 
     @objc func openRelease(_ sender: NSMenuItem) {

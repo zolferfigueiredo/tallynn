@@ -537,9 +537,9 @@ extension AppDelegate {
         return "\(login)/\(repo)"
     }
 
-    /// The other way round from fullName.
+    /// The other way round from fullName. One of the user's own added while signed out is shown by its full name.
     func shortName(_ name: String) -> String {
-        guard let login = defaults.string(forKey: "login"), name.hasPrefix("\(login)/") else { return name }
+        guard !shownRepos.contains(name), let login = defaults.string(forKey: "login"), name.hasPrefix("\(login)/") else { return name }
         return String(name.dropFirst(login.count + 1))
     }
 

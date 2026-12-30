@@ -68,7 +68,7 @@ nonisolated enum Period {
     func points(_ rises: [Rise], recorded: Set<String>, edges: [Date], until now: Date, calendar: Calendar = .days) -> [HistoryPoint] {
         let starts = edges.map { day($0, calendar: calendar) }
         guard edges.count > 1 else { return [] }
-        var points = edges.dropLast().map { HistoryPoint(date: $0, state: $0 > now ? .toCome : self == .month ? .recorded : .unknown) }
+        var points = edges.dropLast().map { HistoryPoint(date: $0, state: $0 > now ? .toCome : .unknown) }
         func bar(_ day: String) -> Int? { starts.lastIndex { $0 <= day }.flatMap { points.indices.contains($0) ? $0 : nil } }
         for recorded in recorded { if let bar = bar(recorded) { points[bar].state = .recorded } }
         for rise in rises { if let bar = bar(rise.day) { points[bar].rises[rise.series, default: 0] += rise.downloads } }
@@ -86,17 +86,9 @@ struct HistoryView: View {
         // Read here so a new language redraws every string below.
         let _ = settings.language
         let _ = settings.refreshes
-        let now = Date.now
         let store = settings.app.store
         let repos = settings.countedRepos
-        let names = Dictionary(uniqueKeysWithValues: repos.map { ($0, settings.app.fullName($0)) })
-        let recorded = names.mapValues { (try? store.recordedDays(of: $0)) ?? [] }
-        let pages = period.pages(recorded: recorded.values.reduce(into: []) { $0.formUnion($1) }, until: now)
-        let edges = period.edges(back: back, until: now)
-        let points = names.mapValues { name in
-            let rises = (try? store.rises(of: name, from: day(edges[0]), before: day(edges[edges.count - 1]))) ?? []
-            return period.points(rises, recorded: recorded[settings.app.shortName(name)] ?? [], edges: edges, until: now)
-        }
+        let (names, pages, edges, points) = load()
         Form {
             Section {
                 Picker(tr("history"), selection: Binding(get: { period }, set: { (period, back) = ($0, 0) })) {
@@ -127,7 +119,7 @@ struct HistoryView: View {
                     }
                 }
             } header: {
-                if period != .month { StateKey(states: points.values.joined().map(\.state)) }
+                StateKey(states: points.values.joined().map(\.state))
             } footer: {
                 Text(tr("history_note")).foregroundStyle(.secondary)
             }
@@ -138,6 +130,21 @@ struct HistoryView: View {
         .formStyle(.grouped)
         .frame(width: settingsWidth)
         .frame(maxHeight: 640)
+    }
+
+    /// The names the shown repositories are recorded under, the pages to offer, where this one's bars start, and each
+    /// repository's.
+    func load(now: Date = .now) -> (names: [String: String], pages: [Int], edges: [Date], points: [String: [HistoryPoint]]) {
+        let store = settings.app.store
+        let names = Dictionary(uniqueKeysWithValues: settings.countedRepos.map { ($0, settings.app.fullName($0)) })
+        let recorded = names.mapValues { (try? store.recordedDays(of: $0)) ?? [] }
+        let edges = period.edges(back: back, until: now)
+        let points = names.map { repo, name in
+            let rises = (try? store.rises(of: name, from: day(edges[0]), before: day(edges[edges.count - 1]))) ?? []
+            return (repo, period.points(rises, recorded: recorded[repo] ?? [], edges: edges, until: now))
+        }
+        let pages = period.pages(recorded: recorded.values.reduce(into: []) { $0.formUnion($1) }, until: now)
+        return (names, pages, edges, Dictionary(uniqueKeysWithValues: points))
     }
 
     /// The page's name and dates between the arrows, which skip pages nothing was recorded in.

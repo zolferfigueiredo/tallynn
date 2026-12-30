@@ -59,7 +59,7 @@ extension Strings {
         "get_gh": "Get GitHub CLI",
         "history": "History",
         "history_empty": "Nothing yet. New downloads show here from the next refresh that finds some.",
-        "history_failed": "Tallynn can’t write its history file, {path}. Counting goes on, and what is missing is added once the file can be written again. Your earlier history is safe.",
+        "history_failed": "Tallynn can’t write its history file, {path}. Counting goes on, and Tallynn adds what it still can once the file can be written again. Your earlier history is safe.",
         "history_note": "Each repository’s new downloads per day, added up at each refresh and kept on this Mac for 5 years. Downloads made while Tallynn wasn’t running count on the day of its next refresh.",
         "hour": "1 hour",
         "install_now": "Install version {version} now",

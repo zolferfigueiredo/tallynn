@@ -120,7 +120,8 @@ struct Dice: RandomNumberGenerator {
 @MainActor private func menuSheet(_ app: AppDelegate) throws -> NSView {
     let menu = NSMenu()
     app.menuNeedsUpdate(menu)
-    let sub = try #require(menu.items.compactMap(\.submenu).first { $0.items.contains { $0.title == "v1.3.0" } })
+    let sub = try #require(menu.items.first { $0.title == "harbor" }?.submenu)
+    app.menuNeedsUpdate(sub)
     let sheet = NSView()
     var x: CGFloat = 16, height: CGFloat = 0
     for menu in [menu, sub] {

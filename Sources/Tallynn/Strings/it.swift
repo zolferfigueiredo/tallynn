@@ -59,7 +59,7 @@ extension Strings {
         "get_gh": "Scarica GitHub CLI",
         "history": "Cronologia",
         "history_empty": "Ancora niente. I nuovi download appariranno qui dal prossimo aggiornamento che ne trova.",
-        "history_failed": "Tallynn non riesce a scrivere il file della cronologia, {path}. Il conteggio continua, e ciò che manca verrà aggiunto quando il file sarà di nuovo scrivibile. La cronologia precedente è al sicuro.",
+        "history_failed": "Tallynn non riesce a scrivere il file della cronologia, {path}. Il conteggio continua, e Tallynn aggiungerà ciò che ancora può quando il file sarà di nuovo scrivibile. La cronologia precedente è al sicuro.",
         "history_note": "Nuovi download di ogni repository al giorno, sommati a ogni aggiornamento e conservati su questo Mac per 5 anni. Quelli avvenuti mentre Tallynn non era aperto contano nel giorno dell’aggiornamento successivo.",
         "hour": "1 ora",
         "install_now": "Installa ora la versione {version}",

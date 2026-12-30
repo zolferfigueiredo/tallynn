@@ -62,6 +62,8 @@ extension AppDelegate {
         window.styleMask = [.titled, .closable]
         window.toolbarStyle = .preference
         window.isReleasedWhenClosed = false
+        // Or the tabs grow it from 500 points as it opens, twice, and a taller page ends up under the toolbar.
+        if let page = tabs.tabViewItems[tab.rawValue].viewController { window.setContentSize(page.preferredContentSize) }
         return window
     }
 

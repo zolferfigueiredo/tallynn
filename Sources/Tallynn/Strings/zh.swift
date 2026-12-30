@@ -59,7 +59,7 @@ extension Strings {
         "get_gh": "获取 GitHub CLI",
         "history": "历史",
         "history_empty": "暂无数据。下次刷新发现新下载后，会显示在这里。",
-        "history_failed": "Tallynn 无法写入历史记录文件：{path}。计数仍在继续，文件恢复可写后会补上缺少的数据。你之前的历史记录是安全的。",
+        "history_failed": "Tallynn 无法写入历史记录文件：{path}。计数仍在继续，文件恢复可写后，Tallynn 会尽量补上缺少的数据。你之前的历史记录是安全的。",
         "history_note": "每个仓库每天的新下载量，每次刷新时累加，并在这台 Mac 上保留 5 年。Tallynn 未运行期间的下载量计入下次刷新的那一天。",
         "hour": "1 小时",
         "install_now": "立即安装版本 {version}",
