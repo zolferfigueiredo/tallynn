@@ -4,15 +4,15 @@ import Testing
 
 @Test func projectFilesCountButChecksumsAndMetadataDont() throws {
     let json = """
-        [{"tag_name": "v2.0", "assets": [{"name": "App.dmg", "download_count": 300}, {"name": "App.exe", "download_count": 50},
-                                         {"name": "App.zip", "download_count": 10}, {"name": "checksums.txt", "download_count": 99},
-                                         {"name": "App.dmg.sig", "download_count": 7}, {"name": "App.dmg.blockmap", "download_count": 8},
-                                         {"name": "latest-mac.yml", "download_count": 900}, {"name": "SHA256SUMS", "download_count": 4},
-                                         {"name": "sbom.spdx.json", "download_count": 3}]},
-         {"tag_name": "v1.0", "assets": [{"name": "App.pkg", "download_count": 1}, {"name": "App.msi", "download_count": 2},
-                                         {"name": "app_1.0_amd64.deb", "download_count": 4}, {"name": "app-1.0-linux.tar.gz", "download_count": 8},
-                                         {"name": "firmware.bin", "download_count": 16}, {"name": "app-v1.0-linux-arm64", "download_count": 11}]},
-         {"tag_name": "v0.9", "assets": [{"name": "notes.txt", "download_count": 5}]}]
+        [{"id": 1, "tag_name": "v2.0", "assets": [{"id": 2, "name": "App.dmg", "download_count": 300}, {"id": 3, "name": "App.exe", "download_count": 50},
+                                         {"id": 4, "name": "App.zip", "download_count": 10}, {"id": 5, "name": "checksums.txt", "download_count": 99},
+                                         {"id": 6, "name": "App.dmg.sig", "download_count": 7}, {"id": 7, "name": "App.dmg.blockmap", "download_count": 8},
+                                         {"id": 8, "name": "latest-mac.yml", "download_count": 900}, {"id": 9, "name": "SHA256SUMS", "download_count": 4},
+                                         {"id": 10, "name": "sbom.spdx.json", "download_count": 3}]},
+         {"id": 11, "tag_name": "v1.0", "assets": [{"id": 12, "name": "App.pkg", "download_count": 1}, {"id": 13, "name": "App.msi", "download_count": 2},
+                                         {"id": 14, "name": "app_1.0_amd64.deb", "download_count": 4}, {"id": 15, "name": "app-1.0-linux.tar.gz", "download_count": 8},
+                                         {"id": 16, "name": "firmware.bin", "download_count": 16}, {"id": 17, "name": "app-v1.0-linux-arm64", "download_count": 11}]},
+         {"id": 18, "tag_name": "v0.9", "assets": [{"id": 19, "name": "notes.txt", "download_count": 5}]}]
         """
     let releases: [GitHubRelease] = try decode(Data(json.utf8))
     #expect(
@@ -139,8 +139,8 @@ import Testing
 
 @Test func aDraftNeverCounts() throws {
     let json = """
-        [{"tag_name": "v1", "draft": true, "published_at": null, "assets": [{"name": "App.dmg", "download_count": 0}]},
-         {"tag_name": "v1", "draft": false, "published_at": "2026-12-20T10:00:00Z", "assets": [{"name": "App.dmg", "download_count": 100}]}]
+        [{"id": 2, "tag_name": "v1", "draft": true, "published_at": null, "assets": [{"id": 2, "name": "App.dmg", "download_count": 0}]},
+         {"id": 1, "tag_name": "v1", "draft": false, "published_at": "2026-12-20T10:00:00Z", "assets": [{"id": 1, "name": "App.dmg", "download_count": 100}]}]
         """
     let releases = releaseDownloads(published(try decode(Data(json.utf8))))
     #expect(releases == [Release(tag: "v1", downloads: 100, published: try Date("2026-12-20T10:00:00Z", strategy: .iso8601))])

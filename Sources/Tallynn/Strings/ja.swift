@@ -37,7 +37,8 @@ extension Strings {
         "get_gh": "GitHub CLI を入手",
         "history": "履歴",
         "history_empty": "まだありません。新しいダウンロードが見つかった次の更新から、ここに表示されます。",
-        "history_note": "各リポジトリの1日ごとの新しいダウンロード数を、更新のたびに合計し、このMacに12か月間保存します。Tallynnが動いていない間のダウンロードは、次の更新の日に数えられます。",
+        "history_failed": "Tallynnが履歴ファイルに書き込めません：{path}。カウントは続き、書き込めるようになれば不足分が追加されます。これまでの履歴は無事です。",
+        "history_note": "各リポジトリの1日ごとの新しいダウンロード数を、更新のたびに合計し、このMacに5年間保存します。Tallynnが動いていない間のダウンロードは、次の更新の日に数えられます。",
         "hour": "1 時間",
         "install_now": "バージョン {version} を今すぐインストール",
         "installed": "バージョン {version} をインストールしました。",
@@ -100,8 +101,8 @@ extension Strings {
         "updating_to": "Tallynn を {version} にアップデート中",
         "version": "バージョン {version}",
         "waiting": "GitHub を待っています…",
-        "weekly": "毎週",
         "website": "Web サイト",
+        "weekly": "毎週",
         "wrong_download": "ダウンロードしたファイルは Tallynn {version} ではありません。",
     ]
 }

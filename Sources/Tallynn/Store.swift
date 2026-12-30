@@ -1,0 +1,275 @@
+import Foundation
+import SQLite3
+
+nonisolated struct StoreError: Error { let message: String }
+
+extension Calendar {
+    /// Days are kept by the Gregorian calendar whichever one the Mac shows, so changing that doesn't move them.
+    nonisolated static var days: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = .current
+        calendar.firstWeekday = Calendar.current.firstWeekday
+        return calendar
+    }
+}
+
+/// Each file's new downloads by local day, kept five years in one SQLite file. GitHub only gives counts so far, so a
+/// file's downloads are the rises over the highest count it had: one GitHub lowers and raises again isn't counted
+/// twice, and what a refresh missed is in the next one's rise.
+final class Store {
+    nonisolated static let file = "history.sqlite"
+    nonisolated static let years = 5
+
+    nonisolated(unsafe) private let db: OpaquePointer
+    /// False for the one kept in memory while the file can't be opened.
+    let saved: Bool
+
+    /// A new file starts with `old`, the days earlier versions kept per project in the preferences, which stay there
+    /// untouched. nil for a folder keeps everything in memory.
+    init(in folder: URL?, old: [String: [String: Int]] = [:]) throws {
+        if let folder {
+            // Private repositories' names are in it.
+            try FileManager.default.createDirectory(
+                at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        }
+        var handle: OpaquePointer?
+        let path = folder?.appending(path: Self.file).path ?? ":memory:"
+        let status = sqlite3_open_v2(path, &handle, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil)
+        guard let handle else { throw StoreError(message: "no memory") }
+        db = handle
+        saved = folder != nil
+        guard status == SQLITE_OK else { throw failure }
+        sqlite3_busy_timeout(db, 2000)  // the copy this one takes over from may still be writing
+        switch try rows("PRAGMA user_version", read: { $0.int(0) }).first {
+        case 0: try create(old)
+        case 1: break
+        default: throw StoreError(message: "made by a newer Tallynn")
+        }
+    }
+
+    deinit { sqlite3_close_v2(db) }
+
+    // A file and a release have GitHub's own ids: a renamed file keeps its, one uploaded again gets a new one.
+    // `count` is GitHub's last answer, `peak` the highest. old_day has the downloads no file is known for.
+    private func create(_ old: [String: [String: Int]]) throws {
+        try transaction {
+            for table in [
+                "project(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, seen INTEGER)",
+                "release(id INTEGER PRIMARY KEY, project INTEGER NOT NULL, tag TEXT NOT NULL, published INTEGER)",
+                "file(id INTEGER PRIMARY KEY, release INTEGER NOT NULL, name TEXT NOT NULL, count INTEGER NOT NULL, peak INTEGER NOT NULL, listed INTEGER NOT NULL)",
+                "day(file INTEGER NOT NULL, day TEXT NOT NULL, rise INTEGER NOT NULL, count INTEGER NOT NULL, since INTEGER, at INTEGER NOT NULL, PRIMARY KEY(file, day)) WITHOUT ROWID",
+                "old_day(project INTEGER NOT NULL, day TEXT NOT NULL, rise INTEGER NOT NULL, PRIMARY KEY(project, day)) WITHOUT ROWID",
+            ] { try run("CREATE TABLE \(table)") }
+            for index in ["release_project ON release(project)", "file_release ON file(release)", "day_day ON day(day)"] {
+                try run("CREATE INDEX \(index)")
+            }
+            for (name, days) in old {
+                let project = try id(of: name)
+                for (day, rise) in days { try addOldDay(project, day, rise) }
+            }
+            try run("PRAGMA user_version = 1")
+        }
+    }
+
+    // MARK: Recording
+
+    struct Found {
+        let project: String
+        let releases: [GitHubRelease]
+        /// The refresh before, nil after a quiet baseline.
+        let previous: [Release]?
+    }
+
+    /// What a refresh found, all of it or nothing. `last` is the refresh before it.
+    func record(_ found: [Found], last: Date?, at now: Date, calendar: Calendar = .days) throws {
+        try transaction {
+            for found in found { try record(found, last: last, at: now, today: day(now, calendar: calendar)) }
+            let oldest = day(months(Self.years * 12, until: now, calendar: calendar).first ?? now, calendar: calendar)
+            for table in ["day", "old_day"] { try run("DELETE FROM \(table) WHERE day < ?", oldest) }
+        }
+    }
+
+    private func record(_ found: Found, last: Date?, at now: Date, today: String) throws {
+        let project = try id(of: found.project)
+        let seen = try rows("SELECT seen FROM project WHERE id = ?", project) { $0.date(0) }.first ?? nil
+        var known: [Int: (name: String, count: Int, peak: Int, listed: Bool)] = [:]
+        try each("SELECT file.id, file.name, count, peak, listed FROM file JOIN release ON release.id = file.release WHERE project = ?", project) {
+            known[$0.int(0)] = ($0.text(1), $0.int(2), $0.int(3), $0.int(4) == 1)
+        }
+        // GitHub sometimes answers with an empty list for a project that has releases.
+        if found.releases.isEmpty, !known.isEmpty { return }
+        // The first refresh after updating still has the version before's last look.
+        let last = seen ?? (found.previous == nil ? nil : last)
+        var listed: Set<Int> = []
+
+        for release in found.releases {
+            try run(
+                "INSERT INTO release VALUES(?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET tag = excluded.tag, published = excluded.published",
+                release.id, project, release.tagName, release.publishedAt)
+            let files = release.assets.filter { counted($0.name) }
+            // That version kept a release's downloads but not its files': the ones since are the file's when there is
+            // only one, else the project's.
+            let before = seen == nil ? found.previous?.first { $0.tag == release.tagName }?.downloads : nil
+            let missed = before.map { max(0, files.reduce(0) { $0 + $1.downloadCount } - $0) } ?? 0
+            for file in files {
+                listed.insert(file.id)
+                let count = file.downloadCount
+                if let old = known[file.id] {
+                    if old != (file.name, count, max(old.peak, count), true) {
+                        try run("UPDATE file SET name = ?, count = ?, peak = ?, listed = 1 WHERE id = ?", file.name, count, max(old.peak, count), file.id)
+                    }
+                    if old.count != count { try add(max(0, count - old.peak), to: file.id, count: count, since: last, at: now, today: today) }
+                } else {
+                    // A file that is new since the last look had none then. Any other is a quiet baseline.
+                    let born = max(file.createdAt ?? .distantPast, release.publishedAt ?? .distantPast)
+                    let rise = before != nil ? (files.count == 1 ? missed : 0) : last.map { isNew(born, since: $0) } == true ? count : 0
+                    try run("INSERT INTO file VALUES(?, ?, ?, ?, ?, 1)", file.id, release.id, file.name, count, count)
+                    try add(rise, to: file.id, count: count, since: rise > 0 ? last : nil, at: now, today: today)
+                }
+            }
+            if files.count > 1, missed > 0 { try addOldDay(project, today, missed) }
+        }
+        for (id, file) in known where file.listed && !listed.contains(id) { try run("UPDATE file SET listed = 0 WHERE id = ?", id) }
+        try run("UPDATE project SET seen = ? WHERE id = ?", now, project)
+    }
+
+    private func id(of project: String) throws -> Int {
+        try run("INSERT INTO project(name) VALUES(?) ON CONFLICT DO NOTHING", project)
+        return try rows("SELECT id FROM project WHERE name = ?", project) { $0.int(0) }[0]
+    }
+
+    private func add(_ rise: Int, to file: Int, count: Int, since: Date?, at now: Date, today: String) throws {
+        try run(
+            """
+            INSERT INTO day VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(file, day) DO UPDATE
+            SET rise = rise + excluded.rise, count = excluded.count, since = COALESCE(since, excluded.since), at = excluded.at
+            """, file, today, rise, count, since, now)
+    }
+
+    private func addOldDay(_ project: Int, _ day: String, _ rise: Int) throws {
+        try run("INSERT INTO old_day VALUES(?, ?, ?) ON CONFLICT(project, day) DO UPDATE SET rise = rise + excluded.rise", project, day, rise)
+    }
+
+    // MARK: Reading
+
+    /// A project's new downloads by day, days without any left out.
+    func days(of project: String) throws -> [String: Int] {
+        var days: [String: Int] = [:]
+        try each(
+            """
+            SELECT day.day, SUM(rise) FROM day JOIN file ON file.id = day.file JOIN release ON release.id = file.release
+            JOIN project ON project.id = release.project WHERE project.name = ?1 AND rise > 0 GROUP BY day.day
+            UNION ALL SELECT day, rise FROM old_day JOIN project ON project.id = old_day.project WHERE project.name = ?1
+            """, project
+        ) { days[$0.text(0), default: 0] += $0.int(1) }
+        return days
+    }
+
+    // MARK: SQLite
+
+    struct Row {
+        fileprivate let statement: OpaquePointer?
+        func int(_ column: Int32) -> Int { Int(sqlite3_column_int64(statement, column)) }
+        func text(_ column: Int32) -> String { sqlite3_column_text(statement, column).map { String(cString: $0) } ?? "" }
+        func date(_ column: Int32) -> Date? {
+            sqlite3_column_type(statement, column) == SQLITE_NULL ? nil : Date(timeIntervalSince1970: TimeInterval(int(column)))
+        }
+    }
+
+    private var failure: StoreError { StoreError(message: String(cString: sqlite3_errmsg(db))) }
+
+    private func each(_ sql: String, _ values: Any?..., row: (Row) throws -> Void) throws { try step(sql, values, row) }
+
+    private func run(_ sql: String, _ values: Any?...) throws { try step(sql, values) { _ in } }
+
+    private func rows<T>(_ sql: String, _ values: Any?..., read: (Row) -> T) throws -> [T] {
+        var rows: [T] = []
+        try step(sql, values) { rows.append(read($0)) }
+        return rows
+    }
+
+    private func step(_ sql: String, _ values: [Any?], _ row: (Row) throws -> Void) throws {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw failure }
+        defer { sqlite3_finalize(statement) }
+        for (index, value) in values.enumerated() {
+            let at = Int32(index + 1)
+            switch value {
+            case let value as Int: sqlite3_bind_int64(statement, at, Int64(value))
+            case let value as Date: sqlite3_bind_int64(statement, at, Int64(value.timeIntervalSince1970))
+            // -1 is SQLITE_TRANSIENT, a macro Swift can't import: SQLite copies the text.
+            case let value as String: sqlite3_bind_text(statement, at, value, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+            default: sqlite3_bind_null(statement, at)
+            }
+        }
+        while true {
+            switch sqlite3_step(statement) {
+            case SQLITE_ROW: try row(Row(statement: statement))
+            case SQLITE_DONE: return
+            default: throw failure
+            }
+        }
+    }
+
+    private func transaction(_ body: () throws -> Void) throws {
+        try run("BEGIN IMMEDIATE")
+        do {
+            try body()
+            try run("COMMIT")
+        } catch {
+            try? run("ROLLBACK")
+            throw error
+        }
+    }
+}
+
+extension AppDelegate {
+    /// A project as the history knows it, "owner/repo", also for the user's own, so another account's of the same name
+    /// is another project.
+    func fullName(_ repo: String) -> String {
+        guard !isAdded(repo), let login = defaults.string(forKey: "login") else { return repo }
+        return "\(login)/\(repo)"
+    }
+
+    /// With "~" for the home folder, to show.
+    var historyPath: String { (folder.appending(path: Store.file).path as NSString).abbreviatingWithTildeInPath }
+
+    /// The history file, or while it can't be opened one in memory that starts with the old days, so the app keeps
+    /// working. The file is tried again on each refresh.
+    func openStore() -> Store {
+        // Earlier versions wrote the days by the Mac's own calendar.
+        let old = (defaults.dictionary(forKey: "history") as? [String: [String: Int]] ?? [:]).mapValues { gregorianDays($0) }
+        let named = Dictionary(old.map { (fullName($0.key), $0.value) }, uniquingKeysWith: { $0.merging($1, uniquingKeysWith: +) })
+        do {
+            return try Store(in: folder, old: named)
+        } catch {
+            log.error("history file: \(String(describing: error), privacy: .public)")
+            return try! Store(in: nil, old: named)
+        }
+    }
+
+    func recordHistory(_ fetched: [String: [GitHubRelease]], at now: Date = .now) {
+        if !store.saved { store = openStore() }
+        let previous = shownReleases
+        do {
+            try store.record(
+                fetched.map { Store.Found(project: fullName($0.key), releases: $0.value, previous: previous?[$0.key]) }, last: lastRefresh, at: now)
+            historyFailed = !store.saved
+        } catch {
+            historyFailed = true
+            log.error("history not saved: \(String(describing: error), privacy: .public)")
+        }
+        (settingsWindow?.delegate as? SettingsModel)?.historyChanged()
+    }
+}
+
+/// Days written as "yyyy-MM-dd" in `calendar`, in the Gregorian one.
+nonisolated func gregorianDays(_ days: [String: Int], from calendar: Calendar = .current) -> [String: Int] {
+    guard calendar.identifier != .gregorian else { return days }
+    let moved = days.compactMap { key, downloads -> (String, Int)? in
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3, let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) else { return nil }
+        return (day(date, calendar: .days), downloads)
+    }
+    return Dictionary(moved, uniquingKeysWith: +)
+}

@@ -10,27 +10,6 @@ let utc: Calendar = {
 
 func date(_ text: String) -> Date { try! Date(text + "T12:00:00Z", strategy: .iso8601) }
 
-@Test func aRefreshAddsEachRepositorysNewDownloadsToItsDay() {
-    let found = [
-        Change(repo: "a", tag: "v2", old: 10, new: 14), Change(repo: "a", tag: "v1", old: 0, new: 3),
-        Change(repo: "b", tag: "v0", old: 5, new: 4),
-    ]  // a drop isn't a download
-    var history = recording(found, at: date("2026-12-21"), in: [:], calendar: utc)
-    #expect(history == ["a": ["2026-12-21": 7]])
-    history = recording(
-        [Change(repo: "b", tag: "v0", old: 4, new: 6)], at: date("2026-12-21"), in: history, calendar: utc)
-    #expect(history == ["a": ["2026-12-21": 7], "b": ["2026-12-21": 2]])
-}
-
-@Test func onlyOldDaysAreForgotten() {
-    let history = recording(
-        [Change(repo: "a", tag: "v1", old: 0, new: 1)], at: date("2026-12-21"),
-        in: ["a": ["2025-12-31": 5, "2026-01-01": 6], "b": ["2026-12-20": 2], "c": ["2025-11-01": 1]],
-        calendar: utc)
-    // b had nothing new: unticked, signed out of, or a 404. Its history stays.
-    #expect(history == ["a": ["2026-01-01": 6, "2026-12-21": 1], "b": ["2026-12-20": 2]])
-}
-
 @Test func barsCoverTheLastDaysWithZerosBetween() {
     let downloads = ["2026-12-21": 3, "2026-12-20": 4, "2026-12-14": 5, "2026-11-22": 6, "2026-11-21": 7]
     let week = daily(downloads, days: 7, until: date("2026-12-21"), calendar: utc)

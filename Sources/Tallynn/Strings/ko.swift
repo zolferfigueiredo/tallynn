@@ -37,7 +37,8 @@ extension Strings {
         "get_gh": "GitHub CLI 받기",
         "history": "기록",
         "history_empty": "아직 없습니다. 새 다운로드를 찾은 다음 새로 고침부터 여기에 표시됩니다.",
-        "history_note": "저장소별 하루 새 다운로드를 새로 고칠 때마다 더해 이 Mac에 12개월 동안 보관합니다. Tallynn이 실행되지 않은 동안의 다운로드는 다음 새로 고침 날짜에 셉니다.",
+        "history_failed": "Tallynn이 기록 파일에 쓸 수 없습니다: {path}. 집계는 계속되며, 파일에 다시 쓸 수 있게 되면 빠진 내용이 추가됩니다. 이전 기록은 안전합니다.",
+        "history_note": "저장소별 하루 새 다운로드를 새로 고칠 때마다 더해 이 Mac에 5년 동안 보관합니다. Tallynn이 실행되지 않은 동안의 다운로드는 다음 새로 고침 날짜에 셉니다.",
         "hour": "1시간",
         "install_now": "지금 버전 {version} 설치",
         "installed": "버전 {version}이(가) 설치되었습니다.",
@@ -100,8 +101,8 @@ extension Strings {
         "updating_to": "Tallynn을(를) {version}(으)로 업데이트 중",
         "version": "버전 {version}",
         "waiting": "GitHub를 기다리는 중…",
-        "weekly": "매주",
         "website": "웹사이트",
+        "weekly": "매주",
         "wrong_download": "다운로드한 파일이 Tallynn {version}이(가) 아닙니다.",
     ]
 }

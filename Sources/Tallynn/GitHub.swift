@@ -16,9 +16,12 @@ nonisolated struct Repo: Decodable, Equatable, Sendable {
 
 nonisolated struct GitHubRelease: Decodable, Sendable {
     nonisolated struct Asset: Decodable, Sendable {
+        let id: Int
         let name: String
         let downloadCount: Int
+        let createdAt: Date?
     }
+    let id: Int
     let tagName: String
     let draft: Bool?
     let publishedAt: Date?
@@ -102,18 +105,18 @@ nonisolated let session: URLSession = {
 }
 
 /// A repository's `limit` newest releases, at most 100: one page, so a long history costs one request too.
-@concurrent nonisolated func newestReleases(_ fullName: String, limit: Int, token: String?) async throws(Problem) -> [Release] {
+@concurrent nonisolated func newestReleases(_ fullName: String, limit: Int, token: String?) async throws(Problem) -> [GitHubRelease] {
     let (data, _) = try await get(URL(string: "https://api.github.com/repos/\(fullName)/releases?per_page=\(limit)")!, token: token)
     guard let releases: [GitHubRelease] = try? decode(data) else { throw .failed }
-    return releaseDownloads(published(releases))
+    return published(releases)
 }
 
 /// The shown repositories' releases: the user's own while signed in, and added ones. Any failure fails the whole
 /// refresh, so a repository that couldn't be read never looks like a drop; a shown one that was renamed or deleted
 /// just isn't listed any more.
-@concurrent nonisolated func fetchReleases(token: String?, shown: Set<String>, limit: Int) async -> Result<[String: [Release]], Problem> {
+@concurrent nonisolated func fetchReleases(token: String?, shown: Set<String>, limit: Int) async -> Result<[String: [GitHubRelease]], Problem> {
     do {
-        var releases: [String: [Release]] = [:]
+        var releases: [String: [GitHubRelease]] = [:]
         if let token {
             for repo in try await fetchRepos(token: token) where shown.contains(repo.name) {
                 releases[repo.name] = try await newestReleases(repo.fullName, limit: limit, token: token)

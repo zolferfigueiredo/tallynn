@@ -37,7 +37,8 @@ extension Strings {
         "get_gh": "GitHub CLI laden",
         "history": "Verlauf",
         "history_empty": "Noch nichts. Neue Downloads erscheinen hier ab der nächsten Aktualisierung, die welche findet.",
-        "history_note": "Neue Downloads jedes Repositorys pro Tag, bei jeder Aktualisierung addiert und 12 Monate lang auf diesem Mac gespeichert. Downloads, während Tallynn nicht lief, zählen am Tag der nächsten Aktualisierung.",
+        "history_failed": "Tallynn kann seine Verlaufsdatei nicht schreiben: {path}. Es wird weiter gezählt, und was fehlt, wird ergänzt, sobald die Datei wieder beschreibbar ist. Dein bisheriger Verlauf ist sicher.",
+        "history_note": "Neue Downloads jedes Repositorys pro Tag, bei jeder Aktualisierung addiert und 5 Jahre lang auf diesem Mac gespeichert. Downloads, während Tallynn nicht lief, zählen am Tag der nächsten Aktualisierung.",
         "hour": "1 Stunde",
         "install_now": "Version {version} jetzt installieren",
         "installed": "Version {version} ist installiert.",
@@ -100,8 +101,8 @@ extension Strings {
         "updating_to": "Tallynn wird auf {version} aktualisiert",
         "version": "Version {version}",
         "waiting": "Warte auf GitHub…",
-        "weekly": "Wöchentlich",
         "website": "Website",
+        "weekly": "Wöchentlich",
         "wrong_download": "Der Download ist nicht Tallynn {version}.",
     ]
 }

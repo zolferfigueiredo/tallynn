@@ -86,7 +86,7 @@ extension AppDelegate {
     var addFailed = false
     var addingNow = false
     var language = Language.current
-    var history: History = [:]
+    var refreshes = 0  // read by what shows the history, to read it again
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored var signingIn: Task<Void, Never>?
 
@@ -100,7 +100,7 @@ extension AppDelegate {
         interval = app.defaults.integer(forKey: "interval")
         releaseLimit = app.releaseLimit
         notifications = app.defaults.bool(forKey: "notifications")
-        history = app.history
+        historyChanged()
         if app.token != nil { return signedIn(app.defaults.string(forKey: "login") ?? "GitHub") }
         guard signingIn == nil else { return }
         step = ghPath() == nil ? .notFound : .signedOut
@@ -115,6 +115,8 @@ extension AppDelegate {
             start()
         }
     }
+
+    func historyChanged() { refreshes += 1 }
 
     func loadTotal() { (totalInMenuBar, totalInList) = app.places }
 

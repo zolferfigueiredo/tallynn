@@ -5,8 +5,12 @@ import os
 let log = Logger(subsystem: "com.zolfer.tallynn", category: "app")
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    let defaults = UserDefaults.standard
+    lazy var item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    let defaults: UserDefaults
+    /// Where the history file is.
+    let folder: URL
+    lazy var store = openStore()
+    var historyFailed = false  // the last refresh couldn't be written to it
     var problem: Problem?
     var busy = false
     var again = false  // repositories were ticked during a refresh: one more once it ends
@@ -18,6 +22,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// The GitHub CLI has no login, or isn't there. Not the same as no `token`: at launch, and offline at login,
     /// GitHub hasn't checked the CLI's login yet, and the last counts still show.
     var signedOut = false
+
+    init(defaults: UserDefaults = .standard, folder: URL = .applicationSupportDirectory.appending(path: "Tallynn")) {
+        self.defaults = defaults
+        self.folder = folder
+    }
 
     /// The counts of the last successful refresh, nil until the first one (no baseline yet). While signed out, only
     /// the added public repositories', so the user's own, maybe private, never show.
@@ -156,22 +165,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    func apply(_ result: Result<[String: [Release]], Problem>) {
+    func apply(_ result: Result<[String: [GitHubRelease]], Problem>) {
         switch result {
         case .success(let fetched):
             // Unticked while it asked: not saved back.
             let shown = shownRepos
-            let releases = keepingLast(fetched.filter { shown.contains($0.key) }, previous: self.releases)
+            let fetched = fetched.filter { shown.contains($0.key) }
+            let releases = keepingLast(fetched.mapValues(releaseDownloads), previous: self.releases)
             let fresh = repoCounts(releases)
             let found = changes(previous: shownReleases, fresh: releases, since: lastRefresh)
+            recordHistory(fetched)  // before the last counts are replaced, which it compares with
             defaults.set(fresh, forKey: "counts")
             defaults.set(try? JSONEncoder().encode(releases), forKey: "releases")
             defaults.set(Date.now, forKey: "lastRefresh")
             if token != nil { problem = nil }  // signed out, the menu keeps offering to sign in
-            if !found.isEmpty {
-                notify(found)
-                record(found)
-            }
+            if !found.isEmpty { notify(found) }
             log.notice("counts: \(fresh.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "), privacy: .public), total \(total(releases)), changes \(found.count)")
         case .failure(.signedOut):
             log.notice("GitHub no longer accepts the GitHub CLI's token")
