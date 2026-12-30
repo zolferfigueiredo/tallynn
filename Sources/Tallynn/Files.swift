@@ -2,7 +2,7 @@ import Foundation
 
 /// A file's name without its release's version, so "App-1.2.0-x64.zip" and "App-1.3.0-x64.zip" are one: "App-x64.zip".
 // ponytail: a build number after the version stays, so files named by build aren't joined.
-nonisolated func series(_ name: String, tag: String) -> String {
+nonisolated func seriesName(_ name: String, tag: String) -> String {
     let version = String(tag.drop { !$0.isNumber })
     let base = String(version.prefix { $0.isNumber || $0 == "." })
     var rest = name

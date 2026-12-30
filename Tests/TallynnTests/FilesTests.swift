@@ -20,7 +20,7 @@ import Testing
     ("app-x86_64.zip", "nightly", "app-x86_64.zip"),
 ])
 func theSameFileOfEachReleaseIsOne(_ name: String, _ tag: String, _ expected: String) {
-    #expect(series(name, tag: tag) == expected)
+    #expect(seriesName(name, tag: tag) == expected)
 }
 
 @Test(arguments: [

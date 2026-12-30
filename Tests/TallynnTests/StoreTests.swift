@@ -23,6 +23,10 @@ func release(_ id: Int, _ tag: String, published: String = "2026-01-01", _ files
 }
 
 extension Store {
+    func days(of project: String) throws -> [String: Int] {
+        Dictionary(try rises(of: project).map { ($0.day, $0.downloads) }, uniquingKeysWith: +)
+    }
+
     func look(_ releases: [GitHubRelease], of project: String = "z/app", previous: [Release]? = [], last: Date? = nil, at now: String) throws {
         try record([Found(project: project, releases: releases, previous: previous)], last: last, at: date(now), calendar: utc)
     }

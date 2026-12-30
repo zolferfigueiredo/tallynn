@@ -50,7 +50,8 @@ final class Store {
     deinit { sqlite3_close_v2(db) }
 
     // A file and a release have GitHub's own ids: a renamed file keeps its, one uploaded again gets a new one.
-    // `count` is GitHub's last answer, `peak` the highest. old_day has the downloads no file is known for.
+    // `count` is GitHub's last answer, `peak` the highest. A look has a bit for each hour of its day with a refresh:
+    // without one, no downloads is no zero. old_day has the downloads no file is known for.
     private func create(_ old: [String: [String: Int]]) throws {
         try transaction {
             for table in [
@@ -58,6 +59,7 @@ final class Store {
                 "release(id INTEGER PRIMARY KEY, project INTEGER NOT NULL, tag TEXT NOT NULL, published INTEGER)",
                 "file(id INTEGER PRIMARY KEY, release INTEGER NOT NULL, name TEXT NOT NULL, series TEXT NOT NULL, count INTEGER NOT NULL, peak INTEGER NOT NULL, listed INTEGER NOT NULL)",
                 "day(file INTEGER NOT NULL, day TEXT NOT NULL, rise INTEGER NOT NULL, count INTEGER NOT NULL, since INTEGER, at INTEGER NOT NULL, PRIMARY KEY(file, day)) WITHOUT ROWID",
+                "look(project INTEGER NOT NULL, day TEXT NOT NULL, hours INTEGER NOT NULL, PRIMARY KEY(project, day)) WITHOUT ROWID",
                 "old_day(project INTEGER NOT NULL, day TEXT NOT NULL, rise INTEGER NOT NULL, PRIMARY KEY(project, day)) WITHOUT ROWID",
             ] { try run("CREATE TABLE \(table)") }
             for index in ["release_project ON release(project)", "file_release ON file(release)", "day_day ON day(day)"] {
@@ -83,13 +85,14 @@ final class Store {
     /// What a refresh found, all of it or nothing. `last` is the refresh before it.
     func record(_ found: [Found], last: Date?, at now: Date, calendar: Calendar = .days) throws {
         try transaction {
-            for found in found { try record(found, last: last, at: now, today: day(now, calendar: calendar)) }
+            let hour = calendar.component(.hour, from: now)
+            for found in found { try record(found, last: last, at: now, today: day(now, calendar: calendar), hour: hour) }
             let oldest = day(months(Self.years * 12, until: now, calendar: calendar).first ?? now, calendar: calendar)
-            for table in ["day", "old_day"] { try run("DELETE FROM \(table) WHERE day < ?", oldest) }
+            for table in ["day", "old_day", "look"] { try run("DELETE FROM \(table) WHERE day < ?", oldest) }
         }
     }
 
-    private func record(_ found: Found, last: Date?, at now: Date, today: String) throws {
+    private func record(_ found: Found, last: Date?, at now: Date, today: String, hour: Int) throws {
         let project = try id(of: found.project)
         let seen = try rows("SELECT seen FROM project WHERE id = ?", project) { $0.date(0) }.first ?? nil
         var known: [Int: (name: String, count: Int, peak: Int, listed: Bool)] = [:]
@@ -118,20 +121,22 @@ final class Store {
                     if old != (file.name, count, max(old.peak, count), true) {
                         try run(
                             "UPDATE file SET name = ?, series = ?, count = ?, peak = ?, listed = 1 WHERE id = ?",
-                            file.name, series(file.name, tag: release.tagName), count, max(old.peak, count), file.id)
+                            file.name, seriesName(file.name, tag: release.tagName), count, max(old.peak, count), file.id)
                     }
                     if old.count != count { try add(max(0, count - old.peak), to: file.id, count: count, since: last, at: now, today: today) }
                 } else {
                     // A file that is new since the last look had none then. Any other is a quiet baseline.
                     let born = max(file.createdAt ?? .distantPast, release.publishedAt ?? .distantPast)
                     let rise = before != nil ? (files.count == 1 ? missed : 0) : last.map { isNew(born, since: $0) } == true ? count : 0
-                    try run("INSERT INTO file VALUES(?, ?, ?, ?, ?, ?, 1)", file.id, release.id, file.name, series(file.name, tag: release.tagName), count, count)
+                    try run("INSERT INTO file VALUES(?, ?, ?, ?, ?, ?, 1)", file.id, release.id, file.name, seriesName(file.name, tag: release.tagName), count, count)
                     try add(rise, to: file.id, count: count, since: rise > 0 ? last : nil, at: now, today: today)
                 }
             }
             if files.count > 1, missed > 0 { try addOldDay(project, today, missed) }
         }
         for (id, file) in known where file.listed && !listed.contains(id) { try run("UPDATE file SET listed = 0 WHERE id = ?", id) }
+        try run(
+            "INSERT INTO look VALUES(?, ?, ?) ON CONFLICT(project, day) DO UPDATE SET hours = hours | excluded.hours", project, today, 1 << hour)
         try run("UPDATE project SET seen = ? WHERE id = ?", now, project)
     }
 
@@ -154,17 +159,40 @@ final class Store {
 
     // MARK: Reading
 
-    /// A project's new downloads by day, days without any left out.
-    func days(of project: String) throws -> [String: Int] {
-        var days: [String: Int] = [:]
-        try each(
+    /// A project's new downloads by day and file, from one day up to but not including another.
+    func rises(of project: String, from: String = "", before: String = "9999", limit: Int = -1) throws -> [Rise] {
+        try rows(
             """
-            SELECT day.day, SUM(rise) FROM day JOIN file ON file.id = day.file JOIN release ON release.id = file.release
-            JOIN project ON project.id = release.project WHERE project.name = ?1 AND rise > 0 GROUP BY day.day
-            UNION ALL SELECT day, rise FROM old_day JOIN project ON project.id = old_day.project WHERE project.name = ?1
+            SELECT day.day, series, SUM(rise) FROM day JOIN file ON file.id = day.file JOIN release ON release.id = file.release
+            JOIN project ON project.id = release.project
+            WHERE project.name = ?1 AND day.day >= ?2 AND day.day < ?3 AND rise > 0 GROUP BY day.day, series
+            UNION ALL SELECT day, NULL, rise FROM old_day JOIN project ON project.id = old_day.project
+            WHERE project.name = ?1 AND day >= ?2 AND day < ?3 LIMIT ?4
+            """, project, from, before, limit
+        ) { Rise(day: $0.text(0), series: $0.isNull(1) ? nil : $0.text(1), downloads: $0.int(2)) }
+    }
+
+    /// The days Tallynn looked, and the ones earlier versions noted downloads on: they kept no note of a day without.
+    func recordedDays(of project: String) throws -> Set<String> {
+        Set(
+            try rows(
+                """
+                SELECT day FROM look JOIN project ON project.id = look.project WHERE name = ?1
+                UNION SELECT day FROM old_day JOIN project ON project.id = old_day.project WHERE name = ?1
+                """, project
+            ) { $0.text(0) })
+    }
+
+    func hasDownloads(_ project: String) throws -> Bool { try !rises(of: project, limit: 1).isEmpty }
+
+    /// A project's files across versions, the most downloaded so far first.
+    func series(of project: String) throws -> [String] {
+        try rows(
+            """
+            SELECT series FROM file JOIN release ON release.id = file.release JOIN project ON project.id = release.project
+            WHERE project.name = ? GROUP BY series ORDER BY SUM(peak) DESC, series
             """, project
-        ) { days[$0.text(0), default: 0] += $0.int(1) }
-        return days
+        ) { $0.text(0) }
     }
 
     struct FileCount: Equatable {
@@ -190,8 +218,9 @@ final class Store {
         fileprivate let statement: OpaquePointer?
         func int(_ column: Int32) -> Int { Int(sqlite3_column_int64(statement, column)) }
         func text(_ column: Int32) -> String { sqlite3_column_text(statement, column).map { String(cString: $0) } ?? "" }
+        func isNull(_ column: Int32) -> Bool { sqlite3_column_type(statement, column) == SQLITE_NULL }
         func date(_ column: Int32) -> Date? {
-            sqlite3_column_type(statement, column) == SQLITE_NULL ? nil : Date(timeIntervalSince1970: TimeInterval(int(column)))
+            isNull(column) ? nil : Date(timeIntervalSince1970: TimeInterval(int(column)))
         }
     }
 
@@ -248,6 +277,12 @@ extension AppDelegate {
     func fullName(_ repo: String) -> String {
         guard !isAdded(repo), let login = defaults.string(forKey: "login") else { return repo }
         return "\(login)/\(repo)"
+    }
+
+    /// The other way round from fullName.
+    func shortName(_ name: String) -> String {
+        guard let login = defaults.string(forKey: "login"), name.hasPrefix("\(login)/") else { return name }
+        return String(name.dropFirst(login.count + 1))
     }
 
     /// With "~" for the home folder, to show.
