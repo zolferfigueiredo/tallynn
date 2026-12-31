@@ -61,6 +61,8 @@ extension Strings {
         "format": "Format",
         "general": "Allgemein",
         "get_gh": "GitHub CLI laden",
+        "hide_undownloaded": "Releases mit 0 Downloads ausblenden",
+        "hide_undownloaded_note": "Das neueste Release wird immer angezeigt.",
         "history": "Verlauf",
         "history_empty": "Noch nichts. Neue Downloads erscheinen hier ab der nächsten Aktualisierung, die welche findet.",
         "history_failed": "Tallynn kann seine Verlaufsdatei nicht schreiben: {path}. Es wird weiter gezählt, und Tallynn ergänzt, was noch möglich ist, sobald die Datei wieder beschreibbar ist. Dein bisheriger Verlauf ist sicher.",

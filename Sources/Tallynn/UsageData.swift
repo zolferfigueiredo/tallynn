@@ -1,6 +1,6 @@
 import Foundation
 
-/// What Tallynn tells stats.zolfer.com to count the copies in use: that this one was installed, updated or used today.
+/// What Tallynn tells stats.zolfer.com to count the copies in use: that this one was installed, updated or used this week.
 /// Settings, the README and the website say this is all that's sent, so change them with it.
 nonisolated struct UsageMessage: Equatable {
     let event: String
@@ -45,18 +45,21 @@ extension AppDelegate {
     /// Off also forgets the ID, so a copy turned on again can't be told to be the same one.
     func setUsageData(_ on: Bool) {
         defaults.set(on, forKey: "usageData")
-        if !on { for key in ["usageID", "usageVersion", "usageDay"] { defaults.removeObject(forKey: key) } }
+        if !on { for key in ["usageID", "usageVersion", "usageWeek"] { defaults.removeObject(forKey: key) } }
         log.notice("usageData = \(on)")
     }
 
-    /// Sends what's due, if anything: `installed` once, `updated` once per version, else `active` once a day (UTC).
+    /// Sends what's due, if anything: `installed` once, `updated` once per version, else `active` once a week (from Monday, UTC).
     func reportUsage(
         version: String = appVersion, now: Date = .now, send: @Sendable (UsageMessage) async -> Bool = sendUsage
     ) async {
         guard sendsUsageData else { return }
         let since = defaults.object(forKey: "usageSince") as? Date ?? now
         defaults.set(since, forKey: "usageSince")
-        let reported = defaults.string(forKey: "usageVersion"), today = now.formatted(.iso8601.year().month().day())
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.timeZone = .gmt
+        let week = calendar.dateInterval(of: .weekOfYear, for: now)?.start
+        let reported = defaults.string(forKey: "usageVersion")
         let event: String
         switch reported {
         case nil:
@@ -66,13 +69,13 @@ extension AppDelegate {
         case version: event = "active"
         default: event = "updated"
         }
-        guard event != "active" || defaults.string(forKey: "usageDay") != today else { return }
+        guard event != "active" || defaults.object(forKey: "usageWeek") as? Date != week else { return }
         let id = defaults.string(forKey: "usageID") ?? UUID().uuidString.lowercased()
         defaults.set(id, forKey: "usageID")
         let sent = await send(UsageMessage(event: event, id: id, version: version, previous: event == "updated" ? reported : nil))
         // Turned off while it was being sent: stay forgotten.
         guard sent, defaults.string(forKey: "usageID") == id else { return }
         defaults.set(version, forKey: "usageVersion")
-        defaults.set(today, forKey: "usageDay")
+        defaults.set(week, forKey: "usageWeek")
     }
 }

@@ -61,6 +61,8 @@ extension Strings {
         "format": "형식",
         "general": "일반",
         "get_gh": "GitHub CLI 받기",
+        "hide_undownloaded": "다운로드가 0인 릴리스 숨기기",
+        "hide_undownloaded_note": "최신 릴리스는 항상 표시됩니다.",
         "history": "기록",
         "history_empty": "아직 없습니다. 새 다운로드를 찾은 다음 새로 고침부터 여기에 표시됩니다.",
         "history_failed": "Tallynn이 기록 파일에 쓸 수 없습니다: {path}. 집계는 계속되며, 파일에 다시 쓸 수 있게 되면 Tallynn이 가능한 만큼 빠진 내용을 추가합니다. 이전 기록은 안전합니다.",

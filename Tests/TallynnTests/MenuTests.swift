@@ -73,11 +73,25 @@ func totalReadsInItsBadge(_ name: NSAppearance.Name) throws {
     #expect(try rows() == ["16 v2 10", "32 App-2.dmg 6", "32 App-2.exe 4", "16 v1 102 badge", "32 App-1.dmg 102"])
     app.defaults.set(false, forKey: "separateFiles")
     #expect(try rows() == mixed)
-    // Nothing downloaded, nothing to open.
-    app.apply(.success(["app": [release(1, "v1", asset(1, "App-1.dmg", 0))]]))
-    let menu = NSMenu()
-    app.menuNeedsUpdate(menu)
-    #expect(menu.items.first { $0.title == "app" }?.hasSubmenu == false)
+}
+
+@MainActor @Test func theNewestReleaseAlwaysShowsAndOlderOnesWithoutDownloadsAreHidden() throws {
+    let app = appWithHistory()
+    func rows() throws -> [String] {
+        let menu = NSMenu()
+        app.menuNeedsUpdate(menu)
+        let submenu = try #require(menu.items.first { $0.title == "app" }?.submenu)
+        app.menuNeedsUpdate(submenu)
+        return submenu.items.compactMap { $0.view as? CountRow }.map { "\($0.name) \($0.top)\($0.badge ? " badge" : "")" }
+    }
+    let v4 = release(4, "v4", asset(4, "App-4.dmg", 0)), v2 = release(2, "v2", asset(2, "App-2.dmg", 0))
+    app.apply(.success(["app": [v4, release(3, "v3", asset(3, "App-3.dmg", 7)), v2, release(1, "v1", asset(1, "App-1.dmg", 11))]]))
+    #expect(try rows() == ["v4 0", "v3 7", "v1 11 badge"])
+    app.defaults.set(false, forKey: "hideUndownloaded")
+    #expect(try rows() == ["v4 0", "v3 7", "v2 0", "v1 11 badge"])
+    // A project's first release, before anyone has downloaded it.
+    app.apply(.success(["app": [v2]]))
+    #expect(try rows() == ["v2 0"])
 }
 
 /// Growing while it opens moves the page up, under the toolbar.

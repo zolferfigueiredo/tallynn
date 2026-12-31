@@ -61,6 +61,8 @@ extension Strings {
         "format": "Formato",
         "general": "Generali",
         "get_gh": "Scarica GitHub CLI",
+        "hide_undownloaded": "Nascondi le versioni con 0 download",
+        "hide_undownloaded_note": "La versione più recente è sempre visibile.",
         "history": "Cronologia",
         "history_empty": "Ancora niente. I nuovi download appariranno qui dal prossimo aggiornamento che ne trova.",
         "history_failed": "Tallynn non riesce a scrivere il file della cronologia, {path}. Il conteggio continua, e Tallynn aggiungerà ciò che ancora può quando il file sarà di nuovo scrivibile. La cronologia precedente è al sicuro.",

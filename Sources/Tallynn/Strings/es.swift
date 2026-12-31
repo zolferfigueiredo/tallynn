@@ -61,6 +61,8 @@ extension Strings {
         "format": "Formato",
         "general": "General",
         "get_gh": "Obtener GitHub CLI",
+        "hide_undownloaded": "Ocultar versiones con 0 descargas",
+        "hide_undownloaded_note": "La versión más reciente siempre se muestra.",
         "history": "Historial",
         "history_empty": "Aún nada. Las descargas nuevas aparecerán aquí desde la próxima actualización que las encuentre.",
         "history_failed": "Tallynn no puede escribir su archivo de historial, {path}. El recuento sigue, y Tallynn añadirá lo que aún pueda cuando se pueda volver a escribir. Tu historial anterior está a salvo.",

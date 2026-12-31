@@ -13,8 +13,8 @@ private actor Server {
     func set(online: Bool) { self.online = online }
 }
 
-private let start = Date(timeIntervalSince1970: 1_798_700_400)  // 2026-12-31 07:00 UTC
-private let hour = 3600.0, day = 86400.0
+private let start = Date(timeIntervalSince1970: 1_798_700_400)  // Thursday, 2026-12-31 07:00 UTC
+private let hour = 3600.0, day = 86400.0, week = 7 * day
 
 @MainActor private struct Copy {
     let app = AppDelegate(defaults: temporaryDefaults(), folder: temporaryFolder())
@@ -37,9 +37,13 @@ private let hour = 3600.0, day = 86400.0
     #expect(await copy.events == ["installed"])
 }
 
-@MainActor @Test func laterLaunchesAreReportedOnceADayUnderTheSameID() async {
+@MainActor @Test func laterLaunchesAreReportedOnceAWeekUnderTheSameID() async {
     let copy = Copy()
-    for time in [0, hour, day, day + hour, day + 2 * hour, 3 * day] { await copy.check(after: time) }
+    // The rest of that week, over New Year: nothing more.
+    for time in [0, hour, day, 3 * day + 16 * hour] { await copy.check(after: time) }
+    #expect(await copy.events == ["installed"])
+    // Monday at 00:00 UTC starts the next one.
+    for time in [3 * day + 17 * hour, 5 * day, week, 2 * week] { await copy.check(after: time) }
     #expect(await copy.events == ["installed", "active", "active"])
     #expect(await Set(copy.server.got.map(\.id)).count == 1)
 }
@@ -51,7 +55,7 @@ private let hour = 3600.0, day = 86400.0
     let got = await copy.server.got
     #expect(got.map(\.event) == ["installed", "updated"])
     #expect(got.last?.version == "1.1.0" && got.last?.previous == "1.0.0" && got.last?.id == got.first?.id)
-    await copy.check("1.1.0", after: day)
+    await copy.check("1.1.0", after: week)
     #expect(await copy.events.last == "active")
 }
 
