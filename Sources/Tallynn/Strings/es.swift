@@ -158,6 +158,8 @@ extension Strings {
         "update_question": "Tienes la {version}. ¿Actualizar ahora?",
         "updated": "Actualizado a las {time}",
         "updating_to": "Actualizando Tallynn a {version}",
+        "usage_data": "Enviar datos de uso",
+        "usage_data_note": "Cuenta las copias en uso, con un ID aleatorio, la versión de la app, tu versión de macOS y el tipo de chip.",
         "version": "Versión {version}",
         "waiting": "Esperando a GitHub…",
         "website": "Sitio web",

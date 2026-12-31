@@ -158,6 +158,8 @@ extension Strings {
         "update_question": "У вас {version}. Оновити зараз?",
         "updated": "Оновлено о {time}",
         "updating_to": "Оновлення Tallynn до {version}",
+        "usage_data": "Надсилати дані про використання",
+        "usage_data_note": "Рахує копії, якими користуються, за випадковим ID, версією програми, версією macOS і типом чипа.",
         "version": "Версія {version}",
         "waiting": "Очікування GitHub…",
         "website": "Сайт",

@@ -158,6 +158,8 @@ extension Strings {
         "update_question": "現在は {version} です。今すぐアップデートしますか？",
         "updated": "{time} に更新",
         "updating_to": "Tallynn を {version} にアップデート中",
+        "usage_data": "使用状況データを送信",
+        "usage_data_note": "使われているコピーの数を、ランダムなID、アプリのバージョン、macOSのバージョン、チップの種類で数えます。",
         "version": "バージョン {version}",
         "waiting": "GitHub を待っています…",
         "website": "Web サイト",
