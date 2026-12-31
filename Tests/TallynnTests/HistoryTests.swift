@@ -35,7 +35,7 @@ private func bars(_ period: Period, _ downloads: [String: Int], recorded: [Strin
     #expect(bars(.year, downloads, back: 1, until: "2027-01-31").map(\.downloads) == [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5])
 }
 
-@Test func aWeekIsTheMacsOwn() {
+@Test func aWeekStartsOnItsCalendarsFirstDay() {
     var monday = utc, sunday = utc
     (monday.firstWeekday, sunday.firstWeekday) = (2, 1)
     let downloads = ["2026-12-27": 1, "2026-12-28": 2, "2026-12-30": 4]  // Sunday, Monday, Wednesday
@@ -104,4 +104,11 @@ private func bars(_ period: Period, _ downloads: [String: Int], recorded: [Strin
     #expect(rises.contains(Rise(day: "2026-12-20", series: nil, downloads: 5)))
     #expect(rises.reduce(0) { $0 + $1.downloads } == 12)
     #expect(try store.series(of: "z/app") == ["App.zip", "App.dmg"])
+}
+
+@Test func weeksStartOnSundayWhateverTheRegion() {
+    for period in [Period.week, .weeks] {
+        let first = period.edges(back: 0, until: date("2026-12-31"))[0]
+        #expect(Calendar.days.component(.weekday, from: first) == 1)
+    }
 }
