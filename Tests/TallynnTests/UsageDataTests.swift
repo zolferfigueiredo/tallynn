@@ -38,10 +38,10 @@ private let hour = 3600.0, day = 86400.0, week = 7 * day
 @MainActor @Test func laterLaunchesAreReportedOnceAWeekUnderTheSameID() async {
     let copy = Copy()
     // The rest of that week, over New Year: nothing more.
-    for time in [0, hour, day, 3 * day + 16 * hour] { await copy.check(after: time) }
+    for time in [0, hour, day, 2 * day + 16 * hour] { await copy.check(after: time) }
     #expect(await copy.events == ["installed"])
-    // Monday at 00:00 UTC starts the next one.
-    for time in [3 * day + 17 * hour, 5 * day, week, 2 * week] { await copy.check(after: time) }
+    // Sunday at 00:00 UTC starts the next one.
+    for time in [2 * day + 17 * hour, 5 * day, week, 2 * week] { await copy.check(after: time) }
     #expect(await copy.events == ["installed", "active", "active"])
     #expect(await Set(copy.server.got.map(\.id)).count == 1)
 }

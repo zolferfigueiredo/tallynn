@@ -49,12 +49,14 @@ extension AppDelegate {
         log.notice("usageData = \(on)")
     }
 
-    /// Sends what's due, if anything: `installed` once, `updated` once per version, else `active` once a week (from Monday, UTC).
+    /// Sends what's due, if anything: `installed` once, `updated` once per version, else `active` once a week (from Sunday, UTC).
     func reportUsage(
         version: String = appVersion, now: Date = .now, send: @Sendable (UsageMessage) async -> Bool = sendUsage
     ) async {
         guard sendsUsageData else { return }
-        var calendar = Calendar(identifier: .iso8601)
+        // Sunday on every Mac, whatever its own week starts with: the server counts all copies by the same week.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.firstWeekday = 1
         calendar.timeZone = .gmt
         let week = calendar.dateInterval(of: .weekOfYear, for: now)?.start
         let reported = defaults.string(forKey: "usageVersion")
