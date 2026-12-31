@@ -61,6 +61,8 @@ extension Strings {
         "format": "形式",
         "general": "一般",
         "get_gh": "GitHub CLI を入手",
+        "hide_undownloaded": "ダウンロード0件のリリースを隠す",
+        "hide_undownloaded_note": "最新のリリースは常に表示されます。",
         "history": "履歴",
         "history_empty": "まだありません。新しいダウンロードが見つかった次の更新から、ここに表示されます。",
         "history_failed": "Tallynnが履歴ファイルに書き込めません：{path}。カウントは続き、書き込めるようになれば、Tallynnが可能な範囲で不足分を追加します。これまでの履歴は無事です。",

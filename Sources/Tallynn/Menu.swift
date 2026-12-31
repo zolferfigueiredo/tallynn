@@ -49,7 +49,7 @@ extension AppDelegate {
             let indent: CGFloat = login || docked ? 30 : 16
             for row in rows {
                 let entry = add(row.repo)  // the title still serves type-select and VoiceOver
-                if row.top > 0 {
+                if releases[row.repo]?.isEmpty == false {
                     entry.submenu = NSMenu(title: row.repo)
                     entry.submenu?.delegate = self
                 }
@@ -107,11 +107,12 @@ extension AppDelegate {
         showImages(menu)
     }
 
-    /// A repository's releases with downloads, newest first, each with its count in grey on the right, the most
-    /// downloaded's in a badge as in the repository's row, and in Separate its files with downloads under it. Clicking
-    /// one opens its page on GitHub, with its files.
+    /// A repository's releases, newest first, each with its count in grey on the right, the most downloaded's in a badge
+    /// as in the repository's row, and in Separate its files with downloads under it. Those with 0 downloads are left out
+    /// unless Settings says otherwise, but never the newest. Clicking one opens its page on GitHub, with its files.
     func addVersions(to menu: NSMenu, repo: String) {
-        let shown = (shownReleases?[repo] ?? []).filter { $0.downloads > 0 }
+        let releases = shownReleases?[repo] ?? []
+        let shown = releases.prefix(1) + releases.dropFirst().filter { $0.downloads > 0 || !hidesUndownloaded }
         let top = shown.map(\.downloads).max() ?? 0
         let login = defaults.string(forKey: "login")
         let files = separateFiles ? (try? store.files(of: fullName(repo))) ?? [:] : [:]
@@ -121,7 +122,7 @@ extension AppDelegate {
             entry.representedObject = releasePage(repo: repo, login: login, tag: release.tag)
             entry.view = CountRow(
                 name: release.tag, latest: nil, top: release.downloads, column: CountRow.badgeWidth(top),
-                indent: 16, badge: release.downloads == top)
+                indent: 16, badge: top > 0 && release.downloads == top)
             menu.addItem(entry)
             for file in files[release.tag] ?? [] {
                 let row = NSMenuItem(title: file.name, action: #selector(openRelease), keyEquivalent: "")

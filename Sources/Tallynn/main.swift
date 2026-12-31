@@ -60,6 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var counting: Bool { shownRepos.contains { token != nil || isAdded($0) } }
     /// Separate instead of Mix: each file on its own wherever a release or its history shows.
     var separateFiles: Bool { defaults.bool(forKey: "separateFiles") }
+    /// Whether a repository's submenu leaves out releases nobody has downloaded. Never its newest, which starts with 0.
+    var hidesUndownloaded: Bool { defaults.object(forKey: "hideUndownloaded") as? Bool ?? true }
     /// How many of each repository's newest releases are counted.
     var releaseLimit: Int { defaults.integer(forKey: "releaseLimit") }
     var places: (menuBar: Bool, list: Bool) {

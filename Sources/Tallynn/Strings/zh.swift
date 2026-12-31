@@ -61,6 +61,8 @@ extension Strings {
         "format": "格式",
         "general": "通用",
         "get_gh": "获取 GitHub CLI",
+        "hide_undownloaded": "隐藏下载量为 0 的版本",
+        "hide_undownloaded_note": "最新版本始终显示。",
         "history": "历史",
         "history_empty": "暂无数据。下次刷新发现新下载后，会显示在这里。",
         "history_failed": "Tallynn 无法写入历史记录文件：{path}。计数仍在继续，文件恢复可写后，Tallynn 会尽量补上缺少的数据。你之前的历史记录是安全的。",

@@ -100,6 +100,7 @@ extension AppDelegate {
     var interval = 10
     var releaseLimit = 50
     var separateFiles = false
+    var hidesUndownloaded = true
     var notifications = true
     var usageData = true
     /// What's typed in Repositories' field.
@@ -127,6 +128,7 @@ extension AppDelegate {
         interval = app.defaults.integer(forKey: "interval")
         releaseLimit = app.releaseLimit
         separateFiles = app.separateFiles
+        hidesUndownloaded = app.hidesUndownloaded
         notifications = app.defaults.bool(forKey: "notifications")
         usageData = app.sendsUsageData
         historyChanged()
@@ -319,6 +321,13 @@ extension AppDelegate {
         }
     }
 
+    /// The menu is made again each time it opens, so there's nothing to redraw.
+    func setHidesUndownloaded(_ on: Bool) {
+        hidesUndownloaded = on
+        app.defaults.set(on, forKey: "hideUndownloaded")
+        log.notice("hideUndownloaded = \(on)")
+    }
+
     func setNotifications(_ on: Bool) {
         notifications = on
         app.defaults.set(on, forKey: "notifications")
@@ -419,6 +428,10 @@ struct SettingsView: View {
                 } label: {
                     Text(tr("files"))
                     Text(tr("files_note"))
+                }
+                Toggle(isOn: Binding(get: { settings.hidesUndownloaded }, set: { settings.setHidesUndownloaded($0) })) {
+                    Text(tr("hide_undownloaded"))
+                    Text(tr("hide_undownloaded_note"))
                 }
                 Toggle(tr("notifications"), isOn: Binding(get: { settings.notifications }, set: { settings.setNotifications($0) }))
                 Toggle(isOn: Binding(get: { settings.usageData }, set: { settings.setUsageData($0) })) {

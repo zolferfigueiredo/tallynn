@@ -1,0 +1,52 @@
+{
+  "version": "0.9.1-beta.3",
+  "date": "2026-12-31",
+  "de": [
+    "Das neueste Release eines Repositorys steht jetzt immer im Menü, auch mit 0 Downloads.",
+    "Ältere Releases mit 0 Downloads bleiben ausgeblendet. Unter Allgemein kannst du „Releases mit 0 Downloads ausblenden“ ausschalten."
+  ],
+  "en": [
+    "A repository’s newest release now always shows in the menu, also with 0 downloads.",
+    "Older releases with 0 downloads stay hidden. You can turn off “Hide releases with 0 downloads” on the General tab."
+  ],
+  "es": [
+    "La versión más reciente de un repositorio ahora siempre se muestra en el menú, también con 0 descargas.",
+    "Las versiones anteriores con 0 descargas siguen ocultas. Puedes desactivar «Ocultar versiones con 0 descargas» en General."
+  ],
+  "fr": [
+    "La version la plus récente d’un dépôt s’affiche maintenant toujours dans le menu, même à 0 téléchargement.",
+    "Les versions plus anciennes à 0 téléchargement restent masquées. Vous pouvez désactiver « Masquer les versions à 0 téléchargement » dans Général."
+  ],
+  "it": [
+    "La versione più recente di un repository ora è sempre visibile nel menu, anche con 0 download.",
+    "Le versioni precedenti con 0 download restano nascoste. Puoi disattivare “Nascondi le versioni con 0 download” in Generali."
+  ],
+  "ja": [
+    "リポジトリの最新リリースが、ダウンロード0件でも常にメニューに表示されるようになりました。",
+    "ダウンロード0件の古いリリースは隠れたままです。「一般」の「ダウンロード0件のリリースを隠す」でオフにできます。"
+  ],
+  "ko": [
+    "이제 저장소의 최신 릴리스는 다운로드가 0이어도 항상 메뉴에 표시됩니다.",
+    "다운로드가 0인 이전 릴리스는 계속 숨겨집니다. ‘일반’에서 ‘다운로드가 0인 릴리스 숨기기’를 끌 수 있습니다."
+  ],
+  "pl": [
+    "Najnowsze wydanie repozytorium jest teraz zawsze widoczne w menu, także z 0 pobrań.",
+    "Starsze wydania z 0 pobrań pozostają ukryte. „Ukrywaj wydania z 0 pobrań” możesz wyłączyć w karcie Ogólne."
+  ],
+  "pt": [
+    "A versão mais nova de um repositório agora sempre aparece no menu, mesmo com 0 downloads.",
+    "As versões mais antigas com 0 downloads continuam ocultas. Você pode desativar “Ocultar versões com 0 downloads” em Geral."
+  ],
+  "ru": [
+    "Самый новый релиз репозитория теперь всегда виден в меню, даже с 0 загрузок.",
+    "Более старые релизы с 0 загрузок остаются скрытыми. «Скрывать релизы с 0 загрузок» можно выключить на вкладке «Основные»."
+  ],
+  "uk": [
+    "Найновіший реліз репозиторію тепер завжди видно в меню, навіть із 0 завантажень.",
+    "Старіші релізи з 0 завантажень залишаються прихованими. «Приховувати релізи з 0 завантажень» можна вимкнути на вкладці «Загальні»."
+  ],
+  "zh": [
+    "仓库的最新版本现在始终显示在菜单中，即使下载量为 0。",
+    "下载量为 0 的旧版本仍会隐藏。你可以在“通用”中关闭“隐藏下载量为 0 的版本”。"
+  ]
+}
