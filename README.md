@@ -86,7 +86,7 @@ Every 5, 10, 30 or 60 minutes, and when you choose **Refresh**, Tallynn asks Git
 - **Settings…** (⌘,), first in the menu, above the repositories:
   - **General**: your **GitHub** account first, then **App**, with the language, the **Refresh rate** (5, 10 (default) or 30 minutes, or 1 hour), the **Newest releases counted** (10, 25, 50 (default) or 100), the **Files** of a release (**Mix** (default) or **Separate**), **Hide releases with 0 downloads** (on, and never the newest one), **Notifications** (on) and **Send usage data** (on), then the **Total** (**Menu bar** on, **List** off).
   - **Repositories**: a field that finds one of your own by name or takes `owner/repo` or a GitHub link, with the arrow keys and Return to follow a match, and below it the ones you follow, with their downloads and a button to stop following each.
-  - **History**: each repository's downloads over **7 days** (default, from the first day of the week), **30 days**, **Weeks** (12) or **12 months**, with arrows to earlier ones, and **Export…**, with the format and the repository, also ones no longer followed.
+  - **History**: each repository's downloads over **7 days** (default, from Sunday), **30 days**, **Weeks** (12) or **12 months**, with arrows to earlier ones, and **Export…**, with the format and the repository, also ones no longer followed.
   - **Forecast**: the repository to show.
   - **Milestones**: for each repository, whether to tell you when it reaches one, and its list, to add to or remove from.
   - **About**: the version with Check for updates, and links to the author, the website and Buy me a coffee.

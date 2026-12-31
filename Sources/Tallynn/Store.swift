@@ -4,11 +4,12 @@ import SQLite3
 nonisolated struct StoreError: Error { let message: String }
 
 extension Calendar {
-    /// Days are kept by the Gregorian calendar whichever one the Mac shows, so changing that doesn't move them.
+    /// Days are kept by the Gregorian calendar whichever one the Mac shows, so changing that doesn't move them. Weeks
+    /// start on Sunday, whatever the Mac's region says.
     nonisolated static var days: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = .current
-        calendar.firstWeekday = Calendar.current.firstWeekday
+        calendar.firstWeekday = 1
         return calendar
     }
 }

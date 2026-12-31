@@ -1,0 +1,52 @@
+{
+  "version": "0.9.1-beta.5",
+  "date": "2026-12-31",
+  "de": [
+    "Im Tab „Verlauf“ beginnen die Wochen jetzt am Sonntag.",
+    "Bei den wöchentlichen Nutzungsdaten von Tallynn beginnt die Woche jetzt am Sonntag."
+  ],
+  "en": [
+    "Weeks on the History tab now start on Sunday.",
+    "Tallynn’s weekly usage data now goes by weeks that start on Sunday."
+  ],
+  "es": [
+    "En Historial, las semanas ahora empiezan el domingo.",
+    "En los datos de uso semanales de Tallynn, la semana ahora empieza el domingo."
+  ],
+  "fr": [
+    "Dans l’onglet Historique, les semaines commencent maintenant le dimanche.",
+    "Pour les données d’utilisation hebdomadaires de Tallynn, la semaine commence maintenant le dimanche."
+  ],
+  "it": [
+    "Nel pannello Cronologia, le settimane ora iniziano di domenica.",
+    "Per i dati di utilizzo settimanali di Tallynn, la settimana ora inizia di domenica."
+  ],
+  "ja": [
+    "「履歴」タブの週が日曜日から始まるようになりました。",
+    "Tallynnの週ごとの使用状況データで、週の始まりが日曜日になりました。"
+  ],
+  "ko": [
+    "이제 ‘기록’ 탭의 한 주가 일요일에 시작합니다.",
+    "이제 Tallynn의 주간 사용 데이터는 일요일에 시작하는 주를 기준으로 합니다."
+  ],
+  "pl": [
+    "Na karcie Historia tygodnie zaczynają się teraz w niedzielę.",
+    "W cotygodniowych danych o użyciu Tallynn tydzień zaczyna się teraz w niedzielę."
+  ],
+  "pt": [
+    "Na aba Histórico, as semanas agora começam no domingo.",
+    "Nos dados de uso semanais do Tallynn, a semana agora começa no domingo."
+  ],
+  "ru": [
+    "На вкладке «История» недели теперь начинаются с воскресенья.",
+    "В еженедельных данных об использовании Tallynn неделя теперь начинается с воскресенья."
+  ],
+  "uk": [
+    "На вкладці «Історія» тижні тепер починаються з неділі.",
+    "У щотижневих даних про використання Tallynn тиждень тепер починається з неділі."
+  ],
+  "zh": [
+    "“历史”标签页中的每周现在从星期日开始。",
+    "Tallynn 每周的使用数据现在以星期日作为一周的开始。"
+  ]
+}
