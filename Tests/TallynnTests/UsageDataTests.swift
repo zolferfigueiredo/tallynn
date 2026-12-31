@@ -25,15 +25,13 @@ private let hour = 3600.0, day = 86400.0, week = 7 * day
     var events: [String] { get async { await server.got.map(\.event) } }
 }
 
-@MainActor @Test func theFirstLaunchIsReportedOnceAfterAnHour() async {
+@MainActor @Test func theFirstLaunchIsReportedAtOnceAndOnlyOnce() async {
     let copy = Copy()
     #expect(copy.app.sendsUsageData)  // on by default
     await copy.check(after: 0)
-    await copy.check(after: hour - 1)
-    #expect(await copy.events == [])
-    #expect(copy.app.defaults.string(forKey: "usageID") == nil)
+    #expect(await copy.events == ["installed"])
+    await copy.check(after: 1)
     await copy.check(after: hour)
-    await copy.check(after: 2 * hour)
     #expect(await copy.events == ["installed"])
 }
 
@@ -79,9 +77,8 @@ private let hour = 3600.0, day = 86400.0, week = 7 * day
 
 @MainActor @Test func turnedOffWhileSendingStaysForgotten() async {
     let copy = Copy()
-    await copy.check(after: 0)
     let app = copy.app
-    await app.reportUsage(version: "1.0.0", now: start + hour) { _ in
+    await app.reportUsage(version: "1.0.0", now: start) { _ in
         await app.setUsageData(false); return true
     }
     #expect(app.defaults.string(forKey: "usageID") == nil && app.defaults.string(forKey: "usageVersion") == nil)
