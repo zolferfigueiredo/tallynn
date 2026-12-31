@@ -21,11 +21,10 @@ extension AppDelegate {
     @objc func showAbout() { openSettings(.about) }
 
     func openSettings(_ tab: SettingsTab) {
-        NSApp.activate()
         // Opening it again mid sign-in must not cancel that sign-in.
         if let window = settingsWindow, window.isVisible {
             (window.contentViewController as? NSTabViewController)?.selectedTabViewItemIndex = tab.rawValue
-            return window.makeKeyAndOrderFront(nil)
+            return window.openInFront()
         }
         let settings = SettingsModel(app: self)
         let window = makeSettings(tab, settings)
@@ -33,7 +32,7 @@ extension AppDelegate {
         settings.window = window
         settings.start()
         window.center()
-        window.makeKeyAndOrderFront(nil)
+        window.openInFront()
         // Or AppKit leaves the cursor in a tab's first field. In Repositories it belongs there.
         if tab != .repositories { window.makeFirstResponder(nil) }
         settingsWindow = window
@@ -502,5 +501,15 @@ func waiting(_ text: String) -> some View {
     HStack(spacing: 8) {
         ProgressView().controlSize(.small)
         Text(text).foregroundStyle(.secondary)
+    }
+}
+
+extension NSWindow {
+    /// macOS can refuse to activate a menu bar app while another app is in use, and then leaves its window behind that
+    /// app's. Ordered front regardless, it is seen anyway.
+    func openInFront() {
+        NSApp.activate()
+        makeKeyAndOrderFront(nil)
+        orderFrontRegardless()
     }
 }
