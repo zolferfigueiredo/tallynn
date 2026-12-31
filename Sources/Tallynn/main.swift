@@ -94,8 +94,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             render()
             reschedule()
             if !counting, problem != .failed { token == nil ? showSettings() : showRepositories() }
-            hourly()  // the update check needs the sign-in, so after connecting
+            autoCheck()  // needs the sign-in, so after connecting
         }
+        Task { await reportUsage() }
         let updates = Timer(timeInterval: 3600, target: self, selector: #selector(hourly), userInfo: nil, repeats: true)
         updates.tolerance = 600
         RunLoop.main.add(updates, forMode: .common)

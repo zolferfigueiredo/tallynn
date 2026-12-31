@@ -54,18 +54,13 @@ extension AppDelegate {
         version: String = appVersion, now: Date = .now, send: @Sendable (UsageMessage) async -> Bool = sendUsage
     ) async {
         guard sendsUsageData else { return }
-        let since = defaults.object(forKey: "usageSince") as? Date ?? now
-        defaults.set(since, forKey: "usageSince")
         var calendar = Calendar(identifier: .iso8601)
         calendar.timeZone = .gmt
         let week = calendar.dateInterval(of: .weekOfYear, for: now)?.start
         let reported = defaults.string(forKey: "usageVersion")
         let event: String
         switch reported {
-        case nil:
-            // An hour to turn it off before anything is sent. Either way round, in case the clock was wrong.
-            guard abs(now.timeIntervalSince(since)) >= 3600 else { return }
-            event = "installed"
+        case nil: event = "installed"
         case version: event = "active"
         default: event = "updated"
         }

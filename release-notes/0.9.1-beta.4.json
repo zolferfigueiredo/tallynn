@@ -1,0 +1,40 @@
+{
+  "version": "0.9.1-beta.4",
+  "date": "2026-12-31",
+  "de": [
+    "Tallynn sendet die ersten Nutzungsdaten jetzt gleich beim ersten Öffnen und nicht erst eine Stunde später."
+  ],
+  "en": [
+    "Tallynn now sends its first usage data as soon as it’s first opened, not an hour later."
+  ],
+  "es": [
+    "Tallynn ahora envía los primeros datos de uso en cuanto se abre por primera vez, no una hora después."
+  ],
+  "fr": [
+    "Tallynn envoie maintenant ses premières données d’utilisation dès la première ouverture, et non une heure plus tard."
+  ],
+  "it": [
+    "Tallynn ora invia i primi dati di utilizzo appena viene aperto per la prima volta, non un’ora dopo."
+  ],
+  "ja": [
+    "Tallynnは、最初の使用状況データを1時間後ではなく、初めて開いたときにすぐ送信するようになりました。"
+  ],
+  "ko": [
+    "이제 Tallynn은 첫 사용 데이터를 한 시간 뒤가 아니라 처음 열 때 바로 보냅니다."
+  ],
+  "pl": [
+    "Tallynn wysyła teraz pierwsze dane o użyciu od razu po pierwszym otwarciu, a nie godzinę później."
+  ],
+  "pt": [
+    "O Tallynn agora envia os primeiros dados de uso assim que é aberto pela primeira vez, e não uma hora depois."
+  ],
+  "ru": [
+    "Tallynn теперь отправляет первые данные об использовании сразу при первом открытии, а не через час."
+  ],
+  "uk": [
+    "Tallynn тепер надсилає перші дані про використання одразу під час першого відкриття, а не через годину."
+  ],
+  "zh": [
+    "Tallynn 现在会在首次打开时立即发送首次使用数据，而不是一小时后。"
+  ]
+}
