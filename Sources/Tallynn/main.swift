@@ -70,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         defaults.register(defaults: [
-            "interval": 10, "totalInMenuBar": true, "totalInList": false, "updateEvery": 604800,
+            "interval": 10, "totalInMenuBar": true, "totalInList": false, "updateEvery": isBeta(appVersion) ? 86400 : 604800,
             "notifications": true, "releaseLimit": 50,
         ])
         rememberBeta(in: defaults)
@@ -97,8 +97,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             autoCheck()  // needs the sign-in, so after connecting
         }
         Task { await reportUsage() }
-        let updates = Timer(timeInterval: 3600, target: self, selector: #selector(hourly), userInfo: nil, repeats: true)
-        updates.tolerance = 600
+        let updates = Timer(timeInterval: 600, target: self, selector: #selector(checkWhatIsDue), userInfo: nil, repeats: true)
+        updates.tolerance = 60
         RunLoop.main.add(updates, forMode: .common)
         Task { showUpdateComplete() }  // after launch finishes, not in the middle of it
     }

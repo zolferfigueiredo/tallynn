@@ -48,7 +48,7 @@ You need:
 ## Features
 
 - **Counts what people download.** Every project file of each repository's newest releases, 50 unless you pick 10, 25 or 100: installers, packages, archives and binaries (`.dmg`, `.pkg`, `.exe`, `.msi`, `.zip`, `.tar.gz`, `.deb`, `.rpm`, `.AppImage`, `.bin`, plain binaries and the like). Checksums, signatures, the metadata updaters fetch (`latest-mac.yml`, `.blockmap`, appcasts) and GitHub's source code archives don't count.
-- **Tells you right away.** One notification with a sound for each refresh that finds a change: `tallynn v0.6.1 +2 (18)`, a line per release that got downloads, with that release's downloads in brackets. A new release counts from 0. A release pushed out of the counted ones by a newer one, or deleted, is no drop, and neither is picking another number of releases. **Notifications** in Settings turns them off, along with the one about a new version.
+- **Tells you right away.** One notification with a sound for each refresh that finds a change: `tallynn v0.6.1 +2 (18)`, a line per release that got downloads, with that release's downloads in brackets. A new release counts from 0. A release pushed out of the counted ones by a newer one, or deleted, is no drop, and neither is picking another number of releases. **Notifications** in Settings turns them off.
 - **No surprises.** The first refresh after signing in, and a repository you've just followed, set a quiet baseline. Only the downloads after that are announced, and a relaunch never repeats them.
 - **Most downloaded and newest.** Each repository's row shows its most downloaded release's downloads in a badge, and its newest release's in grey beside it, unless they're the same number.
 - **Per version.** Each repository opens a submenu with its newest release and the older ones that have downloads, newest first, and the downloads of each, the most downloaded in a badge. Clicking one opens its release page on GitHub, with its files, in your browser.
@@ -60,7 +60,7 @@ You need:
 - **Milestones.** A notification when a repository reaches 100, 500, 1,000, 5,000 or 10,000 downloads, or numbers of your own, with how far the next one is and when it got to the earlier ones. In Separate, for each file. Each is announced once.
 - **Export.** **Export…** in History saves every day of every file as CSV or JSON, for one repository or every one with a history.
 - **Never keeps a token.** It reads the GitHub CLI's login on each refresh and keeps it only in memory. It never stores, logs or shows a credential.
-- **Updates itself.** **Check for updates…** finds a new release and installs it in one click, only if it's signed by the same developer. It can check daily or weekly on its own, and tells you once with a notification.
+- **Updates itself.** **Check for updates…** finds a new release and installs it in one click, only if it's signed by the same developer. It can check daily or weekly on its own, and then its question opens by itself, once per version.
 - **Native and tiny.** A small Swift app in the menu bar, with no Dock icon unless you choose **Keep in Dock**, and then clicking it opens the menu. It can launch at login.
 - **In your language.** English, Deutsch, Español, Français, Italiano, Polski, Português, Русский, Українська, 中文, 日本語 and 한국어. It starts in your Mac's language, and **Language** on the General tab switches it.
 - **From Tallinn.** The icon is Viru Gate, the two towers that open Tallinn's Old Town.
@@ -93,7 +93,7 @@ Every 5, 10, 30 or 60 minutes, and when you choose **Refresh**, Tallynn asks Git
 - **Refresh** (⌘R), shown once there's a repository to count, or when a refresh failed.
 - **Launch at login** (from the Applications folder) and **Keep in Dock**, which asks first because macOS restarts the Dock to change it.
 - **About Tallynn** opens Settings on About.
-- **Check for updates…**, which reads **Update available!** once a check finds a new version, and **Check automatically** daily, weekly (default) or never.
+- **Check for updates…**, which reads **Update available!** once a check finds a new version, and **Check automatically** daily, weekly or never: daily by default in a beta, weekly in a final version. A beta also has hourly, which stays once you pick it.
 - **Quit Tallynn** (⌘Q).
 
 While signed out with nothing to count, the menu says **Sign in to GitHub…** and clicking the Dock icon opens Settings. Public repositories you added count without signing in. Without the GitHub CLI, it says **Install the GitHub CLI…**.
