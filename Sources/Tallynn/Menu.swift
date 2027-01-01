@@ -91,7 +91,8 @@ extension AppDelegate {
             check.image = NSImage(systemSymbolName: "arrow.down.circle", accessibilityDescription: nil)
         }
         let automatic = NSMenu()
-        for (title, every) in [(tr("daily"), 86400), (tr("weekly"), 604800), (tr("never"), 0)] {
+        let hourly = offersHourly(appVersion, defaults) ? [(tr("hourly"), 3600)] : []
+        for (title, every) in hourly + [(tr("daily"), 86400), (tr("weekly"), 604800), (tr("never"), 0)] {
             let entry = NSMenuItem(title: title, action: #selector(chooseUpdateEvery), keyEquivalent: "")
             entry.target = self
             entry.tag = every
@@ -149,7 +150,7 @@ extension AppDelegate {
     }
 
     @objc func chooseUpdateEvery(_ sender: NSMenuItem) {
-        defaults.set(sender.tag, forKey: "updateEvery")
+        setUpdateEvery(sender.tag, in: defaults)
         log.notice("updateEvery = \(sender.tag)")
         autoCheck()
     }

@@ -112,3 +112,13 @@ import Testing
     #expect(icon.value(forKey: "preferredImageVisibility") as? Int == 1)
     #expect(parent.value(forKey: "preferredImageVisibility") as? Int == 0)  // no image, left to AppKit
 }
+
+@Test func hourlyIsForBetasUntilItIsPicked() {
+    let defaults = UserDefaults(suiteName: "hourly-test")!
+    defer { defaults.removePersistentDomain(forName: "hourly-test") }
+    #expect(offersHourly("1.0.0-beta.1", defaults) && !offersHourly("1.0.0", defaults))
+    setUpdateEvery(3600, in: defaults)
+    #expect(defaults.integer(forKey: "updateEvery") == 3600 && offersHourly("1.0.0", defaults))
+    setUpdateEvery(86400, in: defaults)
+    #expect(defaults.integer(forKey: "updateEvery") == 86400 && offersHourly("1.0.0", defaults))
+}
