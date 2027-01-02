@@ -1,0 +1,40 @@
+{
+  "version": "0.9.1-beta.12",
+  "date": "2027-01-02",
+  "de": [
+    "Bei „Daten löschen …“ und „Exportieren …“ gilt jetzt das Repository, das du auswählst, und beim Export auch das Format. Bisher wurde die Auswahl ignoriert: Gelöscht wurde immer beim ersten Repository der Liste, exportiert wurden immer alle als CSV."
+  ],
+  "en": [
+    "“Clear data…” and “Export…” now go by the repository you pick, and the export by its format too. Until now the choice was ignored: it was always the first repository in the list that was cleared, and all of them that were exported, as CSV."
+  ],
+  "es": [
+    "«Borrar datos…» y «Exportar…» usan ahora el repositorio que eliges, y la exportación también el formato. Hasta ahora la elección se ignoraba: siempre se borraba el primer repositorio de la lista y se exportaban todos, en CSV."
+  ],
+  "fr": [
+    "« Effacer des données… » et « Exporter… » tiennent maintenant compte du dépôt choisi, et l’export aussi du format. Jusqu’ici, le choix était ignoré : c’était toujours le premier dépôt de la liste qui était effacé, et tous étaient exportés, en CSV."
+  ],
+  "it": [
+    "«Cancella dati…» ed «Esporta…» ora usano il repository che scegli, e l’esportazione anche il formato. Finora la scelta veniva ignorata: si cancellava sempre il primo repository dell’elenco e si esportavano tutti, in CSV."
+  ],
+  "ja": [
+    "「データを消去…」と「書き出す…」で、選んだリポジトリが使われるようになりました。書き出しでは形式の選択も反映されます。これまでは選択が無視され、常に一覧の最初のリポジトリが消去され、すべてのリポジトリがCSVで書き出されていました。"
+  ],
+  "ko": [
+    "이제 ‘데이터 지우기…’와 ‘내보내기…’에 선택한 저장소가 적용되고, 내보내기에는 형식도 적용됩니다. 지금까지는 선택이 무시되어 항상 목록의 첫 번째 저장소가 지워지고, 모든 저장소가 CSV로 내보내졌습니다."
+  ],
+  "pl": [
+    "„Wyczyść dane…” i „Eksportuj…” uwzględniają teraz wybrane repozytorium, a eksport także format. Dotąd wybór był ignorowany: zawsze czyszczone było pierwsze repozytorium z listy, a eksportowane wszystkie, jako CSV."
+  ],
+  "pt": [
+    "“Limpar dados…” e “Exportar…” agora usam o repositório que você escolhe, e a exportação também o formato. Até aqui a escolha era ignorada: sempre era limpo o primeiro repositório da lista, e todos eram exportados, em CSV."
+  ],
+  "ru": [
+    "«Стереть данные…» и «Экспортировать…» теперь учитывают выбранный репозиторий, а экспорт ещё и формат. До сих пор выбор не учитывался: всегда стирались данные первого репозитория в списке, а экспортировались все, в CSV."
+  ],
+  "uk": [
+    "«Стерти дані…» та «Експортувати…» тепер враховують вибраний репозиторій, а експорт ще й формат. Досі вибір ігнорувався: завжди стиралися дані першого репозиторію у списку, а експортувалися всі, у CSV."
+  ],
+  "zh": [
+    "“清除数据…”和“导出…”现在会按你选择的仓库执行，导出也会按所选格式进行。此前选择会被忽略：清除的始终是列表中的第一个仓库，导出的始终是所有仓库，格式为 CSV。"
+  ]
+}
