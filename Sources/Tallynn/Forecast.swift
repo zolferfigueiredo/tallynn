@@ -57,9 +57,9 @@ nonisolated func dailyPattern(_ tracks: [Track], now: Date, calendar: Calendar =
     return hours.indices.map { ((hours[($0 + 23) % 24] + hours[$0] + hours[($0 + 1) % 24]) / 3 + mean) / (2 * mean) }
 }
 
-/// A release's next 24 hours from its last 7 days, or as many as it is known: half the last day's rate and half the
-/// whole time's, spread by the project's daily pattern, and fading as downloads usually do at its age. `looked` is how
-/// many hours of those days had a refresh.
+/// A release's next 24 hours from its last 7 days, or as many as it is known, each day counting alike: their rate,
+/// spread by the project's daily pattern, and fading as downloads usually do at its age. `looked` is how many hours of
+/// those days had a refresh.
 nonisolated func outlook(_ track: Track, pattern: [Double], looked: Int, now: Date, calendar: Calendar = .days) -> Outlook {
     let hours = min(now.timeIntervalSince(track.tracked) / 3600, 7 * 24)
     var recent = [Double](repeating: 0, count: 7 * 24)  // downloads by hours ago
@@ -89,7 +89,7 @@ nonisolated func outlook(_ track: Track, pattern: [Double], looked: Int, now: Da
         }
         return recent.prefix(latest).reduce(0, +) / exposure
     }
-    let lastDay = rate(24), all = rate(7 * 24), rate = (lastDay + all) / 2
+    let lastDay = rate(24), rate = rate(7 * 24)
 
     // Downloads come in bursts: how much more the 6-hour sums vary than chance alone would make them, starting from 1.5
     // while there are few.
@@ -97,8 +97,8 @@ nonisolated func outlook(_ track: Track, pattern: [Double], looked: Int, now: Da
     let mean = max(blocks.reduce(0, +), 0.5) / Double(max(1, blocks.count))
     let bursts = max(1, (blocks.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / mean + 1.5 * 4) / Double(blocks.count + 3))
     // How unsure the rate is: more with few downloads, when the last day was unlike the others, and while it fades fast.
-    let apart = (lastDay - all) / (2 * rate)
-    let unsure = bursts / (recent.prefix(24).reduce(0, +) + week + 1) + apart * apart + (age < 7 ? 0.1 : 0.05)
+    let apart = (lastDay - rate) / rate
+    let unsure = bursts / (week + 1) + apart * apart + (age < 7 ? 0.1 : 0.05)
 
     var expected: [Double] = [], deviations: [Double] = [], sum = 0.0
     for hour in 0..<24 {
@@ -125,7 +125,7 @@ nonisolated func leader(_ forecasts: [(tag: String, forecast: Forecast)]) -> Lea
     return lead >= 0.84 ? .clear(first.tag) : .close(first.tag, second.tag)
 }
 
-/// Settings' Forecast tab: a project's versions over the last 24 hours, recorded, and the next 24, estimated.
+/// Settings' Forecast tab: a project's versions over the last 7 days, recorded, and the next 24 hours, estimated.
 struct ForecastView: View {
     let settings: SettingsModel
 
@@ -244,7 +244,7 @@ struct ForecastView: View {
     }
 }
 
-/// New downloads from 24 hours ago: solid as recorded up to the last look, then dashed as estimated, in its range.
+/// New downloads from 7 days ago: solid as recorded up to the last look, then dashed as estimated, in its range.
 struct ForecastChart: View {
     let versions: [ForecastView.Version]
     let now: Date
@@ -256,18 +256,18 @@ struct ForecastChart: View {
         Chart {
             ForEach(versions) { version in
                 let recorded = recorded(version.track)
-                let start = recorded.last?.downloads ?? 0
+                let sofar = recorded.last?.downloads ?? 0
                 if let forecast = version.forecast {
                     ForEach(0..<25, id: \.self) { hour in
                         AreaMark(
-                            x: .value(tr("date"), now + Double(hour) * 3600), yStart: .value(tr("estimate"), start + (hour == 0 ? 0 : forecast.low[hour - 1])),
-                            yEnd: .value(tr("estimate"), start + (hour == 0 ? 0 : forecast.high[hour - 1])), series: .value(tr("version", ["version": ""]), "range \(version.id)")
+                            x: .value(tr("date"), now + Double(hour) * 3600), yStart: .value(tr("estimate"), sofar + (hour == 0 ? 0 : forecast.low[hour - 1])),
+                            yEnd: .value(tr("estimate"), sofar + (hour == 0 ? 0 : forecast.high[hour - 1])), series: .value(tr("version", ["version": ""]), "range \(version.id)")
                         )
                         .foregroundStyle(version.color.opacity(0.14))
                     }
                     ForEach(0..<25, id: \.self) { hour in
                         LineMark(
-                            x: .value(tr("date"), now + Double(hour) * 3600), y: .value(tr("estimate"), start + (hour == 0 ? 0 : forecast.expected[hour - 1])),
+                            x: .value(tr("date"), now + Double(hour) * 3600), y: .value(tr("estimate"), sofar + (hour == 0 ? 0 : forecast.expected[hour - 1])),
                             series: .value(tr("version", ["version": ""]), "estimate \(version.id)")
                         )
                         .foregroundStyle(version.color)
@@ -289,26 +289,34 @@ struct ForecastChart: View {
                 .annotation(position: .topLeading, spacing: 7, overflowResolution: above) { Text(tr("recorded")).font(.caption).foregroundStyle(.secondary).padding(.trailing, 6) }
                 .annotation(position: .topTrailing, spacing: 7, overflowResolution: above) { Text(tr("estimate")).font(.caption).foregroundStyle(.secondary).padding(.leading, 6) }
         }
-        .chartXScale(domain: now - 86400...now + 86400)
+        .chartXScale(domain: start...now + 86400)
         .chartXAxis {
-            AxisMarks(values: [-12, 12].map { now + $0 * 3600 }) { _ in AxisGridLine() }
-            AxisMarks(values: [-24, 0, 24].map { now + $0 * 3600 }) { value in
+            AxisMarks(values: (1..<7).map { start + Double($0) * 86400 }) { _ in AxisGridLine() }
+            AxisMarks(values: [now + 86400]) { _ in AxisGridLine() }
+            AxisMarks(values: [start, now]) { value in
                 AxisGridLine()
-                AxisValueLabel(centered: false, anchor: [.topLeading, .top, .topTrailing][value.index], horizontalSpacing: 0) { Text(hours[value.index]) }
+                AxisValueLabel(centered: false, anchor: [.topLeading, .topTrailing][value.index], horizontalSpacing: 0) { end(value.index) }
             }
         }
         .chartYAxis { AxisMarks(format: FloatingPointFormatStyle<Double>(locale: .app()), values: .automatic(desiredCount: 4)) }
-        .chartYAxisLabel(tr("new_downloads"), spacing: 7)
+        // The y axis's name, but as the x axis's: on the left the y axis's own takes a column from the plot.
+        .chartXAxisLabel(tr("new_downloads"), position: .top, alignment: .leading, spacing: 7)
         .frame(height: 190)
+        // Not an axis label: a day is too narrow for it in some languages, and Charts drops one that passes the plot's edge.
+        .overlay(alignment: .bottomTrailing) { end(2) }
         .accessibilityLabel(tr("forecast"))
     }
 
-    /// The two ends of the axis and its middle: a clock would show the same time on all three.
-    var hours: [String] { [tr("hours_ago"), tr("now"), tr("hours_ahead")] }
+    var start: Date { now - 7 * 86400 }
 
-    /// Its downloads since 24 hours ago, at each look that found some.
+    /// The two ends of the axis and now: a clock would show the same time on all three.
+    var ends: [String] { [tr("days_ago"), tr("now"), tr("hours_ahead")] }
+
+    func end(_ index: Int) -> some View { Text(ends[index]).font(.caption).foregroundStyle(Color.secondary) }
+
+    /// Its downloads since 7 days ago, at each look that found some.
     func recorded(_ track: Track) -> [(date: Date, downloads: Double)] {
-        let from = max(now - 86400, track.tracked)
+        let from = max(start, track.tracked)
         var points = [(date: from, downloads: 0.0)], sum = 0.0
         for step in track.steps.sorted(by: { $0.at < $1.at }) where step.at > from {
             let since = max(from, step.since), length = step.at.timeIntervalSince(step.since)
