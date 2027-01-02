@@ -154,7 +154,13 @@ extension AppDelegate {
     /// The one picked, while it's still counted, else the first.
     var project: String? { picked.flatMap { countedRepos.contains($0) ? $0 : nil } ?? countedRepos.first }
 
-    func versions(of repo: String) -> [Store.Version] { (try? app.store.versions(of: app.fullName(repo))) ?? [] }
+    /// Those counted now, skipped ones too. Until a refresh has said which, the newest, as many as are counted.
+    func versions(of repo: String) -> [Store.Version] {
+        let recorded = (try? app.store.versions(of: app.fullName(repo))) ?? []
+        guard let listed = app.releases[repo] else { return Array(recorded.prefix(app.releaseLimit)) }
+        let tags = Set(listed.map(\.tag))
+        return recorded.filter { tags.contains($0.tag) }
+    }
 
     func skip(_ tag: String, of repo: String, _ on: Bool) {
         app.skip(tag, of: repo, on)

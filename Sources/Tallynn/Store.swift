@@ -394,6 +394,37 @@ nonisolated final class Store: @unchecked Sendable {
             ) { $0.text(0) })
     }
 
+    /// What `clear` would take from a project: its downloads, skipped versions' too, and the days recorded.
+    func recorded(of project: String, from: String, to: String) throws -> (downloads: Int, days: Int) {
+        let downloads = try rows(
+            """
+            SELECT COALESCE(SUM(rise), 0) FROM (
+            SELECT rise FROM day JOIN file ON file.id = day.file JOIN release ON release.id = file.release JOIN project ON project.id = release.project
+            WHERE project.name = ?1 AND late = 0 AND day.day >= ?2 AND day.day <= ?3
+            UNION ALL SELECT rise FROM old_day JOIN project ON project.id = old_day.project WHERE project.name = ?1 AND day >= ?2 AND day <= ?3)
+            """, project, from, to
+        ) { $0.int(0) }[0]
+        return (downloads, try recordedDays(of: project).filter { $0 >= from && $0 <= to }.count)
+    }
+
+    /// Takes a project's days out for good, both ends included. A file's `peak` stays, so no refresh counts them again,
+    /// and neither the totals nor the milestones change. The forecast starts over after them: without their hours they
+    /// would be days without a download.
+    func clear(_ project: String, from: Date, to: Date, at now: Date = .now, calendar: Calendar = .days) throws {
+        let start = calendar.startOfDay(for: from)
+        guard let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: to)) else { return }
+        let first = day(from, calendar: calendar), last = day(to, calendar: calendar)
+        try transaction {
+            guard let id = try rows("SELECT id FROM project WHERE name = ?", project, read: { $0.int(0) }).first else { return }
+            try run(
+                "DELETE FROM day WHERE file IN (SELECT file.id FROM file JOIN release ON release.id = file.release WHERE project = ?) AND day >= ? AND day <= ?",
+                id, first, last)
+            for table in ["old_day", "look"] { try run("DELETE FROM \(table) WHERE project = ? AND day >= ? AND day <= ?", id, first, last) }
+            try run("DELETE FROM hour WHERE release IN (SELECT id FROM release WHERE project = ?) AND at >= ? AND at < ?", id, start, end)
+            try run("UPDATE release SET tracked = ?2 WHERE project = ?1 AND tracked < ?2", id, min(end, now))
+        }
+    }
+
     func hasDownloads(_ project: String) throws -> Bool { try !rises(of: project, limit: 1).isEmpty }
 
     /// A project's files across versions, the most downloaded so far first.

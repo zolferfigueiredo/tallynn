@@ -126,6 +126,7 @@ struct HistoryView: View {
                     HStack(spacing: 8) {
                         Button(tr(settings.exporting ? "exporting" : "export")) { settings.exportHistory() }.disabled(settings.exporting)
                         if settings.exporting { ProgressView().controlSize(.small) }
+                        Button(tr("clear_data")) { settings.clearHistory() }.disabled(!store.saved)
                     }
                 }
             }

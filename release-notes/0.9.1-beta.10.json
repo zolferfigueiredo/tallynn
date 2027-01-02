@@ -1,0 +1,52 @@
+{
+  "version": "0.9.1-beta.10",
+  "date": "2027-01-02",
+  "de": [
+    "Daten lassen sich jetzt löschen: „Daten löschen …“ unter „Verlauf“ in den Einstellungen entfernt die erfassten Downloads eines Repositorys von einem Datum bis zu einem anderen. Das lässt sich nicht rückgängig machen. Die Zahlen von GitHub, die Summe und die Meilensteine bleiben.",
+    "Unter „Repositorys“ stehen jetzt nur noch so viele der neuesten Versionen, wie unter „Allgemein“ gezählt werden. Bisher waren es alle je erfassten."
+  ],
+  "en": [
+    "You can now clear data: in Settings, History, “Clear data…” deletes a repository’s recorded downloads from one date to another. This can’t be undone. GitHub’s counts, the total and your milestones stay.",
+    "Repositories now lists only as many of the newest versions as General says to count. It used to list every version ever recorded."
+  ],
+  "es": [
+    "Ahora se pueden borrar datos: en Ajustes, Historial, «Borrar datos…» elimina las descargas registradas de un repositorio desde una fecha hasta otra. No se puede deshacer. Las cifras de GitHub, el total y los hitos se mantienen.",
+    "Repositorios muestra ahora solo tantas versiones recientes como se cuentan según General. Antes aparecían todas las registradas."
+  ],
+  "fr": [
+    "Vous pouvez maintenant effacer des données : dans Réglages, Historique, « Effacer des données… » supprime les téléchargements enregistrés d’un dépôt d’une date à une autre. Cette action est irréversible. Les chiffres de GitHub, le total et les paliers restent.",
+    "Dépôts n’affiche plus que les versions les plus récentes, autant que Général en compte. Toutes celles déjà enregistrées y figuraient auparavant."
+  ],
+  "it": [
+    "Ora puoi cancellare dei dati: in Impostazioni, Cronologia, «Cancella dati…» elimina i download registrati di un repository da una data a un’altra. L’operazione non può essere annullata. I numeri di GitHub, il totale e i traguardi restano.",
+    "Repository ora elenca solo le versioni più recenti, tante quante ne conta Generali. Prima c’erano tutte quelle mai registrate."
+  ],
+  "ja": [
+    "データを消去できるようになりました。設定の「履歴」にある「データを消去…」で、リポジトリの記録済みダウンロードを、選んだ期間だけ削除できます。この操作は取り消せません。GitHubの数値、合計、節目はそのままです。",
+    "「リポジトリ」には、「一般」で数えるように設定した件数の最新バージョンだけが表示されます。これまでは記録したすべてのバージョンが表示されていました。"
+  ],
+  "ko": [
+    "이제 데이터를 지울 수 있습니다. 설정의 기록 탭에서 ‘데이터 지우기…’를 누르면 선택한 기간에 기록된 저장소의 다운로드가 삭제됩니다. 되돌릴 수 없습니다. GitHub의 수치, 합계, 이정표는 그대로입니다.",
+    "저장소 탭에는 이제 일반에서 집계하도록 설정한 개수만큼의 최신 버전만 표시됩니다. 이전에는 기록된 모든 버전이 표시되었습니다."
+  ],
+  "pl": [
+    "Można teraz czyścić dane: w Ustawieniach, w karcie Historia, „Wyczyść dane…” usuwa zapisane pobrania repozytorium od jednej daty do drugiej. Tego nie można cofnąć. Liczby z GitHuba, suma i kamienie milowe pozostają.",
+    "Karta Repozytoria pokazuje teraz tylko tyle najnowszych wersji, ile jest liczonych zgodnie z kartą Ogólne. Wcześniej były tam wszystkie kiedykolwiek zapisane."
+  ],
+  "pt": [
+    "Agora dá para limpar dados: em Ajustes, Histórico, “Limpar dados…” apaga os downloads registrados de um repositório de uma data até outra. Não é possível desfazer. Os números do GitHub, o total e os marcos continuam.",
+    "Repositórios agora mostra só as versões mais recentes, tantas quantas Geral manda contar. Antes apareciam todas as já registradas."
+  ],
+  "ru": [
+    "Теперь данные можно стирать: в настройках, на вкладке «История», кнопка «Стереть данные…» удаляет записанные загрузки репозитория с одной даты по другую. Это действие нельзя отменить. Числа GitHub, сумма и рубежи остаются.",
+    "На вкладке «Репозитории» теперь только последние версии, столько, сколько учитывается на вкладке «Основные». Раньше там были все когда-либо записанные."
+  ],
+  "uk": [
+    "Тепер дані можна стирати: у налаштуваннях, на вкладці «Історія», кнопка «Стерти дані…» видаляє записані завантаження репозиторію з однієї дати по іншу. Цю дію не можна скасувати. Числа GitHub, сума та рубежі залишаються.",
+    "На вкладці «Репозиторії» тепер лише останні версії, стільки, скільки враховується на вкладці «Загальні». Раніше там були всі будь-коли записані."
+  ],
+  "zh": [
+    "现在可以清除数据：在设置的“历史”中，“清除数据…”会删除某个仓库从一个日期到另一个日期的下载记录。此操作无法撤销。GitHub 的数字、总计和里程碑保持不变。",
+    "“仓库”现在只列出最新的版本，数量与“通用”中设置的统计数量一致。以前会列出所有记录过的版本。"
+  ]
+}
