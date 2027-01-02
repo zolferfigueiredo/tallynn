@@ -33,7 +33,7 @@ struct Dice: RandomNumberGenerator {
     defaults.set("you", forKey: "login")
     defaults.set(["harbor", "lantern", "acme/compass", "acme/anchor"], forKey: "shownRepos")
     let app = AppDelegate(defaults: defaults, folder: temporaryFolder())
-    app.store = try Store(in: nil, old: ["you/lantern": ["2024-03-02": 3]])
+    app.store = try Store(in: temporaryFolder(), old: ["you/lantern": ["2024-03-02": 3]])
     var dice = Dice(state: 7)
     let now = Date.now, day = 86400.0
 
@@ -361,4 +361,28 @@ extension URL {
         try shoot("\(language)-general", .general, language: language)
         try shoot("\(language)-general-signed-out", .general, signedOut: true, language: language)
     }
+}
+
+@MainActor @Test(.enabled(if: folder != nil)) func clearPictures() throws {
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let app = try sampleApp(), settings = SettingsModel(app: app)
+    func shoot(_ name: String, language: String = "en", from: Double, to: Double = 0) throws {
+        guard wanted(name) else { return }
+        UserDefaults.standard.setVolatileDomain(["language": language], forName: UserDefaults.argumentDomain)
+        let options = try #require(ClearOptions(app: app))
+        options.project = "you/harbor"
+        (options.from, options.to) = (.now - from * 86400, .now - to * 86400)
+        for dark in [false, true] {
+            NSApplication.shared.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            let alert = settings.clearAlert(options)
+            alert.layout()
+            RunLoop.main.run(until: .now + 0.2)
+            try save(#require(alert.window.contentView?.superview), name, dark: dark)
+        }
+        NSApplication.shared.appearance = nil
+    }
+    try shoot("clear-found", from: 12)
+    try shoot("clear-order", from: 0, to: 3)
+    try shoot("clear-none", from: 4000, to: 3990)
+    for language in Language.allCases.map(\.rawValue) where language != "en" { try shoot("\(language)-clear", language: language, from: 12) }
 }

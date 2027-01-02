@@ -7,11 +7,15 @@ Lets the user leave versions of a repository out of everything Tallynn shows, wi
 ## ADDED Requirements
 
 ### Requirement: Choosing the versions that count
-Each followed repository in the Repositories tab SHALL open to all its recorded versions, newest first, each with its downloads and a checkbox, ticked while it counts. A new version SHALL count until it is unticked. A repository with skipped versions SHALL say how many, also while closed.
+Each followed repository in the Repositories tab SHALL open to the versions counted now, newest first and no more of them than General says to count, each with its downloads and a checkbox, ticked while it counts. A new version SHALL count until it is unticked. A repository with skipped versions SHALL say how many, also while closed.
 
 #### Scenario: A test release
 - **WHEN** the user opens harbor and unticks v1.0.0
 - **THEN** v1.0.0 stays in the list as skipped, and harbor's row says that 1 is
+
+#### Scenario: More versions recorded than counted
+- **WHEN** 28 versions of harbor were recorded and the 25 newest are counted
+- **THEN** harbor opens to those 25
 
 ### Requirement: Skipped everywhere
 A skipped version SHALL NOT be in the menu, the total, a notification, History, Forecast, a milestone's progress or an export. With every version skipped, the menu and Forecast SHALL say so. Milestones already reached SHALL stay.

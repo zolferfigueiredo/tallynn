@@ -12,7 +12,6 @@ struct RepositoriesView: View {
     var body: some View {
         let _ = settings.refreshes
         let signedIn = settings.signedIn, followed = settings.followed, releases = settings.app.shownReleases
-        let skipped = (try? settings.app.store.skipped()) ?? [:]
         Form {
             Section {
                 HStack(spacing: 8) {
@@ -46,8 +45,7 @@ struct RepositoriesView: View {
             Section {
                 if followed.isEmpty { Text(tr("following_none")).foregroundStyle(.secondary) }
                 ForEach(followed, id: \.name) { repo in
-                    let skipped = skipped[settings.app.fullName(repo.name).lowercased()]?.count ?? 0
-                    let versions = settings.versions(of: repo.name)
+                    let versions = settings.versions(of: repo.name), skipped = versions.filter(\.skipped).count
                     LabeledContent {
                         HStack(spacing: 10) {
                             if let downloads = releases?[repo.name]?.map(\.downloads).max() ?? (skipped > 0 ? 0 : nil) { Text(number(downloads)).monospacedDigit() }
@@ -74,7 +72,16 @@ struct RepositoriesView: View {
                     if !followed.isEmpty { Text(number(followed.count)).foregroundStyle(.secondary) }
                 }
             } footer: {
-                if !followed.isEmpty { Text(tr(settings.opened.isEmpty ? "unfollow_note" : "skip_note")).sectionNote() }
+                if !followed.isEmpty {
+                    VStack(spacing: 6) {
+                        if settings.opened.isEmpty {
+                            Text(tr("unfollow_note")).sectionNote()
+                        } else {
+                            Text(tr("limit_note", ["n": number(settings.releaseLimit)])).sectionNote()
+                            Text(tr("skip_note")).sectionNote()
+                        }
+                    }
+                }
             }
         }
         .formStyle(.grouped)

@@ -101,7 +101,6 @@ nonisolated extension Store {
 
 /// Export's choices, in the panel that asks where to save.
 @Observable final class ExportOptions {
-    /// Every one with recorded days, by its name in the history and the one to show.
     let projects: [(name: String, shown: String)]
     var format = ExportFormat.csv { didSet { panel?.allowedContentTypes = [format.type] } }
     /// nil for all of them.
@@ -110,8 +109,7 @@ nonisolated extension Store {
     var chosen: [String] { project.map { [$0] } ?? projects.map(\.name) }
 
     init(app: AppDelegate) {
-        projects = ((try? app.store.projects()) ?? []).map { ($0, app.shortName($0)) }
-            .sorted { $0.shown.localizedStandardCompare($1.shown) == .orderedAscending }
+        projects = app.recordedProjects
     }
 }
 
@@ -132,6 +130,13 @@ struct ExportOptionsView: View {
         .fixedSize()
         .padding(16)
         .frame(maxWidth: .infinity)
+    }
+}
+
+extension AppDelegate {
+    /// Every project with recorded days, by its name in the history and the one to show.
+    var recordedProjects: [(name: String, shown: String)] {
+        ((try? store.projects()) ?? []).map { ($0, shortName($0)) }.sorted { $0.shown.localizedStandardCompare($1.shown) == .orderedAscending }
     }
 }
 
