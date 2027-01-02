@@ -1,0 +1,52 @@
+{
+  "version": "0.9.1-beta.8",
+  "date": "2027-01-02",
+  "de": [
+    "Die Prognose zeigt jetzt die letzten 7 Tage vor der Schätzung statt nur der letzten 24 Stunden.",
+    "Die Schätzung richtet sich jetzt nach allen 7 Tagen gleichermaßen. Bisher zählten die letzten 24 Stunden so viel wie die ganze Woche."
+  ],
+  "en": [
+    "Forecast now shows the last 7 days before the estimate, not only the last 24 hours.",
+    "The estimate now goes by all 7 days alike. Until now, the last 24 hours counted as much as the whole week."
+  ],
+  "es": [
+    "La previsión ahora muestra los últimos 7 días antes de la estimación, no solo las últimas 24 horas.",
+    "La estimación ahora tiene en cuenta los 7 días por igual. Hasta ahora, las últimas 24 horas contaban tanto como toda la semana."
+  ],
+  "fr": [
+    "Les prévisions montrent maintenant les 7 derniers jours avant l’estimation, et non plus seulement les dernières 24 heures.",
+    "L’estimation tient maintenant compte des 7 jours à parts égales. Jusqu’ici, les dernières 24 heures comptaient autant que toute la semaine."
+  ],
+  "it": [
+    "La previsione ora mostra gli ultimi 7 giorni prima della stima, non solo le ultime 24 ore.",
+    "La stima ora considera tutti i 7 giorni allo stesso modo. Finora le ultime 24 ore contavano quanto l’intera settimana."
+  ],
+  "ja": [
+    "予測に、推定の前の直近 24 時間だけでなく、直近 7 日間が表示されるようになりました。",
+    "推定は 7 日間すべてを同じ重みで計算します。これまでは直近 24 時間が 1 週間全体と同じ重みでした。"
+  ],
+  "ko": [
+    "예측에 이제 추정 앞의 최근 24시간만이 아니라 최근 7일이 표시됩니다.",
+    "이제 추정은 7일을 모두 똑같이 반영합니다. 지금까지는 최근 24시간이 일주일 전체와 같은 비중이었습니다."
+  ],
+  "pl": [
+    "Prognoza pokazuje teraz przed szacunkiem ostatnie 7 dni, a nie tylko ostatnie 24 godziny.",
+    "Szacunek uwzględnia teraz wszystkie 7 dni jednakowo. Dotąd ostatnie 24 godziny liczyły się tak samo jak cały tydzień."
+  ],
+  "pt": [
+    "A previsão agora mostra os últimos 7 dias antes da estimativa, não só as últimas 24 horas.",
+    "A estimativa agora considera os 7 dias por igual. Até agora, as últimas 24 horas contavam tanto quanto a semana inteira."
+  ],
+  "ru": [
+    "Прогноз теперь показывает перед оценкой последние 7 дней, а не только последние 24 часа.",
+    "Оценка теперь одинаково учитывает все 7 дней. Раньше последние 24 часа значили столько же, сколько вся неделя."
+  ],
+  "uk": [
+    "Прогноз тепер показує перед оцінкою останні 7 днів, а не лише останні 24 години.",
+    "Оцінка тепер однаково враховує всі 7 днів. Досі останні 24 години важили стільки ж, скільки весь тиждень."
+  ],
+  "zh": [
+    "预测现在会在估算之前显示最近 7 天，而不只是最近 24 小时。",
+    "估算现在对这 7 天一视同仁。以前最近 24 小时的权重与整周相同。"
+  ]
+}

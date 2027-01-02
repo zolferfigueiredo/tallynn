@@ -27,10 +27,10 @@ private func forecast(_ track: Track, pattern: [Double] = flat, looked: Int = 60
     #expect(zip(steady.low, steady.expected).allSatisfy { $0 >= 0 && $0 < $1 } && zip(steady.high, steady.expected).allSatisfy { $0 > $1 })
 }
 
-@Test func theWholeWeekCountsAndTheLastDayMore() throws {
-    // Half from the last day, 96 or 24, and half from the week, 34 or 86 a day.
+@Test func everyDayOfTheWeekCountsAlike() throws {
+    // 96 or 24 in the last day, but 34 or 86 a day over the week.
     let rising = try #require(forecast(track { $0 < 24 ? 4 : 1 })), falling = try #require(forecast(track { $0 < 24 ? 1 : 4 }))
-    #expect(abs(rising.total - 65) < 1 && abs(falling.total - 55) < 1)
+    #expect(abs(rising.total - 34) < 1 && abs(falling.total - 86) < 1)
     let steady = try #require(forecast(track { _ in 2 })), late = try #require(forecast(track { $0 < 6 * 24 ? 2 : 0 }))
     #expect(late.total < steady.total - 2)
     #expect(forecast(track { $0 < 7 * 24 ? 2 : 50 }) == steady)  // more than a week ago
@@ -179,5 +179,12 @@ private func forecast(_ track: Track, pattern: [Double] = flat, looked: Int = 60
     // The note explains the range, so without one there's none.
     #expect(view.note(ranked, now)?.contains("last 7 days") == true && view.note(ranked, now)?.contains("shaded range") == true)
     #expect(view.note([], now) == nil)
-    #expect(Set(ForecastChart(versions: ranked, now: now).hours) == ["24 h ago", "Now", "In 24 h"])
+    #expect(ForecastChart(versions: ranked, now: now).ends == ["7 days ago", "Now", "In 24 h"])
+}
+
+@MainActor @Test func theChartShowsTheLast7Days() {
+    let chart = ForecastChart(versions: [], now: now)
+    let week = chart.recorded(track { _ in 2 }), young = chart.recorded(track(age: 3) { _ in 2 })
+    #expect(week.first?.date == now - 7 * 86400 && week.last?.date == now && week.last?.downloads == 7 * 48)
+    #expect(young.first?.date == now - 3 * 86400 && young.last?.downloads == 3 * 48)
 }

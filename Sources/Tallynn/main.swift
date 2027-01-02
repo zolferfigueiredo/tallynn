@@ -41,8 +41,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         (try? JSONDecoder().decode([String: [Release]].self, from: defaults.data(forKey: "releases") ?? Data())) ?? [:]
     }
     /// The releases of the repositories `counts` shows, so signed out, only the added ones'.
-    var shownReleases: [String: [Release]]? {
+    var listedReleases: [String: [Release]]? {
         counts.map { counts in releases.filter { counts[$0.key] != nil } }
+    }
+    /// Those without the versions skipped in Settings: what the menu, the total and the notifications go by.
+    var shownReleases: [String: [Release]]? { listedReleases.map(withoutSkipped) }
+
+    func withoutSkipped(_ releases: [String: [Release]]) -> [String: [Release]] {
+        guard let skipped = try? store.skipped(), !skipped.isEmpty else { return releases }
+        return Dictionary(
+            uniqueKeysWithValues: releases.map { repo, releases in
+                let tags = skipped[fullName(repo).lowercased()] ?? []
+                return (repo, releases.filter { !tags.contains($0.tag) })
+            })
+    }
+
+    /// The last counts change with it, so the next refresh has no news of it. Nor of the milestones a version counted
+    /// again brings along.
+    func skip(_ tag: String, of repo: String, _ on: Bool) {
+        let project = fullName(repo)
+        do {
+            try store.skip(tag, of: project, on)
+            try store.notePassed(goals(of: project), of: project)
+        } catch {
+            log.error("\(project, privacy: .public) \(tag, privacy: .public) not saved as skipped: \(String(describing: error), privacy: .public)")
+        }
+        log.notice("skipped \(project, privacy: .public) \(tag, privacy: .public) = \(on)")
+        render()
+        (settingsWindow?.delegate as? SettingsModel)?.historyChanged()
     }
     /// The repositories ticked in Settings. New ones stay hidden until ticked.
     var shownRepos: Set<String> { Set(defaults.stringArray(forKey: "shownRepos") ?? []) }
@@ -189,12 +215,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // Unticked while it asked: not saved back.
             let shown = shownRepos
             let fetched = fetched.filter { shown.contains($0.key) }
-            let releases = keepingLast(fetched.mapValues(releaseDownloads), previous: self.releases)
+            let listed = keepingLast(fetched.mapValues(releaseDownloads), previous: self.releases), releases = withoutSkipped(listed)
             let fresh = repoCounts(releases)
             let found = changes(previous: shownReleases, fresh: releases, since: lastRefresh)
             let reached = recordHistory(fetched)  // before the last counts are replaced, which it compares with
             defaults.set(fresh, forKey: "counts")
-            defaults.set(try? JSONEncoder().encode(releases), forKey: "releases")
+            defaults.set(try? JSONEncoder().encode(listed), forKey: "releases")
             defaults.set(Date.now, forKey: "lastRefresh")
             if token != nil { problem = nil }  // signed out, the menu keeps offering to sign in
             let news = [milestoneBody(reached), notificationBody(found)].filter { !$0.isEmpty }

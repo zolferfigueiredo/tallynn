@@ -246,6 +246,8 @@ extension URL {
             for hour in (0..<60).reversed() { try app.store.record([quiet], last: nil, at: .now - Double(hour) * 3600) }
             settings.picked = "acme/anchor"
             try picture(ForecastView(settings: settings), "\(prefix)forecast-quiet")
+            app.skip("v4.0.0", of: "acme/anchor", true)
+            try picture(ForecastView(settings: settings), "\(prefix)forecast-skipped")
             app.store = store
             settings.picked = "harbor"
         }
@@ -308,7 +310,23 @@ extension URL {
         window.contentViewController = nil
         NSApplication.shared.appearance = nil
     }
+    /// harbor's versions open, the first one skipped.
+    func versions(_ settings: SettingsModel) {
+        let app = settings.app, found = [("v1.3.0", 214, "2026-12-30"), ("v1.2.0", 337, "2026-12-12"), ("v1.1.0", 334, "2026-03-08"), ("v1.0.0", 355, "2025-02-01")]
+        let releases = found.enumerated().map { release(10 - $0.offset, $0.element.0, published: $0.element.2, asset(10 - $0.offset, "Harbor.dmg", $0.element.1)) }
+        var last = app.releases
+        last["harbor"] = releaseDownloads(releases)
+        app.defaults.set(try? JSONEncoder().encode(last), forKey: "releases")
+        _ = try? app.store.record([.init(project: "you/harbor", releases: releases, previous: [])], last: nil, at: .now)
+        for (index, repo) in ["lantern", "acme/anchor", "acme/compass"].enumerated() {
+            let found = Store.Found(project: app.fullName(repo), releases: [release(20 + index, "v1", asset(20 + index, "App.dmg", 1))], previous: [])
+            _ = try? app.store.record([found], last: nil, at: .now)
+        }
+        settings.opened = ["harbor"]
+        settings.skip("v1.0.0", of: "harbor", true)
+    }
     try shoot("following-4")
+    try shoot("versions-open") { versions($0) }
     try shoot("following-1", .repositories, ["harbor"])
     try shoot("following-none", .repositories, [])
     let many = ["harbor", "lantern", "acme/anchor", "acme/compass"] + extra
@@ -336,6 +354,7 @@ extension URL {
     try shoot("general-signing-in", .general, signedOut: true) { $0.step = .signingIn(code: "7F3A-91CD") }
     for language in Language.allCases.map(\.rawValue) where language != "en" {
         try shoot("\(language)-following-4", language: language)
+        try shoot("\(language)-versions", language: language) { versions($0) }
         try shoot("\(language)-typing-many", typed: "port", language: language)
         try shoot("\(language)-typing-no-match", typed: "zeppelin", language: language)
         try shoot("\(language)-signed-out", signedOut: true, language: language)

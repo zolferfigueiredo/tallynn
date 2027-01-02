@@ -1,0 +1,52 @@
+{
+  "version": "0.9.1-beta.9",
+  "date": "2027-01-02",
+  "de": [
+    "Versionen lassen sich jetzt überspringen: Öffne unter „Repositorys“ in den Einstellungen ein Repository und entferne das Häkchen einer Version. Sie fehlt dann überall: im Menü, in der Summe, in Mitteilungen, im Verlauf, in der Prognose, bei den Meilensteinen und im Export.",
+    "Tallynn zeichnet übersprungene Versionen weiter auf. Mit einem Häkchen sind ihre Zahlen wieder da."
+  ],
+  "en": [
+    "You can now skip versions: in Settings, Repositories, open a repository and untick a version. It is then left out everywhere: the menu, the total, notifications, History, Forecast, Milestones and exports.",
+    "Tallynn keeps recording skipped versions, so ticking one again brings its numbers back."
+  ],
+  "es": [
+    "Ahora se pueden omitir versiones: en Ajustes, Repositorios, abre un repositorio y desmarca una versión. Deja de contar en todas partes: el menú, el total, las notificaciones, el historial, la previsión, los hitos y las exportaciones.",
+    "Tallynn sigue registrando las versiones omitidas, así que al volver a marcar una regresan sus números."
+  ],
+  "fr": [
+    "Vous pouvez maintenant ignorer des versions : dans Réglages, Dépôts, ouvrez un dépôt et décochez une version. Elle ne compte plus nulle part : ni dans le menu, le total et les notifications, ni dans l’historique, les prévisions, les paliers et les exports.",
+    "Tallynn continue d’enregistrer les versions ignorées, donc en recocher une ramène ses chiffres."
+  ],
+  "it": [
+    "Ora puoi ignorare delle versioni: in Impostazioni, Repository, apri un repository e togli la spunta a una versione. Non conta più da nessuna parte: menu, totale, notifiche, cronologia, previsione, traguardi ed esportazioni.",
+    "Tallynn continua a registrare le versioni ignorate, quindi rimettendo la spunta tornano i loro numeri."
+  ],
+  "ja": [
+    "バージョンをスキップできるようになりました。設定の「リポジトリ」でリポジトリを開き、バージョンのチェックを外すと、メニュー、合計、通知、履歴、予測、節目、書き出しのすべてから除かれます。",
+    "スキップしたバージョンも記録は続くので、チェックを入れ直すと数値が戻ります。"
+  ],
+  "ko": [
+    "이제 버전을 건너뛸 수 있습니다. 설정의 저장소 탭에서 저장소를 열고 버전을 선택 해제하면 메뉴, 합계, 알림, 기록, 예측, 이정표, 내보내기 모두에서 제외됩니다.",
+    "건너뛴 버전도 계속 기록되므로 다시 선택하면 수치가 돌아옵니다."
+  ],
+  "pl": [
+    "Można teraz pomijać wersje: w Ustawieniach, w karcie Repozytoria, otwórz repozytorium i odznacz wersję. Nie liczy się wtedy nigdzie: w menu, sumie, powiadomieniach, historii, prognozie, kamieniach milowych i eksporcie.",
+    "Tallynn nadal zapisuje pominięte wersje, więc po ponownym zaznaczeniu ich liczby wracają."
+  ],
+  "pt": [
+    "Agora dá para ignorar versões: em Ajustes, Repositórios, abra um repositório e desmarque uma versão. Ela deixa de contar em todo lugar: no menu, no total, nas notificações, no histórico, na previsão, nos marcos e nas exportações.",
+    "O Tallynn continua registrando as versões ignoradas, então marcar uma de novo traz os números de volta."
+  ],
+  "ru": [
+    "Теперь версии можно пропускать: в настройках, на вкладке «Репозитории», откройте репозиторий и снимите галочку с версии. Она не учитывается нигде: ни в меню, сумме и уведомлениях, ни в истории, прогнозе, рубежах и экспорте.",
+    "Tallynn продолжает записывать пропущенные версии, поэтому с галочкой их числа вернутся."
+  ],
+  "uk": [
+    "Тепер версії можна пропускати: у налаштуваннях, на вкладці «Репозиторії», відкрийте репозиторій і зніміть позначку з версії. Вона не враховується ніде: ні в меню, сумі та сповіщеннях, ні в історії, прогнозі, рубежах та експорті.",
+    "Tallynn і далі записує пропущені версії, тож із позначкою їхні числа повернуться."
+  ],
+  "zh": [
+    "现在可以跳过版本：在设置的“仓库”中展开一个仓库，取消勾选某个版本。它将不再计入任何地方：菜单、总计、通知、历史、预测、里程碑和导出。",
+    "Tallynn 会继续记录已跳过的版本，重新勾选后数字就会恢复。"
+  ]
+}
