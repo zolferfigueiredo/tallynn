@@ -12,6 +12,7 @@ struct RepositoriesView: View {
     var body: some View {
         let _ = settings.refreshes
         let signedIn = settings.signedIn, followed = settings.followed, releases = settings.app.shownReleases
+        let skipped = (try? settings.app.store.skipped()) ?? [:]
         Form {
             Section {
                 HStack(spacing: 8) {
@@ -45,13 +46,26 @@ struct RepositoriesView: View {
             Section {
                 if followed.isEmpty { Text(tr("following_none")).foregroundStyle(.secondary) }
                 ForEach(followed, id: \.name) { repo in
+                    let skipped = skipped[settings.app.fullName(repo.name).lowercased()]?.count ?? 0
+                    let versions = settings.versions(of: repo.name)
                     LabeledContent {
                         HStack(spacing: 10) {
-                            if let downloads = releases?[repo.name]?.map(\.downloads).max() { Text(number(downloads)).monospacedDigit() }
+                            if let downloads = releases?[repo.name]?.map(\.downloads).max() ?? (skipped > 0 ? 0 : nil) { Text(number(downloads)).monospacedDigit() }
                             button("minus.circle", tr("unfollow"), repo, in: followed) { settings.toggle(repo.name, false) }
                         }
                     } label: {
-                        name(repo)
+                        Toggle(isOn: opens(repo.name)) {
+                            HStack(spacing: 8) {
+                                name(repo)
+                                if skipped > 0 { Text(tr("n_skipped", ["n": number(skipped)])).foregroundStyle(.secondary) }
+                            }
+                        }
+                        .toggleStyle(Chevron(shown: !versions.isEmpty))
+                        .help(versions.isEmpty ? "" : tr("versions"))
+                        .disabled(versions.isEmpty)
+                    }
+                    if settings.opened.contains(repo.name) {
+                        ForEach(versions, id: \.tag) { version($0, of: repo.name) }
                     }
                 }
             } header: {
@@ -60,12 +74,41 @@ struct RepositoriesView: View {
                     if !followed.isEmpty { Text(number(followed.count)).foregroundStyle(.secondary) }
                 }
             } footer: {
-                if !followed.isEmpty { Text(tr("unfollow_note")).sectionNote() }
+                if !followed.isEmpty { Text(tr(settings.opened.isEmpty ? "unfollow_note" : "skip_note")).sectionNote() }
             }
         }
         .formStyle(.grouped)
         .id(settings.language)
         .frame(width: settingsWidth, height: 560)  // always the same, or the window would jump with every letter
+    }
+
+    func opens(_ repo: String) -> Binding<Bool> {
+        Binding(get: { settings.opened.contains(repo) }, set: { if $0 { settings.opened.insert(repo) } else { settings.opened.remove(repo) } })
+    }
+
+    /// Ticked while it counts. The form would put the checkbox after its label, so that's a button of its own.
+    func version(_ version: Store.Version, of repo: String) -> some View {
+        let counts = Binding(get: { !version.skipped }, set: { settings.skip(version.tag, of: repo, !$0) })
+        return LabeledContent {
+            Text(number(version.downloads)).monospacedDigit()
+        } label: {
+            HStack(spacing: 7) {
+                Toggle(version.tag, isOn: counts).labelsHidden().toggleStyle(.checkbox)
+                Button {
+                    counts.wrappedValue.toggle()
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(version.tag).lineLimit(1).truncationMode(.middle).foregroundStyle(version.skipped ? .secondary : .primary)
+                        if version.skipped { Text(tr("skipped")).foregroundStyle(.secondary) }
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .focusable(false)
+                .accessibilityHidden(true)
+            }
+            .padding(.leading, Chevron.width)
+        }
     }
 
     @ViewBuilder var found: some View {
@@ -136,6 +179,30 @@ struct RepositoriesView: View {
         }
         .lineLimit(1)
         .truncationMode(.middle)
+    }
+}
+
+/// Opens what is below it, as a DisclosureGroup does, whose rows a grouped form squeezes into one.
+struct Chevron: ToggleStyle {
+    static let width: CGFloat = 18
+    let shown: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            HStack(spacing: 0) {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(configuration.isOn ? 90 : 0))
+                    .frame(width: Self.width, alignment: .leading)
+                    .opacity(shown ? 1 : 0)
+                configuration.label
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 }
 

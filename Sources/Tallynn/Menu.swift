@@ -43,13 +43,13 @@ extension AppDelegate {
         }
         let login = SMAppService.mainApp.status == .enabled, docked = inDock()
         if let releases = shownReleases, !releases.isEmpty {
-            let rows = menuRows(releases), sum = total(releases)
+            let rows = menuRows(releases), sum = total(releases), listed = listedReleases
             let column = (rows.map { CountRow.badgeWidth($0.top) } + (places.list ? [CountRow.badgeWidth(sum)] : [])).max() ?? 0
             // macOS moves every title past a checkmark column, but only while some item is ticked.
             let indent: CGFloat = login || docked ? 30 : 16
             for row in rows {
                 let entry = add(row.repo)  // the title still serves type-select and VoiceOver
-                if releases[row.repo]?.isEmpty == false {
+                if listed?[row.repo]?.isEmpty == false {
                     entry.submenu = NSMenu(title: row.repo)
                     entry.submenu?.delegate = self
                 }
@@ -113,6 +113,10 @@ extension AppDelegate {
     /// unless Settings says otherwise, but never the newest. Clicking one opens its page on GitHub, with its files.
     func addVersions(to menu: NSMenu, repo: String) {
         let releases = shownReleases?[repo] ?? []
+        if releases.isEmpty {
+            menu.addItem(withTitle: tr("all_skipped"), action: nil, keyEquivalent: "")
+            return
+        }
         let shown = releases.prefix(1) + releases.dropFirst().filter { $0.downloads > 0 || !hidesUndownloaded }
         let top = shown.map(\.downloads).max() ?? 0
         let login = defaults.string(forKey: "login")

@@ -47,6 +47,11 @@ nonisolated final class Store: @unchecked Sendable {
         case 1: break
         default: throw StoreError(message: "made by a newer Tallynn")
         }
+        // By GitHub's id, so a release stays skipped under another name of its own or its project's. Not in `create` with
+        // a new user_version: an earlier Tallynn then still opens the file.
+        try run("CREATE TABLE IF NOT EXISTS skipped(release INTEGER PRIMARY KEY)")
+        // What is shown, announced or exported reads this one. Recording reads release.
+        try run("CREATE TEMP VIEW counted AS SELECT * FROM release WHERE id NOT IN (SELECT release FROM skipped)")
     }
 
     deinit { sqlite3_close_v2(db) }
@@ -240,11 +245,15 @@ nonisolated final class Store: @unchecked Sendable {
         if found.releases.isEmpty, !known.isEmpty || earlier?.isEmpty == false { return [] }
         var listed: Set<Int> = []
         var new: [String: Int] = [:]  // downloads by file across versions, '' for the project's
+        let skipped = try skipped()[found.project.lowercased()] ?? []
 
         for release in found.releases {
             try run(
                 "INSERT INTO release VALUES(?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET tag = excluded.tag, published = excluded.published",
                 release.id, project, release.tagName, release.publishedAt, release.publishedAt.flatMap { out in last.map { isNew(out, since: $0) } == true ? out : nil } ?? now)
+            // Also one deleted and made again, which has a new id.
+            let skips = skipped.contains(release.tagName)
+            if skips { try run("INSERT OR IGNORE INTO skipped VALUES(?)", release.id) }
             var rises = 0, since = last, wasAway = false
             let files = release.assets.filter { counted($0.name) }
             let series = seriesNames(files.map(\.name), tag: release.tagName)
@@ -280,8 +289,10 @@ nonisolated final class Store: @unchecked Sendable {
                     continue
                 }
                 if rise > 0, let from, let before = since { since = min(from, before) }
-                new[series, default: 0] += rise
-                new["", default: 0] += rise
+                if !skips {
+                    new[series, default: 0] += rise
+                    new["", default: 0] += rise
+                }
                 rises += rise
             }
             if files.count > 1, missed > 0 {
@@ -335,7 +346,7 @@ nonisolated final class Store: @unchecked Sendable {
     /// a release that is deleted, or no longer among the newest, doesn't take its own away.
     private func totals(of project: Int) throws -> [String: Int] {
         var totals: [String: Int] = [:]
-        try each("SELECT series, SUM(peak) FROM file JOIN release ON release.id = file.release WHERE project = ? GROUP BY series", project) {
+        try each("SELECT series, SUM(peak) FROM file JOIN counted ON counted.id = file.release WHERE project = ? GROUP BY series", project) {
             totals[$0.text(0)] = $0.int(1)
         }
         totals[""] = totals.values.reduce(0, +)
@@ -363,8 +374,8 @@ nonisolated final class Store: @unchecked Sendable {
     func rises(of project: String, from: String = "", before: String = "9999", limit: Int = -1) throws -> [Rise] {
         try rows(
             """
-            SELECT day.day, series, SUM(rise) FROM day JOIN file ON file.id = day.file JOIN release ON release.id = file.release
-            JOIN project ON project.id = release.project
+            SELECT day.day, series, SUM(rise) FROM day JOIN file ON file.id = day.file JOIN counted ON counted.id = file.release
+            JOIN project ON project.id = counted.project
             WHERE project.name = ?1 AND day.day >= ?2 AND day.day < ?3 AND rise > 0 AND late = 0 GROUP BY day.day, series
             UNION ALL SELECT day, NULL, rise FROM old_day JOIN project ON project.id = old_day.project
             WHERE project.name = ?1 AND day >= ?2 AND day < ?3 LIMIT ?4
@@ -389,7 +400,7 @@ nonisolated final class Store: @unchecked Sendable {
     func series(of project: String) throws -> [String] {
         try rows(
             """
-            SELECT series FROM file JOIN release ON release.id = file.release JOIN project ON project.id = release.project
+            SELECT series FROM file JOIN counted ON counted.id = file.release JOIN project ON project.id = counted.project
             WHERE project.name = ? GROUP BY series ORDER BY SUM(peak) DESC, series
             """, project
         ) { $0.text(0) }
@@ -408,14 +419,14 @@ nonisolated final class Store: @unchecked Sendable {
             WITH own AS (SELECT id FROM project WHERE name = ?)
             SELECT day, rise, 1 FROM old_day WHERE project IN own
             UNION ALL SELECT day, 0, 0 FROM look WHERE project IN own AND day NOT IN (SELECT day FROM old_day WHERE project IN own) AND day NOT IN
-            (SELECT day FROM day JOIN file ON file.id = day.file JOIN release ON release.id = file.release WHERE project IN own AND late = 0)
+            (SELECT day FROM day JOIN file ON file.id = day.file JOIN counted ON counted.id = file.release WHERE project IN own AND late = 0)
             ORDER BY day
             """, project
         ) { try row(ExportRow(repository: project, day: $0.text(0), newDownloads: $0.int(1), source: $0.int(2) == 1 ? .repositoryOnly : .observed)) }
         try each(
             """
             SELECT day.day, tag, file.name, day.count, rise, at, since, late FROM day JOIN file ON file.id = day.file
-            JOIN release ON release.id = file.release JOIN project ON project.id = release.project
+            JOIN counted ON counted.id = file.release JOIN project ON project.id = counted.project
             WHERE project.name = ? ORDER BY day.day, published, file.name, late DESC
             """, project
         ) {
@@ -445,8 +456,8 @@ nonisolated final class Store: @unchecked Sendable {
         }
         let tracks = try rows(
             """
-            SELECT release.id, tag, published, tracked, SUM(count) FROM release JOIN file ON file.release = release.id
-            WHERE project = ? AND gone IS NULL GROUP BY release.id ORDER BY published DESC
+            SELECT counted.id, tag, published, tracked, SUM(count) FROM counted JOIN file ON file.release = counted.id
+            WHERE project = ? AND gone IS NULL GROUP BY counted.id ORDER BY published DESC
             """, id
         ) { Track(tag: $0.text(1), published: $0.date(2), tracked: $0.date(3) ?? seen, downloads: $0.int(4), steps: steps[$0.int(0)] ?? []) }
         let looks = try rows("SELECT hours FROM look WHERE project = ? AND day >= ?", id, day(seen - 6 * 86400, calendar: calendar)) { $0.int(0).nonzeroBitCount }
@@ -482,11 +493,43 @@ nonisolated final class Store: @unchecked Sendable {
         var files: [String: [FileCount]] = [:]
         try each(
             """
-            SELECT tag, file.name, count FROM file JOIN release ON release.id = file.release JOIN project ON project.id = release.project
+            SELECT tag, file.name, count FROM file JOIN counted ON counted.id = file.release JOIN project ON project.id = counted.project
             WHERE project.name = ? AND gone IS NULL AND count > 0 ORDER BY file.name
             """, project
         ) { files[$0.text(0), default: []].append(FileCount(name: $0.text(1), downloads: $0.int(2))) }
         return files
+    }
+
+    struct Version: Equatable {
+        let tag: String
+        let downloads: Int
+        let skipped: Bool
+    }
+
+    /// Every version recorded, newest first, also the ones skipped or no longer among those counted.
+    func versions(of project: String) throws -> [Version] {
+        try rows(
+            """
+            SELECT tag, COALESCE(SUM(count) FILTER (WHERE gone IS NULL), SUM(count), 0), MAX(release.id IN (SELECT release FROM skipped))
+            FROM release JOIN project ON project.id = release.project LEFT JOIN file ON file.release = release.id
+            WHERE project.name = ? GROUP BY tag ORDER BY MAX(published) DESC, MAX(release.id) DESC
+            """, project
+        ) { Version(tag: $0.text(0), downloads: $0.int(1), skipped: $0.int(2) == 1) }
+    }
+
+    /// The versions left out everywhere, by their project in lower case, as GitHub's names ignore case.
+    func skipped() throws -> [String: Set<String>] {
+        var skipped: [String: Set<String>] = [:]
+        try each("SELECT project.name, tag FROM skipped JOIN release ON release.id = skipped.release JOIN project ON project.id = release.project") {
+            skipped[$0.text(0).lowercased(), default: []].insert($0.text(1))
+        }
+        return skipped
+    }
+
+    /// A skipped version goes on being recorded, so once counted again it has all its days.
+    func skip(_ tag: String, of project: String, _ on: Bool) throws {
+        let releases = "SELECT release.id FROM release JOIN project ON project.id = release.project WHERE project.name = ? AND tag = ?"
+        try run(on ? "INSERT OR IGNORE INTO skipped \(releases)" : "DELETE FROM skipped WHERE release IN (\(releases))", project, tag)
     }
 
     struct Row {
@@ -597,7 +640,7 @@ extension AppDelegate {
             let again = openStore()
             if again.saved { store = again }
         }
-        let previous = shownReleases, last = lastRefresh
+        let previous = listedReleases, last = lastRefresh
         var unsaved = unsaved, recorded = Store.Recorded()
         let found = fetched.map { Store.Found(project: fullName($0.key), releases: $0.value, previous: previous?[$0.key], unsaved: unsaved[fullName($0.key)]) }
         do {

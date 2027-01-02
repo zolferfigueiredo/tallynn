@@ -114,6 +114,7 @@ extension AppDelegate {
     var refreshes = 0  // read by what shows the history, to read it again
     var exporting = false
     var picked: String?  // the project Forecast and Milestones show, once one is picked
+    var opened: Set<String> = []  // the repositories whose versions Repositories shows
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored var signingIn: Task<Void, Never>?
 
@@ -152,6 +153,13 @@ extension AppDelegate {
 
     /// The one picked, while it's still counted, else the first.
     var project: String? { picked.flatMap { countedRepos.contains($0) ? $0 : nil } ?? countedRepos.first }
+
+    func versions(of repo: String) -> [Store.Version] { (try? app.store.versions(of: app.fullName(repo))) ?? [] }
+
+    func skip(_ tag: String, of repo: String, _ on: Bool) {
+        app.skip(tag, of: repo, on)
+        historyChanged()
+    }
 
     func loadTotal() { (totalInMenuBar, totalInList) = app.places }
 

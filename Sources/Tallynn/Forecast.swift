@@ -155,7 +155,9 @@ struct ForecastView: View {
                 if settings.project != nil { ProjectPicker(settings: settings) }
             }
             Section {
-                if forecasts.isEmpty {
+                if let repo = settings.project, case let all = settings.versions(of: repo), !all.isEmpty, all.allSatisfy(\.skipped) {
+                    Text(tr("all_skipped"))
+                } else if forecasts.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(versions.contains { $0.outlook == .tooLittle } || versions.isEmpty ? tr("forecast_little") : tr("forecast_quiet"))
                         Text(tr("forecast_little_text")).font(.callout).foregroundStyle(.secondary)
