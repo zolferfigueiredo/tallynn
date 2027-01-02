@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Testing
 @testable import Tallynn
 
@@ -69,4 +69,20 @@ private func both(_ v1: Int, _ v2: Int) -> [GitHubRelease] {
     #expect(model.versions(of: "app").map(\.tag) == ["v2"])
     app.clearCounts()  // as another number picked in General does, until the refresh it starts
     #expect(model.versions(of: "app").map(\.tag) == ["v2"])
+}
+
+@MainActor @Test func clearAndExportDontBlockTheApp() {
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let model = SettingsModel(app: appWithHistory())
+    // Never shown, so neither is its sheet: one that closes stops the main run loop, and the whole test run ends there, as passed.
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 300), styleMask: [.titled], backing: .buffered, defer: true)
+    window.isReleasedWhenClosed = false
+    model.window = window
+    for ask in [model.clearHistory, model.exportHistory] {
+        let whileBlocked = Timer(timeInterval: 0.5, repeats: false) { _ in MainActor.assumeIsolated { NSApp.abortModal() } }
+        RunLoop.main.add(whileBlocked, forMode: .modalPanel)
+        ask()
+        #expect(whileBlocked.isValid)
+        whileBlocked.invalidate()
+    }
 }

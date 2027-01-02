@@ -143,6 +143,7 @@ extension AppDelegate {
 extension SettingsModel {
     /// Asks what and where to, and writes it.
     func exportHistory() {
+        guard let window else { return }
         let options = ExportOptions(app: app), panel = NSSavePanel()
         options.panel = panel
         panel.allowedContentTypes = [options.format.type]
@@ -150,18 +151,21 @@ extension SettingsModel {
         let choices = NSHostingView(rootView: ExportOptionsView(options: options))
         choices.frame.size = choices.fittingSize
         panel.accessoryView = choices
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        Task {
-            do {
-                try await export(options.chosen, as: options.format, to: url)
-                log.notice("exported as \(options.format.rawValue)")
-            } catch {
-                log.error("export: \(String(describing: error))")
-                let alert = NSAlert()
-                alert.messageText = tr("export_failed")
-                alert.informativeText = (error as? StoreError)?.message ?? error.localizedDescription
-                alert.addButton(withTitle: tr("ok"))
-                alert.runModal()
+        // A sheet for its pickers, as in clearHistory.
+        panel.beginSheetModal(for: window) { [self] answer in
+            guard answer == .OK, let url = panel.url else { return }
+            Task {
+                do {
+                    try await export(options.chosen, as: options.format, to: url)
+                    log.notice("exported as \(options.format.rawValue)")
+                } catch {
+                    log.error("export: \(String(describing: error))")
+                    let alert = NSAlert()
+                    alert.messageText = tr("export_failed")
+                    alert.informativeText = (error as? StoreError)?.message ?? error.localizedDescription
+                    alert.addButton(withTitle: tr("ok"))
+                    alert.runModal()
+                }
             }
         }
     }

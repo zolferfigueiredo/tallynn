@@ -13,6 +13,10 @@ The History tab SHALL offer to clear the recorded days of one repository, from a
 - **WHEN** the user picks harbor, 21 December to 30 December
 - **THEN** the app says how many downloads and days that is, and deletes them once the user chooses Clear
 
+#### Scenario: Another repository
+- **WHEN** the user picks lantern instead of the first one in the list
+- **THEN** the downloads and days told are lantern's, and so are the ones deleted
+
 #### Scenario: Nothing there
 - **WHEN** no day between the two was recorded
 - **THEN** the app says so, and Clear can't be chosen

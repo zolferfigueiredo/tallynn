@@ -74,14 +74,18 @@ extension SettingsModel {
 
     /// Asks which project and days, and takes them out of the history.
     func clearHistory() {
-        guard let options = ClearOptions(app: app), clearAlert(options).runModal() == .alertFirstButtonReturn, options.ready else { return }
-        do {
-            try app.store.clear(options.project, from: options.from, to: options.to)
-            log.notice("cleared \(options.project, privacy: .public) from \(day(options.from), privacy: .public) to \(day(options.to), privacy: .public)")
-        } catch {
-            log.error("\(options.project, privacy: .public) not cleared: \(String(describing: error), privacy: .public)")
-            app.historyFailed = true
+        guard let window, let options = ClearOptions(app: app) else { return }
+        // A sheet, as in a window that is modal for the whole app AppKit drops what is picked in a SwiftUI picker.
+        clearAlert(options).beginSheetModal(for: window) { [self] answer in
+            guard answer == .alertFirstButtonReturn, options.ready else { return }
+            do {
+                try app.store.clear(options.project, from: options.from, to: options.to)
+                log.notice("cleared \(options.project, privacy: .public) from \(day(options.from), privacy: .public) to \(day(options.to), privacy: .public)")
+            } catch {
+                log.error("\(options.project, privacy: .public) not cleared: \(String(describing: error), privacy: .public)")
+                app.historyFailed = true
+            }
+            historyChanged()
         }
-        historyChanged()
     }
 }
